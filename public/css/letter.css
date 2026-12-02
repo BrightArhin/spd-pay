@@ -1,0 +1,114 @@
+
+
+.heading_container{
+    position:relative ;
+    top: 5px;
+    left: 23%;
+}
+.main_heading{
+    font-family: 'Frank Ruhl Libre', serif;
+    font-weight: 500;
+    font-size: 50px;
+    color: brown;
+    text-transform: uppercase;
+
+
+}
+
+.header__logo-box {
+    position:relative;
+    top: -45px;
+    left: 10%; }
+  .header__logo {
+    height: 13rem; }
+
+    .address_1{
+        position:relative;
+        top: -130px;
+        left: 40%;
+    }
+    .a1{
+        font-family: 'Frank Ruhl Libre', serif;
+        font-weight: 400;
+        font-size: 15px;
+        text-transform: uppercase;
+        color: brown;
+    }
+
+    .address_2{
+       position:relative;
+        top: -250px;
+        left: 71%;
+        padding: 0;
+    }
+    .a2{
+        font-family: 'Frank Ruhl Libre', serif;
+        font-weight: 400;
+        font-size: 15px;
+        text-transform: uppercase;
+        color: brown;
+    }
+    .tel2{
+       right: 25%;
+       padding-left: 37px;
+       font-family: 'Frank Ruhl Libre', serif;
+       font-weight: 400;
+       font-size: 15px;
+       text-transform: uppercase;
+       color: brown;
+
+    }
+    .innit{
+        font-family: 'Frank Ruhl Libre', serif;
+        font-weight: 400;
+        font-size: 15px;
+        text-transform: uppercase;
+        color: brown;
+        transform: translateY(-10px);
+    }
+    #email{
+        text-transform: lowercase;
+        padding-left:8px;
+
+    }
+    #website{
+        text-transform: lowercase;
+        padding-left:5px;
+
+    }
+    .date_container{
+        position:relative;
+        top: -310px;
+        left:71%
+    }
+    .date{
+        font-family: 'Frank Ruhl Libre', serif;
+        font-weight: 400;
+        font-size: 15px;
+        text-transform: uppercase;
+        color: brown;
+        font-style: italic;
+    }
+    .quote{
+        position:relative;
+        top:-290px;
+        left:12%;
+    }
+    .reply{
+        font-family: 'Frank Ruhl Libre', serif;
+        font-weight: 400;
+        font-size: 15px;
+        text-transform: uppercase;
+        color: brown;
+        font-style: italic;
+    }
+    .n1{
+        padding-left:10px;
+
+    }
+    .n2{
+        padding-left: 25px;
+    }
+    .n3{
+        padding-left: 24.5px;
+    }

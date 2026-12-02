@@ -1,0 +1,326 @@
+.payee-list{
+    list-style: none;
+}
+
+
+
+.totals{
+    font-weight: bold;
+    border-top: 2px solid black;
+    border-bottom: 2px solid black;
+}
+
+
+.cross{
+    border: none;
+    font-size:10px;
+
+    cursor:pointer;
+    transition: all .5s;
+}
+
+.approval{
+    background-color: white;
+    height: 100%;
+}
+
+.sig_text{
+    color: red;
+    padding: 10px;
+    margin-left: 10px;
+}
+
+.payee-list-item{
+    color: tomato;
+}
+
+.payee-list-item:hover{
+    cursor: pointer;
+    color: deepskyblue;
+}
+
+.error-item{
+    color: tomato;
+}
+
+.req-form{
+    display: none;
+    width: 50%;
+    margin-left: 10px;
+}
+
+.small-text{
+    display: none;
+    color: red;
+    padding: 10px;
+    margin-left: 10px;
+}
+
+.bank-form{
+    padding-top: 30px ;
+    /*margin-left: 50px;*/
+}
+
+.search_result{
+    list-style: none;
+    display: none;
+    border: 3px solid lightgray;
+    border-radius: 5px;
+    margin-left: 14px;
+    padding: 10px 20px;
+    width: 47%;
+    overflow: scroll;
+    height: 190px;
+    text-align: center;
+
+}
+
+.small_results{
+    list-style: none;
+    border: 1px solid lightsalmon;
+    border-radius: 5px;
+    margin-left: 14px;
+    padding: 10px 20px;
+    width: 47%;
+    overflow: scroll;
+    height: 53px;
+    text-align: center;
+}
+
+.advice-table{
+    margin: 10px 54px;
+
+}
+.reply-text-extended{
+    padding-top:10px ;
+}
+.contact-block{
+    margin-top: 50px;
+}
+
+.total{
+    border-top: 2px solid black;
+    border-bottom: 2px solid black;
+    font-weight: bold;
+}
+
+.advice-report{
+    background-color: #fefefe ;
+    height: 100%;
+}
+
+.letter-head{
+    background-size: cover;
+    height: 201px;
+    width: 82%;
+    margin-left: 148px;
+
+}
+.salutation_block{
+    margin-left: 58px;
+    font-weight: bold;
+}
+
+.the_manager{
+    padding-top: 60px;
+}
+.report-content{
+
+    display: none;
+
+}
+
+.hide_button{
+    display: none;
+}
+
+.sms-template{
+    display: none;
+    border: 1px solid lightgray;
+    padding: 15px 30px;
+    margin-bottom: 80px;
+}
+
+.buttons{
+    /*display: none;*/
+    margin-left:   50px;
+    margin-bottom: 80px;
+
+
+}
+
+.errors{
+    display: none;
+    color: red;
+    font-size: 40px;
+    margin-top: 80px;
+    margin-left: 260px;;
+}
+
+.test{
+    margin-left: 38px;
+    margin-bottom: 16px;
+    width: 70vw;
+}
+
+.logo-content{
+    display: flex;
+    flex-direction: column;
+}
+
+.the_logo{
+    width: 200px;
+    height: 200px;
+}
+
+.u-margin-bottom{
+
+    margin-bottom: -9px;
+    text-align: center;
+    margin-left: -78px;
+    font-size: 26px;
+    font-family: "Times New Roman", serif;
+    color: #5c3313
+
+}
+
+.u-margin-bot{
+    margin-left: 30px;
+    margin-bottom: -1px;
+    text-align: left;
+    font-size: 20px;
+    font-family: "Times New Roman", serif;
+    color: #5c3313
+
+}
+.content{
+    padding-top: 50px;
+}
+
+.report-heading{
+    padding-top: 50px;
+}
+
+.report-logo{
+    margin-left: 35px;
+    width: 150px;
+    height: 150px;
+}
+
+.contact{
+   margin-top: 30px;
+}
+
+.leter-heading{
+    font-size: 40px;
+    font-family: "Times New Roman", serif;
+    color: #5c3313;
+    margin-left: 30px;
+}
+.reply-text{
+    margin-bottom: -8px;
+    margin-left: 41px;
+    font-family: Fahkwang, sans-serif;
+    font-size: 17px;
+    color: #5c3313
+}
+.u-margin-top{
+    margin-left: 30px;
+     margin-top: 13px;
+    font-size: 17px;
+    font-family: Fahkwang, sans-serif;
+    color: #5c3313
+}
+
+.add{
+    margin-top: 48px;
+}
+
+.header{
+    position: fixed;
+    margin-top: 70px;
+    margin-bottom: 30px;
+}
+
+.header_approval{
+    margin-bottom: 20px;
+}
+
+.cashier{
+    margin-left: 330px;
+}
+
+
+.overlay{
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 999;
+    background: rgba(255,255,255,0.8) url("../img/ispin.gif") center no-repeat;
+}
+
+body.loading{
+    overflow: hidden;
+}
+
+body.loading .overlay{
+    display: block;
+}
+
+.dropdown-btn {
+    padding: 6px 8px 6px 10px;
+    text-decoration: none;
+    color: #818181;
+    display: inline;
+    border: none;
+    background: none;
+    width:100%;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+}
+
+.dropdown-btn:active{
+    outline: none;
+    border: none;
+}
+
+.placement{
+    color: lightgray;
+    margin-left: 18px;
+}
+
+
+.dropdown-container {
+    display: none;
+    background-color: black;
+    padding-left: 2px;
+}
+
+.fa-caret-down {
+    float: right;
+    padding-right: 2px;
+}
+
+.logo-box{
+    width: 200px;
+    height: 200px;
+}
+
+.table-label{
+    font-weight: bold;
+}
+
+.move{
+    margin-left: -146px;
+    margin-top: 85px}
+.u-margin-bottom-2{
+    margin-top: 30px;
+}
+
+
+
+

@@ -1,0 +1,68 @@
+body{
+    font-family: Roboto, sans-serif;
+}
+
+.logo_box_1{
+    width: 200px;
+    height: 200px;
+    margin-top: -10px;
+}
+
+.logo_1{
+    width: 253%;
+}
+
+.logo_box_2{
+    width: 200px;
+    height: 400px;
+    margin-top: 80px;
+}
+
+.logo_2{
+    width: 342%;
+}
+
+.Mygrid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.get-started{
+    position: absolute;
+    display: block;
+    background-color: #3c2415;
+    color: white;
+    text-decoration: none;
+    border-radius: 36px;
+    text-transform: uppercase;
+    top: 634px;
+    left: 100px;
+    padding: 15px 30px;
+    font-size: 28px;
+    font-weight: 300;
+    transition: all .8s;
+    animation: moveInLeft .5s ease-out;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+
+}
+
+.get-started:hover{
+    transform: translateY(-5px);
+}
+
+@keyframes moveInLeft {
+    0%{
+        transform: translateX(-20px);
+        opacity: 0;
+    }
+
+    80%{
+        transform: translateX(100px);
+        opacity: 0.8;
+    }
+
+    100%{
+        transform: translateX(0px);
+        opacity: 1;
+    }
+}

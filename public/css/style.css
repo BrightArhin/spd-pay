@@ -1,0 +1,193 @@
+#form-body {
+    position: absolute;
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden;
+}
+
+section {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.left-column {
+    height: 100vh;
+    width: 58vw;
+    background: url(../img/main-bg.png);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 100% 100%;
+    z-index: 99;
+}
+
+.hero-container {
+    position: absolute;
+    width: 45%;
+    height: 60%;
+    bottom: 20%;
+    left: 4%;
+    padding-left: 90px;
+}
+
+#hero-img {
+    height: 450px;
+}
+
+.right-column {
+    height: 100vh;
+    width: 42vw;
+}
+
+.minor-bg-box {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    right: 0;
+    background: url(../img/minor-bg.png);
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+}
+
+#minor-img {
+    height: 100%;
+}
+
+.form {
+    position: absolute;
+    top: 25%;
+    right:10% ;
+    width: 350px;
+    background-color: rgba(255, 255, 255, 0.8);
+    font-size: 15px;
+    padding: 30px;
+    text-align: center;
+    border-radius: 3px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    z-index: 99;
+    transition: transform .3s;
+}
+
+.welcome-msg-box {
+    width: 100%;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.form .welcome-msg {
+    font-size: 18px;
+    font-weight: 700;
+    color: #275254;
+    text-transform: uppercase;
+}
+
+.form .logo-box {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+#coco-logo {
+    height: 60px;
+}
+
+.vl {
+    height: 20px;
+    width: 1px;
+    background-color: #724C2A;
+    margin-left: 6px;
+    margin-right: 6px;
+}
+
+.logo-heading--main {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0;
+    color: #724C2A;
+}
+
+.logo-heading--sub {
+    display: block;
+    font-size: 7.5px;
+    font-weight: 800;
+    color: #724C2A;
+}
+
+.message-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-top: 10px;
+    margin-bottom: 20px;
+}
+
+.instruction-msg {
+    font-size: 12px;
+    color: #623F1F;
+}
+
+.input-field {
+    width: 100%;
+}
+
+.form_input {
+    outline: none;
+    width: 97%;
+    height: 35px;
+    margin-bottom: 20px;
+    border: 1px solid rgb(201, 193, 193);
+    border-radius: 5px;
+    padding-left: 10px;
+    font-size: 15px;
+    transition: all .5s;
+}
+
+#email:hover {
+    border: 1px solid #623F1F;
+}
+
+#email:focus {
+    border: 1px solid #623F1F;
+}
+
+#password:hover {
+    border: 1px solid #623F1F;
+}
+
+#password:focus {
+    border: 1px solid #623F1F;
+}
+
+.submit_input {
+    outline: none;
+    border: none;
+    margin-top: 20px;
+    background: #623F1F;
+    text-transform: capitalize;
+    font-size: 18px;
+    font-weight: 600;
+    transition: all .5s;
+    color: white;
+    cursor: pointer;
+}
+
+.submit_input:hover {
+    background: #8d4806;
+    color: white;
+}
+
+.submit_input:active {
+    background: #241201;
+    color: white;
+}
+

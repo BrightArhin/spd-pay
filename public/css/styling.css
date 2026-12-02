@@ -1,0 +1,293 @@
+@page {
+    size: auto;   /* auto is the initial value */
+    margin: 0;  /* this affects the margin in the printer settings */
+}
+
+.receipt_body{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: none;
+    min-height: 100vh;
+    margin:0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Times New Roman', Times, serif;
+}
+.background_container{
+    width: 100vw;
+    min-height: 100vh;
+    /*background:url(../img/estudio-gourmet-6FsUAQTqBos-unsplash.jpg);*/
+    /*background-size: cover;*/
+}
+.background_container#blur.active{
+    filter: blur(20px);
+    pointer-events: none;
+    user-select: none;
+}
+
+.background_container a{
+    position: absolute;
+    width: 100px;
+    height: 40px;
+    color: black;
+    font-size: 1.5rem;
+    text-decoration: none;
+    background: white;
+    text-align: center;
+    border: 10px;
+    padding: 5px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    bottom: 20px;
+}
+
+
+
+.receipt{
+    padding-top:50px;
+    padding-left: 15px;
+    position: fixed;
+    display: flex;
+    flex-direction:column;
+    justify-content: center;
+    align-items: center;
+    width: 800px;
+    height:600px;
+    background: rgb(195, 216, 233);
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    visibility: hidden;
+    opacity: 0;
+    transition: .5s;
+}
+.receipt.active{
+    top: 50%;
+    visibility: visible;
+    opacity: 1;
+    transition: .5s;
+}
+.receipt .heading{
+    position:relative;
+    font-weight: 700;
+    font-size:30px;
+    top: -20px;
+}
+.receipt .logo-box{
+    position:relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    width: 150px;
+    height: 150px;
+    left: -300px;
+    top: -40px;
+
+}
+
+.receipt .logo-box img{
+    position: absolute;
+    height: 100px;
+}
+
+.receipt h4{
+    position:relative;
+    top: -15px;
+    left: -200px;
+    font-size: 25px;
+    font-weight: 600;
+}
+.receipt h4 span{
+    font-size: 25px;
+    font-weight: 400;
+}
+.receipt .official_receipt{
+    position: relative;
+    left: -270px;
+    top: -18px;
+    width: 200px;
+    height: 30px;
+    border-bottom: 2px solid black;
+}
+.receipt .official_receipt h3{
+    font-size: 25px;
+    font-weight: 600;
+    font-style: italic;
+    text-align: center;
+}
+.receipt .date{
+    position: relative;
+    top: -87px;
+    right: -200px;
+}
+.date_input{
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid black;
+    font-size: 20px;
+    text-align: center;
+}
+.date_input::-webkit-calendar-picker-indicator{
+    display: none;
+}
+.receipt .date span{
+    font-size: 20px;
+    font-weight: 500;
+    margin-right: 20px;
+}
+
+.receipt .form{
+    position: relative;
+    width: 100%;
+    height: auto;
+    padding:15px 30px 15px 30px;
+    top: -48px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content:center;
+    align-items: flex-start;
+}
+.info-part{
+    font-size: 18px;
+}
+.receipt .form .first_block{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-bottom: 20px;
+
+}
+.receipt .form .first_block .line{
+    min-width: 400px;
+    height: 31px;
+    border-bottom: 2px solid black;
+    padding-left: 20px;
+}
+.receipt .form .first_block .line_2{
+    min-width: 600px;
+    height: 31px;
+
+}
+.receipt .form .first_block .line_3{
+    min-width: 630px;
+    height: 31px;
+
+}
+.receipt .form .first_block .line_4{
+    min-width: 250px;
+    height: 31px;
+
+}
+.receipt .form .first_block .line_pes{
+    min-width: 300px;
+    height: 31px;
+}
+.receipt .form .first_block .received_from{
+    font-size:20px;
+    font-weight: 600;
+}
+.receipt .form .first_block .received_from .receiver_name{
+    font-size: 18px;
+    font-weight: 400;
+    margin-left: 10px;
+}
+.receipt .form .first_block .payment_text{
+    font-size: 16px;
+    font-weight: 600;
+}
+.receipt .form .first_block .payment_text .text_info{
+    font-size: 18px;
+    font-weight: 400;
+    margin-left: 10px;
+}
+.receipt .form .signature{
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 150px;
+    height: 40px;
+    left: 500px;
+    background: transparent;
+    border-bottom: 2px solid black;
+}
+.receipt .form .signature span{
+    font-size: 30px;
+
+}
+.receipt .form .amount_figures{
+    position: relative;
+    top: 10px;
+    min-width: 200px;
+    height:30px;
+}
+.receipt .form .amount_figures h3{
+    font-size: 20px;
+
+}
+.receipt .form .amount_figures h3 span:nth-child(1){
+    font-size:30px;
+    margin-left: 40px;
+}
+.receipt .form .amount_figures h3 span:nth-child(2){
+    font-size:30px;
+}
+.receipt .form .amount_figures h3 span:nth-child(3){
+    font-size:30px;
+}
+.receipt .form .footer_note{
+    position: relative;
+    width: inherit;
+    height: 20px;
+    top: 50px;
+    text-align: center;
+}
+.receipt .form .footer_note h4{
+    font-size: 18px;
+    font-weight: 500;
+
+}
+.receipt .form .dash{
+    position: relative;
+    width:200px ;
+    height: 2px;
+    background: black;
+    margin-bottom: 5px;
+    top: 10px;
+    left: 50px;
+}
+
+#control_btn{
+    position: fixed;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    bottom: 0;
+    display:none;
+    transition: .5s;
+}
+#control_btn.active{
+    display: block;
+    transition: .5s;
+}
+#control_btn .btn{
+    width: 100px;
+    height: 40px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 5px;
+    padding: 5px;
+    color: black;
+    cursor: pointer;
+}
+
+#control_btn .btn:nth-child(1){
+    margin-right: 40px;
+}
+
+@media only print {
+    body { visibility: hidden; }
+    .popup { visibility: visible; }
+}
