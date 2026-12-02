@@ -1,30 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">Bank Contacts</li>
-    </ol>
-    <div class="container-fluid">
-        <div class="animated fadeIn">
-             @include('flash::message')
-             <div class="row">
-                 <div class="col-lg-12">
-                     <div class="card">
-                         <div class="card-header">
-                             <i class="fa fa-align-justify"></i>
-                             BankContacts
-                             <a class="pull-right" href="{{ route('admin.bankContacts.create') }}"><i class="fa fa-plus-square fa-lg"></i></a>
-                         </div>
-                         <div class="card-body">
-                             @include('admin.bank_contacts.table')
-                              <div class="pull-right mr-3">
-                                     
-                              </div>
-                         </div>
-                     </div>
-                  </div>
-             </div>
-         </div>
+    <div class="spd-page">
+        @include('layouts.page_header', [
+            'title' => 'Bank contact list',
+            'subtitle' => 'People to contact at each bank.',
+            'action' => ['label' => 'New contact', 'href' => route('admin.bankContacts.create')],
+        ])
+
+        @include('flash::message')
+        @include('layouts.metrics')
+
+        <section class="spd-table-card">
+            @include('admin.bank_contacts.table')
+        </section>
     </div>
 @endsection
-

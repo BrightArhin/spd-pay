@@ -1,0 +1,35 @@
+/* SPD PAY design tokens: Seed Production Division green + cocoa-pod gold. */
+:root {
+    --spd-green-950: #0a2a18;
+    --spd-green-900: #0f3d24;
+    --spd-green-800: #144f2f;
+    --spd-green-700: #1a683d;
+    --spd-green-600: #23824c;
+    --spd-green-200: #bfe0cb;
+    --spd-green-100: #e2f1e7;
+    --spd-green-50: #f2f8f4;
+
+    --spd-gold-700: #9a6c00;
+    --spd-gold-600: #c99400;
+    --spd-gold-500: #f2b705;
+    --spd-gold-400: #ffc933;
+    --spd-gold-200: #ffe7a3;
+    --spd-gold-100: #fff3cc;
+    --spd-gold-50: #fffaea;
+
+    --spd-paper: #f8f6ef;
+    --spd-surface: #ffffff;
+    --spd-ink: #15241b;
+    --spd-ink-2: #46574c;
+    --spd-ink-3: #7a887f;
+    --spd-line: #e6e2d4;
+    --spd-danger: #b3261e;
+    --spd-danger-bg: #fdecea;
+
+    --spd-font: 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --spd-radius-sm: 8px;
+    --spd-radius: 14px;
+    --spd-radius-lg: 22px;
+    --spd-shadow: 0 1px 2px rgba(15, 61, 36, .06), 0 8px 24px -12px rgba(15, 61, 36, .18);
+    --spd-shadow-lift: 0 2px 4px rgba(15, 61, 36, .08), 0 18px 36px -16px rgba(15, 61, 36, .32);
+}

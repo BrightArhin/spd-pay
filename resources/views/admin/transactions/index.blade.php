@@ -1,31 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">Transactions</li>
-    </ol>
-    <div class="container-fluid">
-        <div class="animated fadeIn">
-             @include('flash::message')
-             <div class="row">
-                 <div class="col-lg-12">
-                     <div class="card">
-                         <div class="card-header">
-                             <i class="fa fa-align-justify"></i>
-                             Transactions
-                             <a class="pull-right" href="{{ route('admin.transactions.create') }}"><i class="fa fa-plus-square fa-lg"></i></a>
-                         </div>
-                         <div class="card-body">
+    <div class="spd-page">
+        @include('layouts.page_header', [
+            'title' => 'Transactions',
+            'subtitle' => 'Payments recorded for processing through bank advice.',
+            'action' => ['label' => 'New transaction', 'href' => route('admin.transactions.create')],
+        ])
 
-                             @include('admin.transactions.table')
-                              <div class="pull-right mr-3">
+        @include('flash::message')
+        @include('layouts.metrics')
 
-                              </div>
-                         </div>
-                     </div>
-                  </div>
-             </div>
-         </div>
+        <section class="spd-table-card">
+            @include('admin.transactions.table')
+        </section>
     </div>
 @endsection
-

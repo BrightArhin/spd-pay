@@ -1,76 +1,113 @@
 @extends('layouts.app')
 
+@php
+    $statusLabels = [
+        'PENDING' => ['Pending', 'gold'], 'BANK_DETAILS_ADDED' => ['Details added', 'neutral'],
+        'READY_FOR_ADVICE' => ['Ready for advice', 'neutral'], 'ADVICE_GENERATED' => ['Advice generated', 'neutral'],
+        'AWAITING' => ['Awaiting', 'gold'], 'ADVICE_SENT' => ['Advice sent', 'green'],
+        'COMPLETED' => ['Completed', 'green'], 'CANCELLED' => ['Cancelled', 'red'],
+    ];
+    [$statusText, $statusTone] = $statusLabels[$transaction->status] ?? [ucwords(strtolower(str_replace('_', ' ', $transaction->status))), 'neutral'];
+    $fmtDate = function ($value) {
+        return $value ? \Illuminate\Support\Carbon::parse($value)->isoFormat('DD MMM YYYY') : null;
+    };
+    $details = array_filter([
+        'Voucher received' => $fmtDate($transaction->v_date),
+        'Cheque date' => $fmtDate($transaction->date),
+        'Account type' => optional($transaction->account_type)->name,
+        'Account sub' => optional($transaction->account_sub)->name,
+        'Recorded by' => optional($transaction->user)->name,
+        'Recorded on' => $fmtDate($transaction->created_at),
+    ]);
+@endphp
 
 @section('content')
-    <div class="container advice-report bank-form">
-        <h3>{{$transaction->narration}}</span></h3>
-    <table class="table table-striped">
-        <tbody>
-        <tr>
-            <td>Voucher Received Date</td>
-            <td>{{$transaction->v_date}}</td>
-        </tr>
-        <tr>
-            <td>Payee</td>
-            <td style="font-weight:bold;">{{$transaction->payee ? strtoupper($transaction->payee->name) :'Unallocated'}}</td>
-        </tr>
-        <tr>
-            <td>Amount</td>
-            <td><p style="font-weight: bold;">GH¢ {{number_format($transaction->amount,2)}}</p></td>
-        </tr>
-        @if($transaction->narration)
-        <tr>
-            <td>Narration</td>
-            <td>{{$transaction->narration}}</td>
-        </tr>
-        @endif
-        @if($transaction->account_type_id)
-        <tr>
-            <td>Account Type</td>
-            <td>{{$transaction->account_type->name}}</td>
-        </tr>
-        @endif
-        @if($transaction->account_sub_id)
-        <tr>
-            <td>Type Subcategory</td>
-            <td>{{$transaction->account_sub->name}}</td>
-        </tr>
-        @endif
-        </tbody>
-    </table>
+    <div class="spd-page spd-txn">
+        <a href="{{ route('admin.transactions.pending') }}" class="spd-back">
+            <i class="material-icons" aria-hidden="true">arrow_back</i> Pending transactions
+        </a>
 
-    <form  method="POST" action="save_cashier_info">
-        <div class="form-group col-sm-6" id="bank_field">
-            {!! Form::label('bank_id', 'Bank :') !!}
-            {!! Form::select('bank_id', $banks, '',  ['class' => 'form-control', 'placeholder'=>'Please Select ...', 'required']) !!}
-        </div>
-        <div class="form-group col-sm-6" id="bank_account_field">
-            {!! Form::label('branch_id', 'Branch:') !!}
-            <select name="branch_id" id="branch_id" class="form-control" required ></select>
-        </div>
+        <header class="spd-page__head">
+            <div class="spd-page__titles">
+                <h1>Allocate bank account</h1>
+                <p>Choose the account this payment will be made from. It then moves to the front desk for completion.</p>
+            </div>
+        </header>
 
-        <input type="hidden" name="id" value="{{$transaction->id}}">
-         @csrf
-        <div class="form-group col-sm-6" id="bank_account_field">
-            {!! Form::label('bank_account_id', 'Bank Account:') !!}
-            <select name="bank_account_id" id="bank_code" class="form-control" required ></select>
-        </div>
+        <div class="spd-txn__grid">
+            <section class="spd-txn__summary" aria-label="Transaction">
+                <div class="spd-txn__top">
+                    <span class="spd-pill spd-pill--{{ $statusTone }}">{{ $statusText }}</span>
+                    @if($transaction->transcode)
+                        <span class="spd-txn__code">{{ $transaction->transcode }}</span>
+                    @endif
+                </div>
 
-        <div class="form-group col-sm-6" id="question_field" style="margin-left: 20px">
-            <input type="checkbox" name="is_online" id="is_online" class="form-check-input">
-            <label for="is_online" class="form-check-label" style="color: #2489C5">Online Payment?</label>
+                <div class="spd-txn__amount"><span>GH¢</span>{{ number_format($transaction->amount, 2) }}</div>
+                <div class="spd-txn__payee">
+                    <i class="material-icons" aria-hidden="true">person</i>
+                    {{ $transaction->payee ? $transaction->payee->name : 'Payee not allocated' }}
+                </div>
+                @if($transaction->narration)
+                    <p class="spd-txn__narration">{{ $transaction->narration }}</p>
+                @endif
+
+                <dl class="spd-txn__details">
+                    @foreach($details as $label => $value)
+                        <div>
+                            <dt>{{ $label }}</dt>
+                            <dd>{{ $value }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </section>
+
+            <section class="spd-txn__form" aria-labelledby="allocate-title">
+                <h2 id="allocate-title">Bank details</h2>
+
+                <form method="POST" action="save_cashier_info">
+                    @csrf
+                    <input type="hidden" name="id" value="{{ $transaction->id }}">
+
+                    <div class="spd-form-field">
+                        {!! Form::label('bank_id', 'Bank') !!}
+                        {!! Form::select('bank_id', $banks, '', ['class' => 'form-control', 'placeholder' => 'Select a bank', 'required']) !!}
+                    </div>
+
+                    <div class="spd-form-field">
+                        {!! Form::label('branch_id', 'Branch') !!}
+                        <select name="branch_id" id="branch_id" class="form-control" required disabled>
+                            <option value="">Select a bank first</option>
+                        </select>
+                    </div>
+
+                    <div class="spd-form-field">
+                        {!! Form::label('bank_code', 'Bank account') !!}
+                        <select name="bank_account_id" id="bank_code" class="form-control" required disabled>
+                            <option value="">Select a branch first</option>
+                        </select>
+                    </div>
+
+                    <label class="spd-switch" for="is_online">
+                        <input type="checkbox" name="is_online" id="is_online">
+                        <span class="spd-switch__track" aria-hidden="true"></span>
+                        <span class="spd-switch__text">
+                            <strong>Online payment</strong>
+                            <small>Bank transfer instead of cheque</small>
+                        </span>
+                    </label>
+
+                    <div class="spd-form-actions">
+                        <a href="{{ route('admin.transactions.pending') }}" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="material-icons" aria-hidden="true">check</i> Save bank details
+                        </button>
+                    </div>
+                </form>
+            </section>
         </div>
-        <!-- Submit Field -->
-        <div class="form-group col-sm-12" id="btns_field">
-            {!! Form::submit('Save', ['class' => 'btn btn-primary']) !!}
-            <a href="{{ route('admin.transactions.index') }}" class="btn btn-secondary">Cancel</a>
-        </div>
-    </form>
     </div>
-
-
 @endsection
-
 
 @push('scripts')
     <script>
@@ -82,17 +119,19 @@
             })
 
             $('#bank_id').change(function(){
-                $('#branch_id').html('')
+                $('#branch_id').html('<option value="">Select a bank first</option>').prop('disabled', true)
+                $('#bank_code').html('<option value="">Select a branch first</option>').prop('disabled', true)
                 const bank_id = $('#bank_id').val()
+                if (!bank_id) return
                 $.ajax({
                     type: "POST",
                     url: '/admin/getBankBranches',
                     data: {bank_id},
                     success: (response) => {
                         if(response.hasOwnProperty('success')){
-                            $('#branch_id').append($('<option>', {
+                            $('#branch_id').html('').prop('disabled', false).append($('<option>', {
                                 value: "",
-                                text: "Select"
+                                text: "Select a branch"
                             }))
                             const {branches} = response.success
                            // branches.forEach(branch => {
@@ -119,8 +158,9 @@
 
 
             $('#branch_id').change(() => {
-                $('#bank_code').html('')
+                $('#bank_code').html('<option value="">Select a branch first</option>').prop('disabled', true)
                 let branch_id = $('#branch_id').val()
+                if (!branch_id) return
 
                 $.ajax({
                     type: "POST",
@@ -129,14 +169,12 @@
                     success: (response) => {
                         if (response.hasOwnProperty('success')) {
 
-                            $('#bank_code').append($('<option>', {
+                            $('#bank_code').html('').prop('disabled', false).append($('<option>', {
                                 value: "",
-                                text: "Select"
+                                text: "Select an account"
                             }))
 
                             const {bank_accounts} = response.success
-
-                            console.log(bank_accounts)
 
                             bank_accounts.forEach(account => {
                                 $('#bank_code').append($('<option>', {

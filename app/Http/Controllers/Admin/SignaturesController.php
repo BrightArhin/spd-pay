@@ -2,194 +2,113 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\DataTables\Admin\SignaturesDataTable;
-use App\Http\Requests\Admin;
-use App\Http\Requests\Admin\CreateSignaturesRequest;
-use App\Http\Requests\Admin\UpdateSignaturesRequest;
-use App\Jobs\StoreSignature;
-use App\Models\Admin\Signatures;
-use App\Repositories\Admin\SignaturesRepository;
-use Flash;
 use App\Http\Controllers\AppBaseController;
+use App\Models\User;
+use App\Models\UserSignature;
+use App\Support\Navigation;
+use Flash;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Response;
 
+/**
+ * Signatures belong to users. Admins manage everyone's (Setup → Access → Signatures);
+ * any signer can manage their own under "My signature".
+ */
 class SignaturesController extends AppBaseController
 {
-    /** @var  SignaturesRepository */
-    private $signaturesRepository;
+    private const FILE_RULES = 'required|file|mimes:png,jpg,jpeg|max:2048|dimensions:min_width=120,min_height=40';
 
-    public function __construct(SignaturesRepository $signaturesRepo)
+    /** Roles that sign bank advice. */
+    public static function signerRoles(): array
     {
-        $this->signaturesRepository = $signaturesRepo;
+        return array_merge([Navigation::CHIEF_CASHIER], Navigation::FINANCE_APPROVERS);
     }
 
-    /**
-     * Display a listing of the Signatures.
-     *
-     * @param SignaturesDataTable $signaturesDataTable
-     * @return Response
-     */
-    public function index(SignaturesDataTable $signaturesDataTable)
+    public static function isSigner(?User $user): bool
     {
-        return $signaturesDataTable->render('admin.signatures.index');
+        $role = optional(optional($user)->role)->name;
+
+        return $role === Navigation::ADMIN || in_array($role, self::signerRoles(), true);
     }
 
-    /**
-     * Show the form for creating a new Signatures.
-     *
-     * @return Response
-     */
-    public function create()
+    public function index()
     {
-        return view('admin.signatures.create');
+        $users = User::with(['role', 'activeSignature.uploader'])->get()
+            ->sortBy(function ($user) {
+                // Signers first, then everyone else.
+                return (in_array(optional($user->role)->name, self::signerRoles(), true) ? '0' : '1') . strtolower($user->name);
+            })->values();
+
+        $missing = $users->filter(function ($u) {
+            return in_array(optional($u->role)->name, self::signerRoles(), true) && !$u->activeSignature;
+        })->count();
+
+        return view('admin.signatures.index', compact('users', 'missing'));
     }
 
-    /**
-     * Store a newly created Signatures in storage.
-     *
-     * @param CreateSignaturesRequest $request
-     *
-     * @return Response
-     */
-    public function store(CreateSignaturesRequest $request)
+    public function create(Request $request)
     {
-        $input = $request->all();
+        $users = User::with(['role', 'activeSignature'])->orderBy('name')->get();
+        $selected = (int) $request->query('user_id');
 
-        if($input['designation'] == "ddf"){
-            $signature = Signatures::whereId(1)->first();
-            if($signature == null){
-                $uploading_signature = Signatures::create(['id'=>1, 'signature_for'=>'DEP. DIRECTOR FINANCE']);
-                $this->storeFile($uploading_signature);
-//                StoreSignature::dispatch($uploading_signature);
-            }else{
-                $signature->delete();
-                $uploading_signature = Signatures::create(['id'=>1, 'signature_for'=>'DEP. DIRECTOR FINANCE']);
-                $this->storeFile($uploading_signature);
-//                StoreSignature::dispatch($uploading_signature);
-            }
-        }else{
-            $signature = Signatures::whereId(2)->first();
-            if($signature == null){
-                $uploading_signature = Signatures::create(['id'=>2, 'signature_for'=>'CHIEF CASHIER']);
-                $this->storeFile($uploading_signature);
-//                StoreSignature::dispatch($uploading_signature);
-            }else{
-                $signature->delete();
-                $uploading_signature = Signatures::create(['id'=>2, 'signature_for'=>'DEP. DIRECTOR FINANCE']);
-                $this->storeFile($uploading_signature);
-//                StoreSignature::dispatch($uploading_signature);
-            }
-        }
+        return view('admin.signatures.create', compact('users', 'selected'));
+    }
 
-        Flash::success('Signatures saved successfully.');
+    public function store(Request $request)
+    {
+        $request->validate(['user_id' => 'required|integer|exists:users,id', 'file' => self::FILE_RULES]);
+        $user = User::findOrFail($request->user_id);
+
+        UserSignature::replaceFor($user, $request->file('file'), Auth::id());
+
+        Flash::success('Signature saved for ' . $user->name . '. It is used whenever they sign, whatever their role.');
 
         return redirect(route('admin.signatures.index'));
     }
 
-    /**
-     * Display the specified Signatures.
-     *
-     * @param  int $id
-     *
-     * @return Response
-     */
-    public function show($id)
-    {
-        $signatures = $this->signaturesRepository->find($id);
-
-        if (empty($signatures)) {
-            Flash::error('Signatures not found');
-
-            return redirect(route('admin.signatures.index'));
-        }
-
-        return view('admin.signatures.show')->with('signatures', $signatures);
-    }
-
-    /**
-     * Show the form for editing the specified Signatures.
-     *
-     * @param  int $id
-     *
-     * @return Response
-     */
-    public function edit($id)
-    {
-        $signatures = $this->signaturesRepository->find($id);
-
-        if (empty($signatures)) {
-            Flash::error('Signatures not found');
-
-            return redirect(route('admin.signatures.index'));
-        }
-
-        return view('admin.signatures.edit')->with('signatures', $signatures);
-    }
-
-    /**
-     * Update the specified Signatures in storage.
-     *
-     * @param  int              $id
-     * @param UpdateSignaturesRequest $request
-     *
-     * @return Response
-     */
-    public function update($id, UpdateSignaturesRequest $request)
-    {
-        $signatures = $this->signaturesRepository->find($id);
-
-        if (empty($signatures)) {
-            Flash::error('Signatures not found');
-
-            return redirect(route('admin.signatures.index'));
-        }
-
-        $signatures = $this->signaturesRepository->update($request->except('file'), $id);
-        if(array_key_exists('file',$request->all())){
-            $this->storeFile($signatures);
-        }
-        Flash::success('Signatures updated successfully.');
-
-        return redirect(route('admin.signatures.index'));
-    }
-
-    /**
-     * Remove the specified Signatures from storage.
-     *
-     * @param  int $id
-     *
-     * @return Response
-     */
+    /** Removes a user's active signature. The file is kept for advice already signed with it. */
     public function destroy($id)
     {
-        $signatures = $this->signaturesRepository->find($id);
-
-        if (empty($signatures)) {
-            Flash::error('Signatures not found');
+        $signature = UserSignature::with('user')->find($id);
+        if (!$signature) {
+            Flash::error('Signature not found');
 
             return redirect(route('admin.signatures.index'));
         }
 
-        $this->signaturesRepository->delete($id);
-
-        Flash::success('Signatures deleted successfully.');
+        $signature->update(['is_active' => false]);
+        Flash::success('Signature removed for ' . optional($signature->user)->name . '. Advice they already signed is unchanged.');
 
         return redirect(route('admin.signatures.index'));
     }
 
-    public function storeFile($signature){
+    public function mine()
+    {
+        $user = Auth::user()->load(['role', 'activeSignature']);
+        $history = $user->signatures()->where('is_active', false)->latest('id')->take(5)->get();
 
-        if (\request()->hasFile('file')) {
-            $fileName = \request()->file->hashName();
-            $file = Signatures::whereId($signature->id)->first();
-            if ($file->file_path != null) {
-                Storage::delete('/public/uploads/' . $file->file_path);
-            }
-            $file['file_path'] = $fileName;
-            $file->save();
-            \request()->file->store('uploads', 'public');
-        }
-        return 'No file was uploaded';
+        return view('admin.signatures.mine', compact('user', 'history'));
+    }
+
+    public function storeMine(Request $request)
+    {
+        $request->validate(['file' => self::FILE_RULES]);
+        UserSignature::replaceFor(Auth::user(), $request->file('file'), Auth::id());
+
+        Flash::success('Your signature has been updated. It will be used the next time you sign.');
+
+        return redirect(route('mySignature.edit'));
+    }
+
+    /** Streams a signature image to signed-in users only; the files are not publicly reachable. */
+    public function image($id)
+    {
+        $signature = UserSignature::findOrFail($id);
+        abort_unless(Storage::disk('local')->exists($signature->file_path), 404);
+
+        return response()->file(Storage::disk('local')->path($signature->file_path), [
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
     }
 }

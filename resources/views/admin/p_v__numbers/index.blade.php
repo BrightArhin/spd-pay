@@ -1,30 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">P V  Numbers</li>
-    </ol>
-    <div class="container-fluid">
-        <div class="animated fadeIn">
-             @include('flash::message')
-             <div class="row">
-                 <div class="col-lg-12">
-                     <div class="card">
-                         <div class="card-header">
-                             <i class="fa fa-align-justify"></i>
-                             PV_Numbers
-                             <a class="pull-right" href="{{ route('admin.pVNumbers.create') }}"><i class="fa fa-plus-square fa-lg"></i></a>
-                         </div>
-                         <div class="card-body">
-                             @include('admin.p_v__numbers.table')
-                              <div class="pull-right mr-3">
-                                     
-                              </div>
-                         </div>
-                     </div>
-                  </div>
-             </div>
-         </div>
+    <div class="spd-page">
+        @include('layouts.page_header', [
+            'title' => 'PV numbers',
+            'subtitle' => 'Payment voucher numbers issued for transactions.',
+            'action' => ['label' => 'New PV number', 'href' => route('admin.pVNumbers.create')],
+        ])
+
+        @include('flash::message')
+        @include('layouts.metrics')
+
+        <section class="spd-table-card">
+            @include('admin.p_v__numbers.table')
+        </section>
     </div>
 @endsection
-

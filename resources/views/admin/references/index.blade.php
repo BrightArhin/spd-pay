@@ -1,30 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">References</li>
-    </ol>
-    <div class="container-fluid">
-        <div class="animated fadeIn">
-             @include('flash::message')
-             <div class="row">
-                 <div class="col-lg-12">
-                     <div class="card">
-                         <div class="card-header">
-                             <i class="fa fa-align-justify"></i>
-                             References
-                             <a class="pull-right" href="{{ route('admin.references.create') }}"><i class="fa fa-plus-square fa-lg"></i></a>
-                         </div>
-                         <div class="card-body">
-                             @include('admin.references.table')
-                              <div class="pull-right mr-3">
-                                     
-                              </div>
-                         </div>
-                     </div>
-                  </div>
-             </div>
-         </div>
+    <div class="spd-page">
+        @include('layouts.page_header', [
+            'title' => 'References',
+            'subtitle' => 'Reference codes used on bank advice.',
+            'action' => ['label' => 'New reference', 'href' => route('admin.references.create')],
+        ])
+
+        @include('flash::message')
+        @include('layouts.metrics')
+
+        <section class="spd-table-card">
+            @include('admin.references.table')
+        </section>
     </div>
 @endsection
-

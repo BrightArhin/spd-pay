@@ -11,13 +11,3 @@
 </div>
 
 
-@push('scripts')
-    <script>
-        $(document).ready(function(){
-            //$('#roles_submit').click(function(){
-              //  $(this).prop('disabled', true)
-                //$('#roles_form').submit()
-            })
-        })
-    </script>
-@endpush

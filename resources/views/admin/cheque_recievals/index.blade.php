@@ -1,30 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">Cheque Recievals</li>
-    </ol>
-    <div class="container-fluid">
-        <div class="animated fadeIn">
-             @include('flash::message')
-             <div class="row">
-                 <div class="col-lg-12">
-                     <div class="card">
-                         <div class="card-header">
-                             <i class="fa fa-align-justify"></i>
-                             ChequeRecievals
-                             <a class="pull-right" href="{{ route('admin.chequeRecievals.create') }}"><i class="fa fa-plus-square fa-lg"></i></a>
-                         </div>
-                         <div class="card-body">
-                             @include('admin.cheque_recievals.table')
-                              <div class="pull-right mr-3">
-                                     
-                              </div>
-                         </div>
-                     </div>
-                  </div>
-             </div>
-         </div>
+    <div class="spd-page">
+        @include('layouts.page_header', [
+            'title' => 'Cheque collection',
+            'subtitle' => 'Cheques collected by payees: who received them, and when.',
+            'action' => ['label' => 'Record collection', 'href' => route('admin.chequeRecievals.create')],
+        ])
+
+        @include('flash::message')
+        @include('layouts.metrics')
+
+        <section class="spd-table-card">
+            @include('admin.cheque_recievals.table')
+        </section>
     </div>
 @endsection
-

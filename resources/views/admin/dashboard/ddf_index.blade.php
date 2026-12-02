@@ -2,16 +2,12 @@
 
 @section('content')
 
-    <div class="approval">
-        <div class="container">
+    <div class="spd-page">
+        @include('layouts.page_header', ['title' => 'Finance sign-off', 'subtitle' => 'Bank advice signed by the Chief Cashier, waiting for Finance.'])
+        @include('layouts.metrics')
 
-            <div class="container table-information">
-                @if($advices)
-                    <h2 style=" margin-top :10px; align-self: flex-start">Advices Yet to be Approved</h2>
-                @else
-                    <h2>You currently have no advices to approve</h2>
-                @endif
-                <table class="table" style="margin-top: 10px">
+        <section class="spd-table-card">
+            <table class="table spd-queue-table" data-spd-search="Search date or payment mode…">
                     <thead>
                     <tr>
                         <th>Advice</th>
@@ -40,9 +36,10 @@
 
                     </tbody>
                 </table>
-
-            </div>
-        </div>
+            @if(count($advices) === 0)
+                <p class="spd-empty"><i class="material-icons" aria-hidden="true">inbox</i>No bank advice is waiting for your signature.</p>
+            @endif
+        </section>
     </div>
 
 @endsection

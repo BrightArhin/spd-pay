@@ -58,4 +58,15 @@ class User extends Authenticatable
     public function role(){
         return $this->belongsTo(Role::class);
     }
+
+    public function signatures()
+    {
+        return $this->hasMany(UserSignature::class);
+    }
+
+    /** The signature this user signs bank advice with, whatever their current role. */
+    public function activeSignature()
+    {
+        return $this->hasOne(UserSignature::class)->where('is_active', true)->latest('id');
+    }
 }

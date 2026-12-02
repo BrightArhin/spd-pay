@@ -3,71 +3,74 @@
 namespace App\Jobs;
 
 use App\Models\Admin\Account_Balance;
+use App\Models\Admin\Advice;
 use App\Models\Admin\BankAccount;
 use App\Models\Admin\FinancialYear;
+use App\Services\AccountLedger;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 
+/**
+ * Debits a bank advice's total from its bank account (trans_type ADVICE_PAYMENTS).
+ */
 class UpdateAccountBalance implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    /**
-     * Create a new job instance.
-     *
-     * @return void
-     */
+    /** Kept for backward compatibility with already-queued jobs; amounts are not taken from it. */
     protected $advicePayees;
     protected $reference;
-    public function __construct($advicePayees,$reference)
+
+    public function __construct($advicePayees, $reference)
     {
         $this->advicePayees = $advicePayees;
         $this->reference = $reference;
     }
 
-    /**
-     * Execute the job.
-     *
-     * @return void
-     */
     public function handle()
     {
-        $total = 0;
-        $fin_year = FinancialYear::latest()->first();
-        foreach ($this->advicePayees as $transaction){
-            $total += $transaction['amount'];
-        }
-        $account = BankAccount::where('account_number', $this->advicePayees[0]['account_number'])->first();
-        $new_account_balance = new Account_Balance();
-        $account_balance = Account_Balance::where('bank_account',$account->id)->latest()->first();
-        if($account_balance ){
-            $new_account_balance->financial_year = $fin_year->end;
-            $new_account_balance->bank = $account_balance->bank;
-            $new_account_balance->branch = $account_balance->branch;
-            $new_account_balance->bank_account = $account_balance->bank_account;
-            $new_account_balance->prev_balance = $account_balance->current_balance;
-            $new_account_balance->amount = $total;
-            $new_account_balance->description = 'ADVICE '. $this->reference .' TOTAL AMOUNT';
-            $new_account_balance->current_balance = $account_balance->current_balance - $total;
-            $new_account_balance->trans_type = 'ADVICE_PAYMENTS';
-            $new_account_balance->save();
-        }
-        else{
-            $new_account_balance->financial_year = $fin_year->end;
-            $new_account_balance->bank = $account->bank->id;
-            $new_account_balance->branch = $account->branch->id;
-            $new_account_balance->bank_account = $account->id;
-            $new_account_balance->prev_balance = 0;
-            $new_account_balance->amount = $total;
-            $new_account_balance->description = 'ADVICE '. $this->reference .' TOTAL AMOUNT';
-            $new_account_balance->current_balance = $account_balance->current_balance - $total;
-            $new_account_balance->trans_type = 'ADVICE_PAYMENTS';
-            $new_account_balance->save();
+        $advice = Advice::where('reference', $this->reference)->latest('id')->first();
+        if (!$advice) {
+            return;
         }
 
+        $description = 'ADVICE ' . $this->reference . ' TOTAL AMOUNT';
+
+        // Posting is idempotent: re-sending SMS alerts must not debit the account twice.
+        $alreadyPosted = Account_Balance::where('bank_account', $advice->bank_account_id)
+            ->where('trans_type', 'ADVICE_PAYMENTS')
+            ->where('description', $description)
+            ->exists();
+        if ($alreadyPosted) {
+            return;
+        }
+
+        // Same selection as the advice letter (AdviceAprrovalController::getSMSAdvice), totalled server-side.
+        $total = DB::table('transactions')
+            ->whereBetween('date', [$advice->from_date, $advice->to_date])
+            ->where('bank_account_id', $advice->bank_account_id)
+            ->where('advice_created_at', $advice->created_at)
+            ->where('ad_ref', $advice->reference)
+            ->where('status', '!=', 'CANCELLED')
+            ->sum('amount');
+        if ((float) $total <= 0) {
+            return;
+        }
+
+        $account = BankAccount::find($advice->bank_account_id);
+
+        AccountLedger::post([
+            'bank_account' => (int) $advice->bank_account_id,
+            'bank' => optional($account)->bank_id ?? $advice->bank_id,
+            'branch' => optional($account)->branch_id ?? $advice->branch_id,
+            'amount' => $total,
+            'trans_type' => 'ADVICE_PAYMENTS',
+            'description' => $description,
+            'financial_year' => optional(FinancialYear::latest()->first())->end,
+        ]);
     }
 }

@@ -7,7 +7,7 @@
        <i class="fa fa-edit"></i>
     </a>
     @csrf
-    @if(Auth::user()->role->name = 'Admin')
+    @if(Auth::user()->role->name == 'Admin')
         {!! Form::button('<i class="fa fa-trash"></i>', [
             'type' => 'submit',
             'class' => 'btn btn-ghost-danger',

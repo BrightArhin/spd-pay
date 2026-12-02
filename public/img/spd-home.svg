@@ -1,0 +1,160 @@
+<svg class="spdh-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" role="img" aria-labelledby="spdh-title">
+    <title id="spdh-title">A cocoa farmer beside a cocoa tree, with cedi notes falling around him</title>
+    <style>
+        .spdh-note { transform-box: view-box; transform-origin: 0 0; opacity: 0;
+            animation: spdh-fall var(--t) linear var(--d) forwards; }
+        @keyframes spdh-fall {
+            0%   { opacity: 0; transform: translate(calc(var(--x) - var(--dx)), -240px) rotate(0deg) scale(1, 1); }
+            6%   { opacity: 1; }
+            25%  { transform: translate(calc(var(--x) + var(--dx)), calc(-240px + (var(--y) + 240px) * .25)) rotate(var(--r)) scale(1, .3); }
+            50%  { transform: translate(calc(var(--x) - var(--dx)), calc(-240px + (var(--y) + 240px) * .5)) rotate(calc(var(--r) * -.6)) scale(1, 1); }
+            75%  { transform: translate(calc(var(--x) + var(--dx) * .5), calc(-240px + (var(--y) + 240px) * .78)) rotate(calc(var(--r) * .5)) scale(1, .35);
+                   animation-timing-function: ease-out; }
+            100% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--rend)) scale(1, var(--sy)); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .spdh-note { animation: none; opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--rend)) scale(1, var(--sy)); }
+        }
+    </style>
+    <defs>
+        <symbol id="spdh-note-green" viewBox="0 0 52 26">
+            <rect width="52" height="26" rx="3" fill="#2f8f5b"/>
+            <rect x="3" y="3" width="46" height="20" rx="2" fill="none" stroke="#bfe0cb" stroke-width="1.2"/>
+            <circle cx="14" cy="13" r="6" fill="#bfe0cb"/>
+            <path d="M27 9h14M27 13h10M27 17h14" stroke="#bfe0cb" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+            <text x="45" y="17" font-size="11" font-weight="700" fill="#fff3cc" text-anchor="middle" font-family="Quicksand, sans-serif">&#x20B5;</text>
+        </symbol>
+        <symbol id="spdh-note-gold" viewBox="0 0 52 26">
+            <rect width="52" height="26" rx="3" fill="#f2b705"/>
+            <rect x="3" y="3" width="46" height="20" rx="2" fill="none" stroke="#fff3cc" stroke-width="1.2"/>
+            <circle cx="14" cy="13" r="6" fill="#fff3cc"/>
+            <path d="M27 9h14M27 13h10M27 17h14" stroke="#9a6c00" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+            <text x="45" y="17" font-size="11" font-weight="700" fill="#6b4b00" text-anchor="middle" font-family="Quicksand, sans-serif">&#x20B5;</text>
+        </symbol>
+        <symbol id="spdh-note-deep" viewBox="0 0 52 26">
+            <rect width="52" height="26" rx="3" fill="#144f2f"/>
+            <rect x="3" y="3" width="46" height="20" rx="2" fill="none" stroke="#ffc933" stroke-width="1.2"/>
+            <circle cx="14" cy="13" r="6" fill="#ffc933"/>
+            <path d="M27 9h14M27 13h10M27 17h14" stroke="#ffe7a3" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+            <text x="45" y="17" font-size="11" font-weight="700" fill="#ffc933" text-anchor="middle" font-family="Quicksand, sans-serif">&#x20B5;</text>
+        </symbol>
+        <path id="spdh-pod" d="M0 0C10 2 13 14 12 26C11 38 5 46 0 48C-5 46-11 38-12 26C-13 14-10 2 0 0Z"/>
+        <path id="spdh-pod-ridges" d="M0 4V44M-6 6C-9 20-8 34-4 44M6 6C9 20 8 34 4 44" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.6"/>
+        <path id="spdh-leaf" d="M0 0C9 12 9 34 0 50C-9 34-9 12 0 0Z"/>
+        <radialGradient id="spdh-land-fade" gradientUnits="userSpaceOnUse" cx="360" cy="408" r="380" gradientTransform="translate(360 408) scale(1 .2) translate(-360 -408)">
+            <stop offset=".55" stop-color="#fff"/>
+            <stop offset="1" stop-color="#000"/>
+        </radialGradient>
+        <mask id="spdh-land-mask"><rect width="720" height="480" fill="url(#spdh-land-fade)"/></mask>
+        <clipPath id="spdh-tunic-clip"><path d="M444 262Q470 254 496 262L507 346Q470 353 433 346Z"/></clipPath>
+    </defs>
+
+    <!-- Sun and land -->
+    <circle cx="590" cy="108" r="74" fill="#fff3cc"/>
+    <circle cx="590" cy="108" r="48" fill="#ffe7a3"/>
+    <g mask="url(#spdh-land-mask)">
+    <path d="M0 382Q170 338 360 372T720 356V480H0Z" fill="#e2f1e7"/>
+    <path d="M0 404Q360 386 720 404V480H0Z" fill="#bfe0cb"/>
+    <path d="M0 440Q360 428 720 440V480H0Z" fill="#a9d4b8"/>
+    </g>
+
+    <!-- Cocoa tree -->
+    <g>
+        <path d="M212 300C196 288 180 282 158 280" fill="none" stroke="#6b4423" stroke-width="9" stroke-linecap="round"/>
+        <path d="M236 272C252 262 270 258 294 258" fill="none" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/>
+        <path d="M200 406C206 360 208 300 211 240C212 225 208 212 200 200L214 196C222 206 226 214 228 222C234 208 244 198 258 190L266 200C252 210 242 224 238 244C236 300 236 360 242 406Z" fill="#6b4423"/>
+        <path d="M218 380C220 350 219 320 222 290M228 340C229 320 228 300 230 280" fill="none" stroke="#573618" stroke-width="2.5" stroke-linecap="round"/>
+        <ellipse cx="222" cy="150" rx="134" ry="84" fill="#144f2f"/>
+        <circle cx="126" cy="176" r="56" fill="#1a683d"/>
+        <circle cx="316" cy="172" r="60" fill="#1a683d"/>
+        <circle cx="176" cy="104" r="62" fill="#1a683d"/>
+        <circle cx="272" cy="98" r="60" fill="#23824c"/>
+        <circle cx="222" cy="140" r="58" fill="#23824c"/>
+        <circle cx="150" cy="150" r="34" fill="#23824c"/>
+        <circle cx="300" cy="140" r="30" fill="#2f9a5c"/>
+        <circle cx="236" cy="82" r="26" fill="#2f9a5c"/>
+    <use href="#spdh-leaf" fill="#1a683d" transform="translate(110 214) rotate(18) scale(1)"/>
+    <use href="#spdh-leaf" fill="#144f2f" transform="translate(150 224) rotate(6) scale(1)"/>
+    <use href="#spdh-leaf" fill="#1a683d" transform="translate(196 220) rotate(-4) scale(0.9)"/>
+    <use href="#spdh-leaf" fill="#1a683d" transform="translate(262 224) rotate(-8) scale(1)"/>
+    <use href="#spdh-leaf" fill="#144f2f" transform="translate(312 220) rotate(-16) scale(1)"/>
+    <use href="#spdh-leaf" fill="#1a683d" transform="translate(348 196) rotate(-30) scale(0.9)"/>
+    <use href="#spdh-leaf" fill="#144f2f" transform="translate(84 196) rotate(34) scale(0.85)"/>
+    <g transform="translate(200 246) rotate(8) scale(1)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#f2b705"/><use href="#spdh-pod-ridges"/></g>
+    <g transform="translate(170 288) rotate(4) scale(0.8)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#c9b52a"/><use href="#spdh-pod-ridges"/></g>
+    <g transform="translate(244 296) rotate(-6) scale(1)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#e0862a"/><use href="#spdh-pod-ridges"/></g>
+    <g transform="translate(192 328) rotate(10) scale(1)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#9b3d1c"/><use href="#spdh-pod-ridges"/></g>
+    <g transform="translate(284 264) rotate(-10) scale(0.78)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#f2b705"/><use href="#spdh-pod-ridges"/></g>
+    <g transform="translate(242 348) rotate(-4) scale(0.86)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#f2b705"/><use href="#spdh-pod-ridges"/></g>
+    </g>
+
+    <!-- Farmer -->
+    <g>
+        <ellipse cx="470" cy="408" rx="48" ry="7" fill="#0f3d24" opacity=".14"/>
+        <path d="M451 332L447 402H462L469 342Z" fill="#2b3a2f"/>
+        <path d="M471 342L478 402H493L489 332Z" fill="#2b3a2f"/>
+        <rect x="440" y="397" width="24" height="10" rx="5" fill="#3a2a1c"/>
+        <rect x="476" y="397" width="24" height="10" rx="5" fill="#3a2a1c"/>
+        <path d="M448 270L426 236L410 200" fill="none" stroke="#7a4a2c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M492 270L514 236L530 200" fill="none" stroke="#7a4a2c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="409" cy="197" r="8.5" fill="#7a4a2c"/>
+        <circle cx="531" cy="197" r="8.5" fill="#7a4a2c"/>
+        <path d="M450 268L434 246M490 268L506 246" stroke="#f2b705" stroke-width="18" stroke-linecap="round"/>
+        <rect x="464" y="240" width="12" height="18" fill="#6a3f25"/>
+        <path d="M444 262Q470 254 496 262L507 346Q470 353 433 346Z" fill="#f2b705"/>
+        <g clip-path="url(#spdh-tunic-clip)" stroke-width="3">
+            <path d="M440 250V360M456 250V360M472 250V360M488 250V360M504 250V360" stroke="#1a683d"/>
+            <path d="M448 250V360M464 250V360M480 250V360M496 250V360" stroke="#c99400"/>
+        </g>
+        <path d="M458 262Q470 272 482 262" fill="none" stroke="#9a6c00" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="470" cy="232" r="19" fill="#7a4a2c"/>
+        <ellipse cx="463" cy="230" rx="2" ry="2.4" fill="#2a1a10"/>
+        <ellipse cx="477" cy="230" rx="2" ry="2.4" fill="#2a1a10"/>
+        <path d="M462 238Q470 246 478 238" fill="none" stroke="#2a1a10" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="470" cy="216" rx="38" ry="7.5" fill="#d9a548"/>
+        <path d="M452 216C452 194 488 194 488 216Z" fill="#e9c272"/>
+        <path d="M452 210C460 207 480 207 488 210V215C480 212 460 212 452 215Z" fill="#1a683d"/>
+    </g>
+
+    <!-- Basket of pods -->
+    <g>
+    <g transform="translate(522 350) rotate(-18) scale(0.55)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#f2b705"/><use href="#spdh-pod-ridges"/></g>
+    <g transform="translate(536 346) rotate(4) scale(0.58)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#e0862a"/><use href="#spdh-pod-ridges"/></g>
+    <g transform="translate(549 352) rotate(20) scale(0.52)"><path d="M0 -6 V2" stroke="#4a2e14" stroke-width="3" stroke-linecap="round"/><use href="#spdh-pod" fill="#c9b52a"/><use href="#spdh-pod-ridges"/></g>
+        <path d="M510 372H556L549 404H517Z" fill="#a8743a"/>
+        <path d="M512 382H554M514 393H551" stroke="#7d5427" stroke-width="2"/>
+        <path d="M522 372L524 404M533 372V404M544 372L542 404" stroke="#7d5427" stroke-width="1.5" opacity=".7"/>
+        <rect x="507" y="368" width="52" height="7" rx="3.5" fill="#8c5f2e"/>
+    </g>
+
+    <!-- Cedi notes: fall once, then rest -->
+    <g class="spdh-notes">
+    <g class="spdh-note" style="--x:76.4px;--y:431.6px;--dx:33.6px;--r:57deg;--rend:-4.3deg;--sy:0.483;--d:0.82s;--t:3.065s"><use href="#spdh-note-green" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:112.8px;--y:440px;--dx:-16.3px;--r:73.8deg;--rend:18deg;--sy:0.608;--d:1.3119999999999998s;--t:2.765s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:130.8px;--y:418.8px;--dx:-25.5px;--r:-56.3deg;--rend:-15.6deg;--sy:0.5820000000000001;--d:0.10300000000000001s;--t:2.9789999999999996s"><use href="#spdh-note-green" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:160.6px;--y:431.7px;--dx:16.5px;--r:-38.6deg;--rend:-18.3deg;--sy:0.522;--d:1.922s;--t:3.4789999999999996s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:190.3px;--y:430.3px;--dx:28.9px;--r:-40.9deg;--rend:-24.7deg;--sy:0.611;--d:1.745s;--t:3.071s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:205.5px;--y:450.9px;--dx:-24.4px;--r:70.3deg;--rend:17.2deg;--sy:0.486;--d:0.304s;--t:2.884s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:233.5px;--y:424.4px;--dx:-30.2px;--r:75deg;--rend:0.8deg;--sy:0.615;--d:0.505s;--t:3.2969999999999997s"><use href="#spdh-note-green" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:249.7px;--y:437.4px;--dx:28.9px;--r:-41.3deg;--rend:27.1deg;--sy:0.575;--d:2.215s;--t:3.429s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:284.6px;--y:414.2px;--dx:30.2px;--r:67.1deg;--rend:27.1deg;--sy:0.537;--d:0.526s;--t:3.367s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:304.4px;--y:426.7px;--dx:-21.4px;--r:-51.4deg;--rend:2.6deg;--sy:0.539;--d:2.474s;--t:3.338s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:318.5px;--y:421.3px;--dx:-16.2px;--r:-50.5deg;--rend:-10.4deg;--sy:0.508;--d:2.505s;--t:3.557s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:338.5px;--y:439.8px;--dx:38px;--r:36.3deg;--rend:26.8deg;--sy:0.5579999999999999;--d:0.31s;--t:3.198s"><use href="#spdh-note-green" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:378.9px;--y:450.7px;--dx:27.1px;--r:39.9deg;--rend:13.5deg;--sy:0.561;--d:0.644s;--t:2.765s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:385.7px;--y:441.9px;--dx:20.5px;--r:46.7deg;--rend:-21.2deg;--sy:0.465;--d:0.884s;--t:3.4389999999999996s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:411.5px;--y:436.8px;--dx:-34px;--r:59.1deg;--rend:-21.8deg;--sy:0.462;--d:2.17s;--t:2.745s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:435.1px;--y:451.8px;--dx:-32.7px;--r:76deg;--rend:-16.6deg;--sy:0.616;--d:2.021s;--t:2.725s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:457.3px;--y:444.3px;--dx:-26.2px;--r:60.4deg;--rend:-3.2deg;--sy:0.503;--d:0.938s;--t:2.841s"><use href="#spdh-note-green" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:492.7px;--y:433.1px;--dx:-29.2px;--r:50.9deg;--rend:5.4deg;--sy:0.535;--d:1.5019999999999998s;--t:3.43s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:524.3px;--y:451.3px;--dx:33.1px;--r:-79.3deg;--rend:12.7deg;--sy:0.48200000000000004;--d:1.218s;--t:3.3569999999999998s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:537.3px;--y:452.7px;--dx:28.8px;--r:68.8deg;--rend:-0.3deg;--sy:0.573;--d:1.34s;--t:2.7910000000000004s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:567.7px;--y:427.3px;--dx:-36.2px;--r:79.6deg;--rend:-15.6deg;--sy:0.45399999999999996;--d:1.925s;--t:3.3710000000000004s"><use href="#spdh-note-green" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:589.1px;--y:436.3px;--dx:26.4px;--r:-38.6deg;--rend:11.3deg;--sy:0.542;--d:1.891s;--t:2.927s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:619.5px;--y:449.7px;--dx:29.9px;--r:-56.4deg;--rend:-13.6deg;--sy:0.46799999999999997;--d:1.673s;--t:3.5210000000000004s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:637.3px;--y:436.3px;--dx:-32.9px;--r:60.1deg;--rend:19.2deg;--sy:0.5670000000000001;--d:1.433s;--t:3.207s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:531px;--y:184px;--dx:-35.6px;--r:-79.3deg;--rend:-14deg;--sy:1;--d:1.3s;--t:3.197s"><use href="#spdh-note-gold" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:318px;--y:122px;--dx:33.1px;--r:-37.4deg;--rend:22deg;--sy:1;--d:0.7s;--t:3.3510000000000004s"><use href="#spdh-note-deep" x="-26" y="-13" width="52" height="26"/></g>
+    <g class="spdh-note" style="--x:533px;--y:366px;--dx:-19.1px;--r:57.3deg;--rend:9deg;--sy:0.8;--d:1.9s;--t:3.18s"><use href="#spdh-note-green" x="-26" y="-13" width="52" height="26"/></g>
+    </g>
+</svg>

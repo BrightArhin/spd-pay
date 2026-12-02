@@ -22,7 +22,7 @@ class isDDFMiddlware
              return $next($request);
             }
             
-            if(Auth::user()->role->name != 'Accounts Manager'){
+            if(!\App\Support\Navigation::isFinanceApprover(Auth::user()->role->name)){
                 return redirect('/home');
             }
         }

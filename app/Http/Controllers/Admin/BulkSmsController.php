@@ -38,7 +38,12 @@ BulkSmsController extends AppBaseController
                     $transaction->save();
                 }
             }
-            UpdateAccountBalance::dispatch($advicePayees,$advice->reference);
+            // Post the advice debit immediately so the balance never depends on a queue worker.
+            try {
+                UpdateAccountBalance::dispatchSync($advicePayees, $advice->reference);
+            } catch (\Throwable $balanceError) {
+                report($balanceError);
+            }
             SendBulkSMS::dispatch($advicePayees, $message);
             return response()->json( ['success'=>" Sending SMS in background"] );
 		}catch (\Exception $exception){

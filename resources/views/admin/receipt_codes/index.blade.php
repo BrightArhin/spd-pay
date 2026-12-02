@@ -1,30 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">Receipt Codes</li>
-    </ol>
-    <div class="container-fluid">
-        <div class="animated fadeIn">
-             @include('flash::message')
-             <div class="row">
-                 <div class="col-lg-12">
-                     <div class="card">
-                         <div class="card-header">
-                             <i class="fa fa-align-justify"></i>
-                             ReceiptCodes
-                             <a class="pull-right" href="{{ route('admin.receiptCodes.create') }}"><i class="fa fa-plus-square fa-lg"></i></a>
-                         </div>
-                         <div class="card-body">
-                             @include('admin.receipt_codes.table')
-                              <div class="pull-right mr-3">
-                                     
-                              </div>
-                         </div>
-                     </div>
-                  </div>
-             </div>
-         </div>
+    <div class="spd-page">
+        @include('layouts.page_header', [
+            'title' => 'Receipt codes',
+            'subtitle' => 'Account codes that receipts are posted to.',
+            'action' => ['label' => 'New receipt code', 'href' => route('admin.receiptCodes.create')],
+        ])
+
+        @include('flash::message')
+        @include('layouts.metrics')
+
+        <section class="spd-table-card">
+            @include('admin.receipt_codes.table')
+        </section>
     </div>
 @endsection
-

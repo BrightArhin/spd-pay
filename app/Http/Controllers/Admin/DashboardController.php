@@ -10,6 +10,8 @@ use App\Models\Admin\ChequeRecieval;
 use App\Models\Admin\Payee;
 use App\Models\Admin\Transaction;
 use App\Models\User;
+use App\Support\FinanceStats;
+use App\Support\Navigation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -30,7 +32,13 @@ class DashboardController extends AppBaseController
         $total_payees = DB::table("payees")->count();
         $total_cheques_disbursed = ChequeRecieval::count();
 
+        $role = optional(optional(auth()->user())->role)->name;
+        $finance = ($role === Navigation::ADMIN || $role === Navigation::CHIEF_CASHIER || Navigation::isFinanceApprover($role))
+            ? FinanceStats::overview()
+            : null;
+
         return view('admin.dashboard.index', compact([
+            'finance',
             'total_users',
             'total_banks',
             'total_payees',

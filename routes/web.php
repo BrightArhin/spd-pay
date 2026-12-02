@@ -173,10 +173,10 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth','isCC', ]], function ()
     Route::patch('cc_edit_transaction', 'App\Http\Controllers\Admin\TransactionController@cc_edit_transaction')->name('admin.cc_edit_transaction');
 });
 
-Route::post('checkCCSign','App\Http\Controllers\Admin\AdviceAprrovalController@checkCCSign')->name('admin.checkCCSign');
-Route::get('checkDDFSign','App\Http\Controllers\Admin\AdviceAprrovalController@checkDDFSign')->name('admin.checkDDFSign');
+Route::post('checkCCSign','App\Http\Controllers\Admin\AdviceAprrovalController@checkCCSign')->name('admin.checkCCSign')->middleware('auth');
+Route::get('checkDDFSign','App\Http\Controllers\Admin\AdviceAprrovalController@checkDDFSign')->name('admin.checkDDFSign')->middleware('auth');
 
-Route::post('getCashierSign','App\Http\Controllers\Admin\AdviceAprrovalController@getCashierSign')->name('admin.getCashierSign');
+Route::post('getCashierSign','App\Http\Controllers\Admin\AdviceAprrovalController@getCashierSign')->name('admin.getCashierSign')->middleware('auth');
 
 Route::post('getSMSAdvice','App\Http\Controllers\Admin\AdviceAprrovalController@getSMSAdvice')->name('admin.getSMSAdvice');
 
@@ -260,7 +260,7 @@ Route::group(['prefix' => 'admin','middleware'=>['auth']], function () {
 
 
 Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin']], function () {
-    Route::resource('signatures', App\Http\Controllers\Admin\SignaturesController::class, ["as" => 'admin']);
+    Route::resource('signatures', App\Http\Controllers\Admin\SignaturesController::class, ["as" => 'admin'])->only(['index', 'create', 'store', 'destroy']);
 });
 
 
@@ -344,3 +344,14 @@ Route::get('eTransactions','App\Http\Controllers\Admin\TransactionController@get
 Route::get('eReceipts','App\Http\Controllers\Admin\ReceiptController@getReceipts');
 
 
+
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
+    Route::get('balanceSettings', 'App\Http\Controllers\Admin\BalanceSettingsController@edit')->name('admin.balanceSettings.edit');
+    Route::put('balanceSettings', 'App\Http\Controllers\Admin\BalanceSettingsController@update')->name('admin.balanceSettings.update');
+});
+
+Route::group(['middleware' => ['auth']], function () {
+    Route::get('admin/user-signatures/{signature}/image', 'App\Http\Controllers\Admin\SignaturesController@image')->name('admin.userSignatures.image');
+    Route::get('my-signature', 'App\Http\Controllers\Admin\SignaturesController@mine')->name('mySignature.edit');
+    Route::post('my-signature', 'App\Http\Controllers\Admin\SignaturesController@storeMine')->name('mySignature.store');
+});

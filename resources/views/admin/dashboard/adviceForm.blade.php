@@ -9,200 +9,106 @@
         </button>
     </div>
     <p style="display: none" id="advice_id">{{$advice_id}}</p>
-    <div class="advice-report">
-        <div class="container bank-form ">
-            {!! Form::open(['method'=>'POST', 'route'=>'admin.bank.getBankAdvice', 'class'=>'form-inline' ,'id'=>'advice_form']) !!}
-            <div style="padding: 20px 20px;margin: 0 auto; border: 1px solid lightgray; border-radius: 10px">
-                <table style="">
-                    <tbody >
-                    <tr>
-                        <td>
-                            <div class="input-group mb-2 mr-sm-2" id="date_field">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">From</div>
-                                </div>
-                                {!! Form::date('from', null, ['class' => 'form-control','id'=>'from']) !!}
-                            </div>
 
-                        </td>
-                        <td>
-                            <div class="input-group mb-2 mr-sm-2" id="date_field">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">To</div>
-                                </div>
-                                {!! Form::date('to', null, ['class' => 'form-control','id'=>'to']) !!}
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="input-group mb-2 mr-sm-2" id="bank_field">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">Bank</div>
-                                </div>
-                                {!! Form::select('bank', $banks, '', ['class' => 'form-control', 'placeholder'=>'Select', "id"=>"bank"]) !!}
-                            </div>
-                        </td>
-                        <td>
-                            <div class="input-group mb-2 mr-sm-2" id="date_code_field">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">Branch</div>
-                                </div>
-                                <select name="bank_branch" id="bank_branch" class="form-control"></select>
-                            </div>
+    <div class="spd-page advice-report spd-advice">
+        <header class="spd-page__head">
+            <div class="spd-page__titles"><h1>Generate bank advice</h1></div>
+            <button id="generate_button" type="submit" form="advice_form" class="btn btn-primary spd-page__action" disabled>
+                <i class="material-icons" aria-hidden="true">description</i>
+                <span>Generate advice</span>
+            </button>
+        </header>
 
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="input-group mb-2 mr-sm-2" id="date_code_field">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">Bank Code</div>
-                                </div>
-                                <select name="bank_account_id" id="bank_code" class="form-control"></select>
-                            </div>
-                        </td>
-
-                        <td>
-                            <div class="input-group mb-2 mr-sm-2" id="date_code_field">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">Payment Mode</div>
-                                </div>
-                                <select name="is_online" id="is_online" class="form-control" required>
-                                    <option value="NO">Cheque</option>
-                                    <option value="YES">Online</option>
-                                </select>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="input-group mb-2 mr-sm-2" id="date_code_field">
-                                <div class="input-group-prepend">
-                                    <div class="input-group-text">Ref.</div>
-                                </div>
-                                <select name="ref_id" id="reference" class="form-control"></select>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td colspan="2">
-                            <button id="generate_button" type="submit" class="btn mb-2" style="margin-left:156px; display:none; background-color: #3c2415; color: white">GENERATE BANK
-                                ADVICE
-                            </button>
-                        </td>
-                        <td></td>
-                    </tr>
-                    </tbody>
-                </table>
+        <section class="spd-advice-bar" aria-label="Advice criteria">
+            {!! Form::open(['method' => 'POST', 'route' => 'admin.bank.getBankAdvice', 'class' => 'spd-qbar', 'id' => 'advice_form']) !!}
+            <label class="spd-qbar__group spd-qbar__period" title="Period">
+                <i class="material-icons spd-qbar__icon" aria-hidden="true">date_range</i>
+                {!! Form::date('from', null, ['id' => 'from', 'required', 'aria-label' => 'From date']) !!}
+                <span class="spd-qbar__sep" aria-hidden="true">&ndash;</span>
+                {!! Form::date('to', null, ['id' => 'to', 'required', 'aria-label' => 'To date']) !!}
+            </label>
+            <label class="spd-qbar__group" title="Bank">
+                <i class="material-icons spd-qbar__icon" aria-hidden="true">account_balance</i>
+                {!! Form::select('bank', $banks, '', ['placeholder' => 'Bank', 'id' => 'bank', 'aria-label' => 'Bank']) !!}
+            </label>
+            <label class="spd-qbar__group" title="Branch">
+                <i class="material-icons spd-qbar__icon" aria-hidden="true">location_on</i>
+                <select name="bank_branch" id="bank_branch" aria-label="Branch"><option value="">Branch</option></select>
+            </label>
+            <label class="spd-qbar__group spd-qbar__fixed" title="Account (bank code)">
+                <i class="material-icons spd-qbar__icon" aria-hidden="true">credit_card</i>
+                <select name="bank_account_id" id="bank_code" aria-label="Account"><option value="">Account</option></select>
+            </label>
+            <label class="spd-qbar__group" title="Reference">
+                <i class="material-icons spd-qbar__icon" aria-hidden="true">tag</i>
+                <select name="ref_id" id="reference" aria-label="Reference"><option value="">Ref.</option></select>
+            </label>
+            <div class="spd-seg" role="radiogroup" aria-label="Payment mode">
+                <label><input type="radio" name="is_online" value="NO" checked><span>Cheque</span></label>
+                <label><input type="radio" name="is_online" value="YES"><span>Online</span></label>
             </div>
-
-
             {!! Form::close() !!}
+        </section>
+        <p id="errors" class="errors spd-advice-error" role="alert"></p>
+
+        <div class="spd-advice-empty" id="advice_empty">
+            <i class="material-icons" aria-hidden="true">article</i>
+            <strong>Your advice letter will appear here</strong>
+            <span>Pick the period, bank account and reference above, then select Generate.</span>
         </div>
-        <p id="errors" class="errors"></p>
-        <div>
-            <div class="report-content">
-                <div style="margin-left: 20px">
-                    <table>
-                        <tr>
-                            <td>
-                                <div class="logo-content">
-                                    <img class="the_logo" src="{{asset('img/spd.png')}}" alt="">
-                                    <p class="reply-text ">IN YOUR REPLY</p>
-                                    <p class="reply-text reply-text-extended ">PLEASE QUOTE: <span style="color: black;font-family: Arial,sans-serif" id="refcode"></span></p>
-                                </div>
-                            </td>
-                            <td>
-                                <div style="display: flex; flex-direction: column">
-                                    <h3 style='margin-top:-70px;'   class="leter-heading">SEED PRODUCTION DIVISION </h3>
-                                    <p  style='font-size:24px;font-weight:bold'  class="align-middle u-margin-bottom">(COCOBOD)</p>
-                                    
-                                </div>
-                            </td>
-                            <td>
-                                <div style="transform: translateY(-14px);"  class="contact-block">
-                                    <p class="u-margin-bot">P.O.Box 3197</p>
-                                    <p class="u-margin-bot">Accra - Ghana</p>
-                                    <p class="u-margin-bot">Tel:233-302-661236</p>
-                                    <p class="u-margin-bot">Fax:233-32-668698</p>
-                                    <p class="u-margin-bot">Email: info.spd@cocobod.gh</p>
-                                   
-                                    <p style="transform: translateY(47px)"  class="u-margin-top">DATE <span id="advice_date" style="color: black; font-family: Arial,sans-serif">{{Illuminate\Support\Carbon::now()->isoFormat('DD-MMMM-YYYY')}}</span></p>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
 
+        <section class="spd-advice-preview">
+            <div class="buttons spd-advice-actions" style="display: none">
+                <div>
+                    <h2>Advice preview</h2>
+                    <p><span id="advice_summary"></span> &middot; Check the letter, then submit it for the Chief Cashier's signature.</p>
+                </div>
+                <button class="btn btn-primary hide_button" id="ok">
+                    <i class="material-icons" aria-hidden="true">send</i> Submit for approval
+                </button>
+            </div>
+
+            <div class="report-content spd-letter">
+                @include('admin.dashboard.partials.advice_letterhead')
+
+                <div class="spd-letter__address">
+                    <span>THE BANK MANAGER</span>
+                    <span id="the_bank"></span>
+                    <span id="the_branch"></span>
                 </div>
 
+                <p class="spd-letter__intro">
+                    WE ADVISE THAT WE HAVE ISSUED THE FOLLOWING CHEQUES ON OUR<br>
+                    ACCOUNT NO. <span id="the_account"></span> TO THE PAYEES LISTED BELOW
+                </p>
 
-                <div class="row">
-                    <div class="col-sm-6 salutation_block the_manager">
-                        <span>THE BANK MANAGER</span><br>
-                        <span id="the_bank"></span><br>
-                        <span id="the_branch"></span><br>
+                <table class="spd-letter__table">
+                    <thead>
+                    <tr>
+                        <th>DATE</th>
+                        <th>PAYEES</th>
+                        <th>CHEQUE No.</th>
+                        <th>AMOUNT</th>
+                    </tr>
+                    </thead>
+                    <tbody id="advice_data"></tbody>
+                </table>
+
+                <div class="spd-letter__sign">
+                    <div class="finance">
+                        <span class="spd-letter__sign-title">CERTIFIED BY</span>
+                        <span class="spd-letter__sign-line"></span>
                     </div>
-                </div>
-                <br>
-
-                <div class="row">
-                    <div class="col-sm-6 salutation_block">
-                        <span>WE ADVICE THAT WE HAVE ISSUED THE FOLLOWING CHEQUES ON OUR</span><br>
-                        <span>ACCOUNT N0.  <span id="the_account"></span>   TO THE PAYEES LISTED BELOW</span>
-                    </div>
-                </div>
-
-                <div class="advice-table">
-                    <table class="table table-bordered">
-                        <thead>
-                        <tr>
-                            <th>DATE</th>
-                            <th>PAYEES</th>
-                            <th>CHEQUE No.</th>
-                            <th>AMOUNT</th>
-                        </tr>
-                        </thead>
-                        <tbody id="advice_data">
-
-                        </tbody>
-                    </table>
-                </div>
-                <div class="row test">
-                    <div class="col-sm-6" style="font-weight: bold">
-                        <div class="finance">
-                            <span>CERTIFIED BY</span><br><br>
-                            <span>...................</span><br>
-                            <span></span>
-                        </div>
-                    </div>
-                    <div class="col-sm-6" style="text-align: left;  font-weight: bold">
-                        <div class="cashier">
-                            <span>PREPARED BY</span><br><br>
-                            <span id="cc_sig"></span><br>
-                            <span id="cc_name"></span>
-                            <span id="cc_role"></span>
-                        </div>
+                    <div class="cashier">
+                        <span class="spd-letter__sign-title">PREPARED BY</span>
+                        <span id="cc_sig"></span>
+                        <span id="cc_name"></span>
+                        <span id="cc_role"></span>
                     </div>
                 </div>
             </div>
-
-            <div class="buttons">
-                <div class="row">
-                    <div class="col-sm-1">
-                        <button class="btn hide_button" style="background-color: limegreen; color: white;" id="ok">
-                            Submit
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-
-        </div>
-
-
+        </section>
     </div>
-
     <div class="toast" id="successToast" style="position: absolute; top: 80px; right: 10px;">
         <div class="toast-header">
             <strong class="mr-auto"><i class="fa fa-grav"></i> Alert!</strong>
@@ -247,7 +153,7 @@
             })
 
             $('#reference').change(function(){
-                $('#generate_button').show()
+                $('#generate_button').prop('disabled', !$(this).val())
             })
 
             let signature = ""
@@ -265,6 +171,7 @@
             $('#bank_branch').change(() => {
                 $('#bank_code').html('')
                 $('#reference').html('')
+                $('#generate_button').prop('disabled', true)
                 branch = $('#bank_branch option:selected').text()
                 branch_id = $('#bank_branch').val()
 
@@ -315,6 +222,9 @@
 
 
                 $('#bank_branch').html('')
+                $('#bank_code').html('')
+                $('#reference').html('')
+                $('#generate_button').prop('disabled', true)
                 bank_id = $('#bank').val()
                 $.ajax({
                     type: "POST",
@@ -353,7 +263,7 @@
                 const ref_id = the_reference.id
                 const ad_ref = $('#refcode').text()
                 const advice_date = $('#advice_date').text()
-                const is_online = $('#is_online').val()
+                const is_online = $('input[name="is_online"]:checked').val()
                 $.ajax({
                     type: "POST",
                     url: '/admin/okForCheques',
@@ -392,7 +302,7 @@
                 const bank_account_id = $('#bank_code').val()
                 const branch_id = $('#bank_branch').val()
                 const reference = $('#reference option:selected').text()
-                const is_online = $('#is_online').val()
+                const is_online = $('input[name="is_online"]:checked').val()
 
                 from = $('#from').val()
                 to = $('#to').val()
@@ -445,6 +355,10 @@
                                 </tr>`
                                 })
                                 $('#advice_data').append(markup)
+                                const total = advice.reduce((sum, row) => sum + parseFloat(row.amount || 0), 0)
+                                $('#advice_summary').text(advice.length + (advice.length === 1 ? ' cheque' : ' cheques') + ', ' +
+                                    new Intl.NumberFormat('en-GH', {style: 'currency', currency: 'GHS'}).format(total))
+                                $('#advice_empty').hide()
                                 $('.report-content').show()
 
                                 $('.buttons').show()
@@ -466,6 +380,7 @@
                                 console.log(response.error)
                                 $('#errors').text(response.error)
                                 $('#errors').show()
+                                $('#advice_empty').show()
                             }
                         }
                     })

@@ -2,77 +2,26 @@
 
 
 @section('content')
-    <div class="approval" style="font-variant:normal">
+    <div class="approval spd-page spd-advice-view">
         @if(\Illuminate\Support\Facades\Auth::user() && isset($advice_id))
             <p style="display: none" id="advice_id">{{$advice_id}}</p>
         @endif
+        @include('layouts.page_header', ['title' => 'Bank advice', 'subtitle' => 'A generated bank advice and its signatures.'])
         <p id="errors" class="errors"></p>
-        <div class="rep">
+        <div class="rep spd-letter">
             <div class="">
-                <div  style="margin-left: 20px">
-                    <table>
-                        <tr>
-                            <td>
-                                <div class="logo-content">
-                                    <img  class="the_logo" src="{{asset('img/spd.png')}}" alt="">
-                                    <p class="reply-text ">IN YOUR REPLY</p>
-                                    <p class="reply-text reply-text-extended">PLEASE QUOTE : <span style="color: black;font-family: Arial,sans-serif" id="refcode">{{$advice->reference}}</span></p>
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                    <h3 class="leter-heading">SEED PRODUCTION DIVISION </h3>
-                                    <p class="align-middle u-margin-bottom">(COCOA HOUSE)</p>
-                                    <p class="align-middle u-margin-bottom">P.O.BOX 933</p>
-                                    <p class="align-middle u-margin-bottom">ACCRA</p>
-                                    <p class="align-middle u-margin-bottom">GHANA</p>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="contact-block">
-                                    <p class="u-margin-bot">P.O.Box 3197</p>
-                                    <p class="u-margin-bot">Accra - Ghana</p>
-                                    <p class="u-margin-bot">Tel:233-302-661236</p>
-                                    <p class="u-margin-bot">Email: info.spd@cocobod.gh</p>
-                                    <p class="u-margin-bot">Fax: 233-32-668698</p>
-                                    <p class="u-margin-bot">CABLE: COCOBOD,ACCRA</p>
-                                    <p class="u-margin-top">DATE : <span style="color: black;font-family: Arial,sans-serif; font-weight: bold">{{Illuminate\Support\Carbon::parse( $advice->advice_date)->isoFormat('DD-MMMM-YYYY')}}</span> </p>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                    {{--                    <div class="row">--}}
-                    {{--                        <div class="col-sm-3">--}}
-                    {{--                            --}}
-                    {{--                        </div>--}}
-                    {{--                        <div class="col-sm-6">--}}
-                    {{--                          --}}
-                    {{--                        </div>--}}
-                    {{--                        <div class="col-sm-3 contact">--}}
-                    {{--           --}}
-                    {{--                        </div>--}}
+                @include('admin.dashboard.partials.advice_letterhead', ['reference' => $advice->reference, 'date' => \Illuminate\Support\Carbon::parse($advice->advice_date)->isoFormat('DD-MMMM-YYYY')])
 
-                    {{--                    </div>--}}
+                <div class="spd-letter__address">
+                    <span>THE BANK MANAGER</span>
+                    <span id="the_bank">{{strtoupper($result_records[0]->bank_name)}}</span>
+                    <span id="the_branch">{{strtoupper($branch_name)}}</span>
                 </div>
-
-
-
-                <div class="row">
-                    <div class="col-sm-6 salutation_block the_manager">
-                        <span>THE BANK MANAGER</span><br>
-                        <span id="the_bank">{{strtoupper($result_records[0]->bank_name)}}</span><br>
-                        <span id="the_branch">{{strtoupper($branch_name)}}</span><br>
-                    </div>
-                </div>
-                <br>
-                <div class="row">
-                    <div class="col-sm-6 salutation_block">
-                        <span>WE ADVICE THAT WE HAVE ISSUED THE FOLLOWING CHEQUES ON OUR</span><br>
-                        <span>ACCOUNT N0.  <span id="the_account">{{$result_records[0]->account_number}}</span>   TO THE PAYEES LISTED BELOW</span>
-                    </div>
-                </div>
-                <div class="advice-table">
-                    <table class="table table-bordered">
+                <p class="spd-letter__intro">
+                    WE ADVISE THAT WE HAVE ISSUED THE FOLLOWING CHEQUES ON OUR<br>
+                    ACCOUNT NO. <span id="the_account">{{$result_records[0]->account_number}}</span> TO THE PAYEES LISTED BELOW
+                </p>
+                <table class="spd-letter__table">
                         <thead>
                         <tr>
                             <th>DATE</th>
@@ -92,26 +41,21 @@
                         @endforeach
                         </tbody>
                     </table>
-                </div>
-                <div class="row test">
-                    <div class="col-sm-6" style="font-weight: bold">
-                        <div class="finance">
-                            <span>CERTIFIED BY</span><br><br>
-                            <span id="dd_sig"></span><br>
+                <div class="spd-letter__sign">
+                    <div class="finance">
+                            <span class="spd-letter__sign-title">CERTIFIED BY</span>
+                            <span id="dd_sig"></span>
                             <span id="dd_name"></span>
                             <span id="dd_role"></span>
 
                         </div>
-                    </div>
-                    <div class="col-sm-6" style="text-align: left;  font-weight: bold">
-                        <div class="cashier">
-                            <span>PREPARED BY</span><br>
+                    <div class="cashier">
+                            <span class="spd-letter__sign-title">PREPARED BY</span>
                             <span id="cc_sig"></span>
                             <span id="cc_name"></span>
                             <span id="cc_role"></span>
 
                         </div>
-                    </div>
                 </div>
             </div>
 
@@ -126,7 +70,7 @@
                 <div class="buttons">
                 <div class="row">
                     <div class="col-sm-3">
-                        <button class="btn " style="background-color: hotpink;color: white;" id="bank">Re-send Bank Email</button>
+                        <button class="btn btn-primary" id="bank">Re-send Bank Email</button>
                     </div>
                 </div>
                 </div>

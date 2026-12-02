@@ -2,16 +2,12 @@
 
 @section('content')
 
-    <div class="approval">
-        <div class="container">
+    <div class="spd-page">
+        @include('layouts.page_header', ['title' => 'Awaiting completion', 'subtitle' => 'Transactions with bank details added, waiting for the front desk.'])
+        @include('layouts.metrics')
 
-            <div class="container table-information">
-                @if(sizeof($transactions)>0 )
-                    <h2 style=" margin-top :10px; align-self: flex-start">Transactions For Your Attention </h2>
-                @else
-                    <h2>You currently have no transactions to work on</h2>
-                @endif
-                <table class="table" style="margin-top: 10px">
+        <section class="spd-table-card">
+            <table class="table spd-queue-table" data-spd-search="Search payee, amount, narration…">
                     <thead>
                     <tr>
                         <th>Date</th>
@@ -45,9 +41,10 @@
 
                     </tbody>
                 </table>
-
-            </div>
-        </div>
+            @if(count($transactions) === 0)
+                <p class="spd-empty"><i class="material-icons" aria-hidden="true">inbox</i>No transactions are waiting for you.</p>
+            @endif
+        </section>
     </div>
 
 @endsection

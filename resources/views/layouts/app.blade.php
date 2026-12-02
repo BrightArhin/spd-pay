@@ -27,21 +27,25 @@
     {{--<link rel="stylesheet" href="https://unpkg.com/@coreui/icons@1.0.0/css/flag.min.css">--}}
      <!-- PRO version -->
     <link rel="stylesheet" href="{{asset('css/styles.css')}}">
-    <link rel="stylesheet" href="{{asset('css/dash.css')}}">
     <link rel="stylesheet" href="{{asset('css/styling.css')}}">
 
     <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Fahkwang:ital,wght@1,300&display=swap" rel="stylesheet">
     <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/simple-line-icons/2.4.1/css/simple-line-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.3.0/css/flag-icon.min.css">
-    <link rel='icon' href='{{asset('img/logococobod.png')}}' type="image/x-icon"/>
+    <link rel="icon" href="{{asset('img/spd-pay-logo.png')}}" type="image/png"/>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    @yield('css')
+    <link rel="stylesheet" href="{{asset('css/spd-tokens.css')}}">
+    <link rel="stylesheet" href="{{asset('css/spd-app.css')}}">
 
 
 
 </head>
-<body class="app header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show">
+@php $spdEmbed = request()->boolean('modal') || request()->header('Sec-Fetch-Dest') === 'iframe'; @endphp
+<body class="app {{ $spdEmbed ? 'spd-embed' : 'header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show' }}">
 
 <div class="modal fade" id="PV_Modal" tabindex="-1" role="dialog" aria-labelledby="PV_ModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -64,79 +68,79 @@
     </div>
 </div>
 
+@unless($spdEmbed)
 <header class="app-header navbar">
     <button class="navbar-toggler sidebar-toggler d-lg-none mr-auto" type="button" data-toggle="sidebar-show">
         <span class="navbar-toggler-icon"></span>
     </button>
-    <a class="navbar-brand" href="{{route('home')}}">
-        <img class="navbar-brand-full" src="{{asset('img/logococobod.png')}}" width="30" height="30"
-             alt="InfyOm Logo">
-        <img class="navbar-brand-minimized" src="{{asset('img/logococobod.png')}}" width="30"
-             height="30" alt="InfyOm Logo">
+    <a class="navbar-brand" href="{{route('home')}}" aria-label="SPD PAY dashboard">
+        <span class="navbar-brand-full spd-brand">
+            <img src="{{asset('img/spd-pay-logo.png')}}" width="34" height="34" alt="">
+            <span class="spd-brand__name">SPD <b>PAY</b></span>
+        </span>
+        <img class="navbar-brand-minimized" src="{{asset('img/spd-pay-logo.png')}}" width="32"
+             height="32" alt="SPD PAY">
     </a>
     <button class="navbar-toggler sidebar-toggler d-md-down-none" type="button" data-toggle="sidebar-lg-show">
         <span class="navbar-toggler-icon"></span>
     </button>
 
     <ul class="nav navbar-nav ml-auto">
-        <li class="nav-item d-md-down-none">
-            <a class="nav-link" href="#">
-                <i class="icon-bell"></i>
-                <span class="badge badge-pill badge-danger">5</span>
-            </a>
-        </li>
+        @if(Auth::user())
+        @php
+            $spdUser = Auth::user();
+            $spdInitials = collect(preg_split('/\s+/', trim($spdUser->name)))
+                ->filter()->take(2)
+                ->map(function ($part) { return mb_strtoupper(mb_substr($part, 0, 1)); })
+                ->implode('');
+        @endphp
         <li class="nav-item dropdown">
-            <a class="nav-link" style="margin-right: 10px" data-toggle="dropdown" href="#" role="button"
+            <a class="nav-link spd-user" data-toggle="dropdown" href="#" role="button"
                aria-haspopup="true" aria-expanded="false">
-		@if(Auth::user())
-                {{ Auth::user()->name }}
-		@endif
+                <span class="spd-user__avatar" aria-hidden="true">{{ $spdInitials }}</span>
+                <span class="spd-user__text d-none d-sm-block">
+                    <strong>{{ $spdUser->name }}</strong>
+                    <small>{{ optional($spdUser->role)->name }}</small>
+                </span>
             </a>
             <div class="dropdown-menu dropdown-menu-right">
-                <div class="dropdown-header text-center">
-                    <strong>Account</strong>
-                </div>
-                <a class="dropdown-item" href="#">
-                    <i class="fa fa-envelope-o"></i> Messages
-                    <span class="badge badge-success">42</span>
-                </a>
-                <div class="dropdown-header text-center">
-                    <strong>Settings</strong>
-                </div>
-                <a class="dropdown-item" href="#">
-                    <i class="fa fa-user"></i> Profile</a>
-                <a class="dropdown-item" href="#">
-                    <i class="fa fa-wrench"></i> Settings</a>
-                <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="#">
-                    <i class="fa fa-shield"></i> Lock Account</a>
-                <a href="{{ url('/logout') }}" class="dropdown-item btn btn-default btn-flat"
+                <div class="dropdown-header">Signed in as<br><strong>{{ $spdUser->email }}</strong></div>
+                @if(\App\Http\Controllers\Admin\SignaturesController::isSigner($spdUser))
+                    <a href="{{ route('mySignature.edit') }}" class="dropdown-item">
+                        <i class="fa fa-pencil"></i> My signature
+                    </a>
+                @endif
+                <a href="{{ url('/logout') }}" class="dropdown-item"
                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                    <i class="fa fa-lock"></i>Logout
+                    <i class="fa fa-sign-out"></i> Sign out
                 </a>
                 <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;">
                     @csrf
                 </form>
             </div>
         </li>
+        @endif
     </ul>
 </header>
+@endunless
 
 <div class="app-body">
-    @include('layouts.sidebar')
+    @unless($spdEmbed) @include('layouts.sidebar') @endunless
     <main class="main">
         @yield('content')
     </main>
 </div>
+@unless($spdEmbed)
 <footer class="app-footer">
     <div>
-        <a href="https://cocobod.gh">Information Systems Unit </a>
-        <span>&copy; 2021 ISU.</span>
+        <strong>SPD PAY</strong>
+        <span>&middot; Seed Production Division</span>
     </div>
     <div class="ml-auto">
-
+        <span>&copy; {{ date('Y') }} Information Systems Unit</span>
     </div>
 </footer>
+@endunless
 <div class="overlay">
 
 </div>
@@ -167,8 +171,11 @@
     }
 
     function logValue(element){
-        all_trans[element.id] = element.id
-
+        if (element.checked) {
+            all_trans[element.id] = element.id
+        } else {
+            delete all_trans[element.id]
+        }
     }
     function return_all_trans() {
          return all_trans
@@ -200,13 +207,15 @@
 <script src="{{asset('js/tableexport.js')}}"></script>
 
 <script src="{{asset('js/printThis.js')}}"></script>
-<script src="{{asset('js/sweetalert.js')}}"></script>
+<script src="{{asset('js/spd-table-search.js')}}"></script>
+<script src="{{ asset($spdEmbed ? 'js/spd-modal-frame.js' : 'js/spd-modal.js') }}"></script>
 <script>
 
 $(document).ready(function(){
 
-$.fn.dataTable.ext.errMode = 'none';
-
+if ($.fn.dataTable) {
+    $.fn.dataTable.ext.errMode = 'none';
+}
 
 })
 

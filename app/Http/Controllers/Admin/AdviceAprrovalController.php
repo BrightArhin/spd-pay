@@ -8,11 +8,12 @@ use App\Jobs\SendCashierMail;
 use App\Jobs\SendDirectorMail;
 use App\Models\Admin\Advice;
 use App\Models\Admin\Branch;
-use App\Models\Admin\Signatures;
+use App\Services\AdviceSigner;
 use App\Models\Admin\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class AdviceAprrovalController extends AppBaseController
@@ -78,16 +79,13 @@ class AdviceAprrovalController extends AppBaseController
 
     public function checkDDFSign(Request $request){
         $advice = Advice::find($request->advice_id);
-        if($advice){
-            if($advice->director_sign_id == 1){
-
-                return response()->json(['dd_signed'=>1,'signature'=>$advice->dd_signature, 'name'=>$advice->dd_name, 'role'=>$advice->dd_role]);
-            }else{
-                return response()->json(['dd_signed'=>0]);
-            }
-        }else{
+        if(!$advice){
             return response()->json(['error'=>'No advice yet']);
         }
+        if(AdviceSigner::isSigned($advice, AdviceSigner::FINANCE)){
+            return response()->json(['dd_signed'=>1] + AdviceSigner::rendered($advice, AdviceSigner::FINANCE));
+        }
+        return response()->json(['dd_signed'=>0]);
     }
 
     public function getDDFSign(Request $request){
@@ -95,41 +93,34 @@ class AdviceAprrovalController extends AppBaseController
         return response()->json(['advice'=>$advice]);
     }
 
+    /**
+     * Notifies the Chief Cashier once Finance has signed. The page calls this after signing without
+     * waiting, so a slow mail server never delays the signature. Older pages that post signature data
+     * here are signed server-side; anything they send is ignored.
+     */
     public function storeDDFSign(Request $request){
+        $response = $this->addDDFSign($request);
         $advice = Advice::find($request->advice_id);
-        $advice->dd_signature = $request->signature;
-        $advice->dd_name  = $request->name;
-        $advice->dd_role  = $request->role;
-        $advice->status = 'FINANCE_SIGNED';
-        $advice->save();
-        $user = User::where('role_id', 3)->first();
-        SendCashierMail::dispatch($user);
-        return response()->json(['success'=>'Advice updated successfully']);
+        if($advice && AdviceSigner::isSigned($advice, AdviceSigner::FINANCE) && Cache::add('advice-notified-dd-' . $advice->id, 1, now()->addDays(30))){
+            $cashier = User::where('role_id', 3)->first();
+            if($cashier){
+                SendCashierMail::dispatch($cashier);
+            }
+        }
+        return $response;
     }
-
 
     ///CASHIER SIGNATURE METHODS
     public function checkCCSign(Request $request){
-        try{
-            $advice = Advice::find($request->advice_id);
-
-            if($advice){
-                if($advice->cashier_sign_id == 2){
-
-                    return response()->json(['cc_signed'=>1,'signature'=>$advice->cc_signature, 'name'=>$advice->cc_name,'role'=>$advice->cc_role]);
-                }else{
-                    return response()->json(['cc_signed'=>0]);
-                }
-            }else{
-                return response()->json(['error'=>'No advice yet']);
-            }
-        }catch (\Exception $exception){
-            return response()->json(["error"=>$exception->getMessage()]);
+        $advice = Advice::find($request->advice_id);
+        if(!$advice){
+            return response()->json(['error'=>'No advice yet']);
         }
-
-
+        if(AdviceSigner::isSigned($advice, AdviceSigner::CHIEF_CASHIER)){
+            return response()->json(['cc_signed'=>1] + AdviceSigner::rendered($advice, AdviceSigner::CHIEF_CASHIER));
+        }
+        return response()->json(['cc_signed'=>0]);
     }
-
     public function getCCSign(Request $request){
         $advice = Advice::find($request->advice_id);
         return response()->json(['advice'=>$advice]);
@@ -182,21 +173,21 @@ class AdviceAprrovalController extends AppBaseController
         return response()->json(['sign'=>$advice->cc_signature]);
     }
 
+    /**
+     * Notifies the Deputy Director once the Chief Cashier has signed. The page calls this after signing
+     * without waiting. Older pages that post signature data here are signed server-side; anything they
+     * send is ignored.
+     */
     public function storeCCSign(Request $request){
+        $response = $this->addCCSign($request);
         $advice = Advice::find($request->advice_id);
-        $advice->cc_signature = $request->signature;
-        $advice->cc_name  = $request->name;
-        $advice->cc_role  = $request->role;
-        $advice->status = 'CASHIER_SIGNED';
-        $advice->save();
-        $user = User::where('role_id',4)->first();
-        $transactions = Transaction::where('advice_created_at',$advice->created_at)->where('status','AWAITING')->get();
-        SendDirectorMail::dispatchAfterResponse($user);
-        foreach($transactions as $transaction){
-	       $transaction->status = 'ADVICE_GENERATED';
-         $transaction->save();
+        if($advice && AdviceSigner::isSigned($advice, AdviceSigner::CHIEF_CASHIER) && Cache::add('advice-notified-cc-' . $advice->id, 1, now()->addDays(30))){
+            $director = User::where('role_id', 4)->first();
+            if($director){
+                SendDirectorMail::dispatchAfterResponse($director);
+            }
         }
-        return response()->json(['success'=>'Advice updated successfully']);
+        return $response;
     }
 
     public function genPenCCAdviceForApproval($id){
@@ -286,33 +277,41 @@ class AdviceAprrovalController extends AppBaseController
     }
 
     public function addDDFSign(Request $request){
+        $advice = Advice::find($request->advice_id);
+        if(!$advice){
+            return response()->json(['error'=>'Advice not found'], 404);
+        }
         try{
-            $advice = Advice::find($request->advice_id);
-            $advice->director_sign_id = 1;
-            $advice->status = 'FINANCE_SIGNED';
-            $advice->save();
-            $signature = Signatures::find($advice->director_sign_id);
-            return response()->json(['director_signature'=>$signature->file_path]);
-        }catch (\Exception $exception){
-            return response()->json(['error'=>$exception->getMessage()]);
+            $rendered = AdviceSigner::sign($advice, Auth::user(), AdviceSigner::FINANCE);
+        }catch (\RuntimeException $exception){
+            return response()->json(['error'=>$exception->getMessage()], 422);
         }
 
+        return response()->json(['dd_signed'=>1] + $rendered);
     }
 
     public function addCCSign(Request $request){
+        $advice = Advice::find($request->advice_id);
+        if(!$advice){
+            return response()->json(['error'=>'Advice not found'], 404);
+        }
+        $firstSigning = !AdviceSigner::isSigned($advice, AdviceSigner::CHIEF_CASHIER);
         try{
-            $advice = Advice::find($request->advice_id);
-            $advice->cashier_sign_id = 2;
-            $advice->status = 'CASHIER_SIGNED';
-            $advice->save();
-            $signature = Signatures::find($advice->cashier_sign_id);
-            return response()->json(['cashier_signature'=>$signature->file_path]);
-        }catch (\Exception $exception){
-            return response()->json(['error'=>$exception->getMessage()]);
+            $rendered = AdviceSigner::sign($advice, Auth::user(), AdviceSigner::CHIEF_CASHIER);
+        }catch (\RuntimeException $exception){
+            return response()->json(['error'=>$exception->getMessage()], 422);
         }
 
-    }
+        if($firstSigning){
+            $transactions = Transaction::where('advice_created_at',$advice->created_at)->where('status','AWAITING')->get();
+            foreach($transactions as $transaction){
+                $transaction->status = 'ADVICE_GENERATED';
+                $transaction->save();
+            }
+        }
 
+        return response()->json(['cc_signed'=>1] + $rendered);
+    }
 
 
     public function theAdvice($id, $view){

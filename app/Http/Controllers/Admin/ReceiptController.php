@@ -7,6 +7,7 @@ use App\Http\Requests\Admin;
 use App\Http\Requests\Admin\CreateReceiptRequest;
 use App\Http\Requests\Admin\UpdateReceiptRequest;
 use App\Models\Admin\Account_Balance;
+use App\Services\AccountLedger;
 use App\Models\Admin\AccountType;
 use App\Models\Admin\Bank;
 use App\Models\Admin\Branch;
@@ -77,24 +78,15 @@ class ReceiptController extends AppBaseController
         $input = $request->all();
 
         $fin_year = FinancialYear::latest()->first();
-        $accountBalance = new Account_Balance();
-        $accountBalance->bank_account =  $request->bank_account;
-        $accountBalance->bank = $request->bank;
-        $accountBalance->branch =  $request->branch;
-        $accountBalance->amount = $request->amount;
-        $accountBalance->trans_type = 'RECEIPTS';
-        $accountBalance->description = $request->remark;
-        $accountBalance->financial_year = $fin_year->end;
-
-        $current_account_balance = Account_Balance::where('bank_account',$request->bank_account)->latest()->first();
-        if($current_account_balance){
-            $accountBalance->prev_balance = $current_account_balance->current_balance;
-            $accountBalance->current_balance = $current_account_balance->current_balance + $request->amount;
-        }else{
-            $accountBalance->prev_balance = 0.00;
-            $accountBalance->current_balance = $request->amount;
-        }
-        $accountBalance->save();
+        $accountBalance = AccountLedger::post([
+            'bank_account' => (int) $request->bank_account,
+            'bank' => $request->bank,
+            'branch' => $request->branch,
+            'amount' => $request->amount,
+            'trans_type' => 'RECEIPTS',
+            'description' => $request->remark,
+            'financial_year' => optional($fin_year)->end,
+        ]);
         global $last_increment;
         $increment = ReceiptIncrement::latest()->first();
         if($increment){
@@ -209,6 +201,7 @@ class ReceiptController extends AppBaseController
         $receipt->account_code_id = $account_code->id;
         $receipt->narration = $request->narration;
         $receipt->save();
+        $this->syncLedgerEntry($receipt);
 
         Flash::success('Receipt updated successfully.');
 
@@ -232,11 +225,44 @@ class ReceiptController extends AppBaseController
             return redirect(route('admin.receipts.index'));
         }
 
+        $entryId = $receipt->account_balance_id;
         $this->receiptRepository->delete($id);
+
+        // Remove the receipt's ledger entry so it no longer counts towards the balance.
+        $entry = $entryId ? Account_Balance::find($entryId) : null;
+        if ($entry) {
+            $bankAccountId = (int) $entry->bank_account;
+            $entry->delete();
+            AccountLedger::recalculate($bankAccountId);
+        }
 
         Flash::success('Receipt deleted successfully.');
 
         return redirect(route('admin.receipts.index'));
+    }
+
+    /**
+     * Keep a receipt's ledger entry in step with the receipt after an edit.
+     */
+    private function syncLedgerEntry(Receipt $receipt): void
+    {
+        $entry = $receipt->account_balance_id ? Account_Balance::find($receipt->account_balance_id) : null;
+        if (!$entry) {
+            return;
+        }
+
+        $oldAccount = (int) $entry->bank_account;
+        $entry->amount = $receipt->amount;
+        $entry->bank_account = $receipt->bank_account ?: $entry->bank_account;
+        $entry->bank = $receipt->bank ?: $entry->bank;
+        $entry->branch = $receipt->branch ?: $entry->branch;
+        $entry->description = $receipt->narration;
+        $entry->save();
+
+        AccountLedger::recalculate($oldAccount);
+        if ((int) $entry->bank_account !== $oldAccount) {
+            AccountLedger::recalculate((int) $entry->bank_account);
+        }
     }
 
     public function findCode(Request $request)

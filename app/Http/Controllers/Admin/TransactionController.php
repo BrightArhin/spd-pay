@@ -581,21 +581,49 @@ class TransactionController extends AppBaseController
 
 
   public function approve_all(Request $request){
+       $data = $request->validate([
+           'trans' => 'required|array|min:1',
+           'trans.*' => 'integer',
+           'bank_id' => 'required|integer',
+           'branch_id' => 'required|integer',
+           'bank_account_id' => 'required|integer',
+       ], [
+           'trans.required' => 'Select at least one transaction.',
+       ]);
 
-        return $request->all();
+       $account = BankAccount::find($data['bank_account_id']);
+       if (!$account || (int) $account->bank_id !== (int) $data['bank_id'] || (int) $account->branch_id !== (int) $data['branch_id']) {
+           return response()->json(['message' => 'That account does not belong to the selected bank and branch.'], 422);
+       }
 
-        foreach ($request->trans as $key => $value){
-            $transaction = Transaction::where('id', $value)->first();
-            $transaction->bank_account_id = $request->bank_account_id;
-            $transaction->branch_id = $request->branch_id;
-            $transaction->bank_id = $request->bank_id;
-            $transaction->status = 'BANK_DETAILS_ADDED';
-            $transaction->is_online = $request->is_online == 'on' ? 'YES':'NO';
-            $transaction->save();
+       $isOnline = $request->is_online == 'on' ? 'YES' : 'NO';
+
+       $updated = DB::transaction(function () use ($data, $isOnline) {
+           $transactions = Transaction::whereIn('id', array_values($data['trans']))
+               ->where('status', 'PENDING')
+               ->lockForUpdate()
+               ->get();
+
+           foreach ($transactions as $transaction) {
+               $transaction->bank_id = $data['bank_id'];
+               $transaction->branch_id = $data['branch_id'];
+               $transaction->bank_account_id = $data['bank_account_id'];
+               $transaction->status = 'BANK_DETAILS_ADDED';
+               $transaction->is_online = $isOnline;
+               $transaction->save();
+           }
+
+           return $transactions->count();
+       });
+
+       if ($updated === 0) {
+           return response()->json(['message' => 'None of the selected transactions are still pending.'], 422);
         }
 
-        return response()->json(['success'=>'Bank Details Added Successfully']);
+       $message = $updated === 1 ? '1 transaction allocated to account ' : $updated.' transactions allocated to account ';
+       Flash::success($message.$account->account_number.'.');
 
+       return response()->json(['success' => $message.$account->account_number.'.', 'updated' => $updated]);
     }
 
 

@@ -1,30 +1,18 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">Users</li>
-    </ol>
-    <div class="container-fluid">
-        <div class="animated fadeIn">
-             @include('flash::message')
-             <div class="row">
-                 <div class="col-lg-12">
-                     <div class="card">
-                         <div class="card-header">
-                             <i class="fa fa-align-justify"></i>
-                             Users
-                             <a class="pull-right" href="{{ route('admin.users.create') }}"><i class="fa fa-plus-square fa-lg"></i></a>
-                         </div>
-                         <div class="card-body">
-                             @include('admin.users.table')
-                              <div class="pull-right mr-3">
+    <div class="spd-page">
+        @include('layouts.page_header', [
+            'title' => 'Users',
+            'subtitle' => 'People with access to SPD PAY.',
+            'action' => ['label' => 'New user', 'href' => route('admin.users.create')],
+        ])
 
-                              </div>
-                         </div>
-                     </div>
-                  </div>
-             </div>
-         </div>
+        @include('flash::message')
+        @include('layouts.metrics')
+
+        <section class="spd-table-card">
+            @include('admin.users.table')
+        </section>
     </div>
 @endsection
-

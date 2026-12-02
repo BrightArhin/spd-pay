@@ -1,160 +1,121 @@
 @extends('layouts.app')
 
+@php
+    $user = Auth::user();
+    $role = optional(optional($user)->role)->name;
+
+    $tasks = [];
+    if ($role === 'Chief Cashier' || $role === 'Admin') {
+        $tasks[] = ['label' => 'Pending transactions', 'sub' => 'Recorded, not yet processed', 'icon' => 'hourglass_bottom',
+                    'count' => $cashier_pending_transaction, 'href' => route('admin.transactions.pending')];
+        $tasks[] = ['label' => 'Pending approvals', 'sub' => 'Awaiting Chief Cashier', 'icon' => 'edit',
+                    'count' => $cc_approvals, 'href' => route('admin.approve.getCCPenApprovals')];
+        $tasks[] = ['label' => 'Alerts', 'sub' => 'Signed by Finance', 'icon' => 'quickreply',
+                    'count' => $cc_alerts, 'href' => route('admin.approve.getCCApprovals')];
+    }
+    if ($role === 'Admin' || \App\Support\Navigation::isFinanceApprover($role)) {
+        $tasks[] = ['label' => 'Pending approvals', 'sub' => 'Awaiting Finance', 'icon' => 'rate_review',
+                    'count' => $ddf_approvals, 'href' => route('admin.approve.getDDFApprovals')];
+    } elseif ($role === 'Front Desk Cashier') {
+        $tasks[] = ['label' => 'Pending transactions', 'sub' => 'Bank details added', 'icon' => 'hourglass_bottom',
+                    'count' => $fd_pending_transactions, 'href' => route('admin.transactions.complete')];
+    }
+
+    $records = [
+        ['label' => 'Cheques disbursed', 'sub' => null, 'icon' => 'receipt_long',
+         'count' => $total_cheques_disbursed, 'href' => url('/admin/chequeRecievals')],
+        ['label' => 'Payees', 'sub' => null, 'icon' => 'request_quote',
+         'count' => $total_payees, 'href' => url('/admin/payees')],
+        ['label' => 'Banks', 'sub' => number_format($total_accounts) . ' ' . \Illuminate\Support\Str::plural('bank account', $total_accounts),
+         'icon' => 'account_balance', 'count' => $total_banks, 'href' => url('/admin/banks')],
+    ];
+    if ($role === 'Admin') {
+        $records[] = ['label' => 'Users', 'sub' => null, 'icon' => 'group',
+                      'count' => $total_users, 'href' => url('/admin/users')];
+    }
+
+    $waiting = array_sum(array_column($tasks, 'count'));
+    $hour = (int) now()->format('G');
+    $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+    $firstName = $user ? \Illuminate\Support\Str::before(trim($user->name) . ' ', ' ') : '';
+@endphp
+
 @section('content')
+<div class="spd-dash">
 
-    <div class="section-features">
-        @if(Auth::user())
-        @if(Auth::user()->role->name == 'Chief Cashier' || Auth::user()->role->name == 'Admin' )
-            <div class="gutter">
-
-            <div class="col-1-of-3">
-                <a href="{{route('admin.transactions.pending') }}" class="btn-card">
-                    <div class="feature-box" id="f8">
-                        <span class="material-icons">hourglass_bottom</span>
-                        <div class="span_container"><span class="numbers">{{$cashier_pending_transaction}}</span>
-                        </div>
-                        <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">Pending Transactions</h3></div>
-
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-1-of-3">
-                <a href="{{ route('admin.approve.getCCPenApprovals') }}" class="btn-card">
-                    <div class="feature-box" id="f9">
-                        <span class="material-icons">edit</span>
-                        <div class="span_container"><span class="numbers">{{$cc_approvals}}</span></div>
-                        <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">Pending Approvals</h3></div>
-
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-1-of-3">
-                <a href="{{route('admin.approve.getCCApprovals') }}" class="btn-card">
-                    <div class="feature-box" id="f10">
-                        <span class="material-icons">quickreply</span>
-                        <div class="span_container"><span class="numbers">{{$cc_alerts}}</span></div>
-                        <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">Alerts</h3></div>
-
-                    </div>
-                </a>
-            </div>
-
-
-        </div>
-        @endif
-        @endif
-        <div class="gutter">
-	   @if(Auth::user())
-           @if(Auth::user()->role->name == 'Accounts Manager' || Auth::user()->role->name == 'Admin')
-            <div class="col-1-of-3">
-                <a href="{{ route('admin.approve.getDDFApprovals') }}" class="btn-card">
-                    <div class="feature-box" id="f9">
-                        <span class="material-icons">edit</span>
-                        <div class="span_container"><span class="numbers">{{$ddf_approvals}}</span></div>
-                        <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">Pending Approvals</h3></div>
-
-                    </div>
-                </a>
-            </div>
-            @elseif(Auth::user()->role->name == 'Front Desk Cashier' || Auth::user()->role->name == 'Admin')
-                <div class="col-1-of-3">
-                        <a href="{{ route('admin.transactions.complete') }}" class="btn-card">
-                            <div class="feature-box" id="f1">
-                                <span class="material-icons">hourglass_bottom</span>
-                                <div class="span_container"><span class="numbers">{{$fd_pending_transactions}}</span></div>
-                                <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">Pending
-                                        Transactions</h3></div>
-
-                            </div>
-                        </a>
-                </div>
-            
-                <div class="col-1-of-3">
-                    <a href="/admin/banks" class="btn-card">
-                        <div class="feature-box" id="f5">
-                            <i class="material-icons">apartment</i>
-                            <div class="span_container"><span class="numbers">{{$total_banks}}</span></div>
-                            <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">banks</h3>
-                            </div>
-
-                        </div>
-                    </a>
-                </div>
+    <section class="dash-hero">
+        <div>
+            <p class="dash-hero__date">{{ now()->format('l, j F Y') }}</p>
+            <h1>{{ $greeting }}{{ $firstName ? ', ' . $firstName : '' }}</h1>
+            @if($role)
+                <p class="dash-hero__role">Signed in as <strong>{{ $role }}</strong></p>
             @endif
-           @endif
-            <div class="col-1-of-3">
-                <a href="/admin/chequeRecievals" class="btn-card">
-                    <div class="feature-box" id="f3">
-                        <i class="material-icons">receipt_long</i>
-                        <div class="span_container"><span class="numbers">{{$total_cheques_disbursed}}</span></div>
-                        <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">cheques disbursed</h3></div>
-                    </div>
-                </a>
-            </div>
-
-              <div class="col-1-of-3">
-                  <a href="/admin/payees" class="btn-card">
-                      <div class="feature-box" id="f4">
-                          <i class="material-icons">request_quote</i>
-
-                          <div class="span_container"><span class="numbers">{{$total_payees}}</span></div>
-
-                          <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">payees</h3>
-                          </div>
-                      </div>
-                  </a>
-              </div>
-
         </div>
 
-        <br>
-        <div class="gutter">
-
-
-
-
-
-
-            <div class="col-1-of-3">
-                <a href="/admin/banks" class="btn-card">
-                    <div class="feature-box" id="f6">
-                        
-                        
-			<span class="material-icons">apartment</span>
-                        <div class="banks">
-                            <div class="span_container"><span class="numbers">{{$total_banks}}</span></div>
-                            <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">Banks</h3></div>
-                        </div>
-
-			<div class="span_container"><span class="numbers">{{$total_accounts}}</span></div>
-                        <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">Bank
-                                Accounts</h3></div>
-
-                    </div>
-                </a>
+        @if(count($tasks))
+            <div class="dash-tally {{ $waiting === 0 ? 'dash-tally--clear' : '' }}">
+                <span class="dash-tally__num">{{ number_format($waiting) }}</span>
+                <span class="dash-tally__text">
+                    @if($waiting === 0)
+                        <strong>All clear</strong>
+                        <span>Nothing is waiting on you</span>
+                    @else
+                        <strong>{{ \Illuminate\Support\Str::plural('item', $waiting) }} waiting</strong>
+                        <span>across your queues</span>
+                    @endif
+                </span>
             </div>
-		@if(Auth::user())
-		@if(\Illuminate\Support\Facades\Auth::user()->role->name == 'Admin')
-        
-            <div class="col-1-of-3">
-                <a href="/admin/users" class="btn-card">
-                    <div class="feature-box" id="f7">
-                        <i class="material-icons">group</i>
-                        <div class="span_container"><span class="numbers">{{$total_users}}</span></div>
-                        <div class="heading_container"><h3 class="heading-tertiary u-margin-bottom-small">users</h3>
-                        </div>
+        @endif
+    </section>
 
-                    </div>
-                </a>
+    @if(count($tasks))
+        <section class="dash-section" aria-labelledby="dash-tasks">
+            <div class="dash-section__head">
+                <h2 id="dash-tasks">Needs your attention</h2>
+                <p>Work queued for your role</p>
             </div>
-        
-	@endif
-	@endif
+            <div class="dash-grid">
+                @foreach($tasks as $card)
+                    <a href="{{ $card['href'] }}" class="dash-card dash-card--task {{ $card['count'] > 0 ? 'dash-card--hot' : '' }}">
+                        <span class="dash-card__top">
+                            <span class="dash-card__icon"><span class="material-icons" aria-hidden="true">{{ $card['icon'] }}</span></span>
+                            <span class="dash-pill">{{ $card['count'] > 0 ? 'Needs action' : 'Clear' }}</span>
+                        </span>
+                        <span class="dash-card__count">{{ number_format($card['count']) }}</span>
+                        <span class="dash-card__label">{{ $card['label'] }}</span>
+                        <span class="dash-card__sub">{{ $card['sub'] }}</span>
+                        <span class="dash-card__go">Open <span aria-hidden="true">&rarr;</span></span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if(!empty($finance))
+        @include('admin.dashboard.partials.finance')
+    @endif
+
+    <section class="dash-section" aria-labelledby="dash-records">
+        <div class="dash-section__head">
+            <h2 id="dash-records">Records</h2>
+            <p>Totals across SPD PAY</p>
         </div>
+        <div class="dash-grid">
+            @foreach($records as $card)
+                <a href="{{ $card['href'] }}" class="dash-card">
+                    <span class="dash-card__top">
+                        <span class="dash-card__icon"><span class="material-icons" aria-hidden="true">{{ $card['icon'] }}</span></span>
+                    </span>
+                    <span class="dash-card__count">{{ number_format($card['count']) }}</span>
+                    <span class="dash-card__label">{{ $card['label'] }}</span>
+                    @if($card['sub'])
+                        <span class="dash-card__sub">{{ $card['sub'] }}</span>
+                    @endif
+                    <span class="dash-card__go">View all <span aria-hidden="true">&rarr;</span></span>
+                </a>
+            @endforeach
+        </div>
+    </section>
 
-
-    </div>
-
+</div>
 @endsection
