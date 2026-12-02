@@ -3,7 +3,7 @@
     <a href="{{ route('admin.receiptIncrements.show', $id) }}" class='btn btn-ghost-success'>
        <i class="fa fa-eye"></i>
     </a>
-    <a href="{{ route('admin.receiptIncrements.edit', $id) }}" class='btn btn-ghost-info'>
+    <a href="{{ route('admin.receiptIncrements.edit', $id) }}" data-spd-modal="Edit receipt numbering" class='btn btn-ghost-info'>
        <i class="fa fa-edit"></i>
     </a>
 @if(Auth::user())

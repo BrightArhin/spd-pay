@@ -3,30 +3,31 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Admin\FinancialYear;
+use Illuminate\Validation\Rule;
 
 class UpdateFinancialYearRequest extends FormRequest
 {
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    /** Id of the record being edited (null when creating). */
+    protected function recordId()
+    {
+        return collect(optional($this->route())->parameters())->first();
+    }
+
     public function rules()
     {
-        $rules = FinancialYear::$rules;
-        
-        return $rules;
+        return [
+            'start' => 'required|integer|between:2000,2100',
+            'end' => ['required', 'integer', 'between:2000,2101', function ($attribute, $value, $fail) {
+                $start = (int) $this->input('start');
+                if ((int) $value !== $start && (int) $value !== $start + 1) {
+                    $fail('The financial year must end in the same year it starts or the year after.');
+                }
+            }],
+        ];
     }
 }

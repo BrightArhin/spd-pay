@@ -237,12 +237,13 @@ class FinanceStats
             ->whereRaw(self::rcDate() . ' BETWEEN ? AND ?', [$from->toDateString(), $to->toDateString()]);
     }
 
-    private static function txDate(): string
+    /** Payment date: the cheque date, or the day it was recorded when there is none (e.g. online). */
+    public static function txDate(): string
     {
         return 'COALESCE(transactions.date, DATE(transactions.created_at))';
     }
 
-    private static function rcDate(): string
+    public static function rcDate(): string
     {
         return 'COALESCE(receipts.receipt_date, DATE(receipts.created_at))';
     }

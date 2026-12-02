@@ -51,15 +51,8 @@ class AccountTypeController extends AppBaseController
      */
     public function store(CreateAccountTypeRequest $request)
     {
-        $input = $request->all();
-
-        $accountType = $this->accountTypeRepository->create($input);
-
-        $subs = explode(',',$request->subs);
-
-        foreach($subs as $sub){
-            $accountType->subs()->create(['name'=>$sub]);
-        }
+        $accountType = $this->accountTypeRepository->create(['name' => trim($request->name)]);
+        $this->addSubs($accountType, $request->subs);
 
         Flash::success('Account Type saved successfully.');
 
@@ -130,19 +123,8 @@ class AccountTypeController extends AppBaseController
             return redirect(route('admin.accountTypes.index'));
         }
 
-        $accountType = $this->accountTypeRepository->update($request->except('subcategories'), $id);
-
-        if(array_key_exists('subcategories',  $input)){
-
-            $subs = explode(',', $input['subcategories']);
-            if(is_array($subs)){
-
-                foreach($subs as $sub){
-                    $accountType->subs()->create(['name'=>$sub]);
-                }
-            }
-
-        }
+        $accountType = $this->accountTypeRepository->update(['name' => trim($request->name)], $id);
+        $this->addSubs($accountType, $request->subcategories);
 
         Flash::success('Account Type updated successfully.');
 
@@ -165,11 +147,28 @@ class AccountTypeController extends AppBaseController
 
             return redirect(route('admin.accountTypes.index'));
         }
+        if ($n = \DB::table('transactions')->where('account_type_id', $accountType->id)->count()) {
+            Flash::error($accountType->name . ' is used by ' . \App\Support\Usage::describe(['transaction' => $n]) . ', so it can\'t be deleted.');
+
+            return redirect(route('admin.accountTypes.index'));
+        }
         $accountType->subs()->delete();
         $this->accountTypeRepository->delete($id);
 
         Flash::success('Account Type deleted successfully.');
 
         return redirect(route('admin.accountTypes.index'));
+    }
+
+    /** Adds comma-separated sub-categories, skipping blanks and names the type already has. */
+    private function addSubs($accountType, ?string $list): void
+    {
+        $existing = $accountType->subs()->pluck('name')->map(function ($n) { return mb_strtolower($n); })->all();
+        foreach (array_unique(array_filter(array_map('trim', explode(',', (string) $list)))) as $name) {
+            if (!in_array(mb_strtolower($name), $existing, true)) {
+                $accountType->subs()->create(['name' => $name]);
+                $existing[] = mb_strtolower($name);
+            }
+        }
     }
 }

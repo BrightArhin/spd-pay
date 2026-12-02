@@ -433,6 +433,11 @@
                 $.ajax({
                     type: "POST",
                     url: "/admin/fd_edit_transaction",
+                    error: (xhr) => {
+                        const body = xhr.responseJSON || {}
+                        const first = body.errors ? Object.values(body.errors)[0][0] : null
+                        alertify.alert(first || body.error || body.message || 'Error Editing Transaction')
+                    },
                     data: {
                         id,
                         payee_id,

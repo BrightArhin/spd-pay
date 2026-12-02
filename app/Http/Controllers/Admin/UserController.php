@@ -56,8 +56,8 @@ class UserController extends AppBaseController
      */
     public function store(Admin\CreateUserRequest $request)
     {
-        $input = $request->all();
-        $input['password'] = Hash::make($input['password']);
+        $input = $request->only(['name', 'email', 'role_id']);
+        $input['password'] = Hash::make($request->password);
 
         $user = $this->userRepository->create($input);
 
@@ -115,9 +115,9 @@ class UserController extends AppBaseController
      *
      * @return Response
      */
-    public function update($id, Admin\CreateUserRequest $request)
+    public function update($id, Admin\UpdateUserRequest $request)
     {
-        $input = $request->all();
+        $input = $request->only(['name', 'email', 'role_id', 'password']);
 
         $user = $this->userRepository->find($id);
         if (empty($user)) {
@@ -128,7 +128,7 @@ class UserController extends AppBaseController
         if(array_key_exists('password', $input) && $input['password']!= null){
          $input['password'] = Hash::make($input['password']);
         }else{
-	      $input = $request->except(['password']);
+            unset($input['password']);
         }
 
         $user = $this->userRepository->update($input, $id);

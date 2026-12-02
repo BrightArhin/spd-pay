@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\UpdateBankAccountRequest;
 use App\Models\Admin\BankAccount;
 use App\Models\Admin\Transaction;
 use App\Repositories\Admin\BankAccountRepository;
+use App\Http\Controllers\Admin\Concerns\ManagedInBankSetup;
 use Flash;
 use App\Http\Controllers\AppBaseController;
 use Response;
@@ -16,6 +17,8 @@ use Illuminate\Http\Request;
 
 class BankAccountController extends AppBaseController
 {
+    use ManagedInBankSetup;
+
     /** @var  BankAccountRepository */
     private $bankAccountRepository;
 
@@ -35,32 +38,14 @@ class BankAccountController extends AppBaseController
         return $bankAccountDataTable->render('admin.bank_accounts.index');
     }
 
-    /**
-     * Show the form for creating a new BankAccount.
-     *
-     * @return Response
-     */
     public function create()
     {
-        return view('admin.bank_accounts.create');
+        return $this->toBankSetup();
     }
 
-    /**
-     * Store a newly created BankAccount in storage.
-     *
-     * @param CreateBankAccountRequest $request
-     *
-     * @return Response
-     */
-    public function store(CreateBankAccountRequest $request)
+    public function store(Request $request)
     {
-        $input = $request->all();
-
-        $bankAccount = $this->bankAccountRepository->create($input);
-
-        Flash::success('Bank Account saved successfully.');
-
-        return redirect(route('admin.bankAccounts.index'));
+        return $this->toBankSetup();
     }
 
     /**
@@ -83,49 +68,14 @@ class BankAccountController extends AppBaseController
         return view('admin.bank_accounts.show')->with('bankAccount', $bankAccount);
     }
 
-    /**
-     * Show the form for editing the specified BankAccount.
-     *
-     * @param  int $id
-     *
-     * @return Response
-     */
     public function edit($id)
     {
-        $bankAccount = $this->bankAccountRepository->find($id);
-
-        if (empty($bankAccount)) {
-            Flash::error('Bank Account not found');
-
-            return redirect(route('admin.bankAccounts.index'));
-        }
-
-        return view('admin.bank_accounts.edit')->with('bankAccount', $bankAccount);
+        return $this->toBankSetup('bank_accounts', $id);
     }
 
-    /**
-     * Update the specified BankAccount in storage.
-     *
-     * @param  int              $id
-     * @param UpdateBankAccountRequest $request
-     *
-     * @return Response
-     */
-    public function update($id, UpdateBankAccountRequest $request)
+    public function update($id, Request $request)
     {
-        $bankAccount = $this->bankAccountRepository->find($id);
-
-        if (empty($bankAccount)) {
-            Flash::error('Bank Account not found');
-
-            return redirect(route('admin.bankAccounts.index'));
-        }
-
-        $bankAccount = $this->bankAccountRepository->update($request->all(), $id);
-
-        Flash::success('Bank Account updated successfully.');
-
-        return redirect(route('admin.bankAccounts.index'));
+        return $this->toBankSetup('bank_accounts', $id);
     }
 
     /**
@@ -141,6 +91,19 @@ class BankAccountController extends AppBaseController
 
         if (empty($bankAccount)) {
             Flash::error('Bank Account not found');
+
+            return redirect(route('admin.bankAccounts.index'));
+        }
+
+        $uses = array_filter([
+            'transaction' => \DB::table('transactions')->where('bank_account_id', $id)->count(),
+            'advice' => \DB::table('advices')->where('bank_account_id', $id)->count(),
+            'receipt' => \DB::table('receipts')->where('bank_account', $id)->count(),
+            'balance entry' => \DB::table('account_balances')->where('bank_account', $id)->count(),
+        ]);
+        if ($uses) {
+            Flash::error('Account ' . $bankAccount->account_number . ' is used by '
+                . \App\Support\Usage::describe($uses) . ', so it can\'t be deleted.');
 
             return redirect(route('admin.bankAccounts.index'));
         }

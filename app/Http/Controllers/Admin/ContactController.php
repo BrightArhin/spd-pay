@@ -7,12 +7,16 @@ use App\Http\Requests\Admin;
 use App\Http\Requests\Admin\CreateContactRequest;
 use App\Http\Requests\Admin\UpdateContactRequest;
 use App\Repositories\Admin\ContactRepository;
+use App\Http\Controllers\Admin\Concerns\ManagedInBankSetup;
 use Flash;
 use App\Http\Controllers\AppBaseController;
+use Illuminate\Http\Request;
 use Response;
 
 class ContactController extends AppBaseController
 {
+    use ManagedInBankSetup;
+
     /** @var  ContactRepository */
     private $contactRepository;
 
@@ -32,32 +36,14 @@ class ContactController extends AppBaseController
         return $contactDataTable->render('admin.contacts.index');
     }
 
-    /**
-     * Show the form for creating a new Contact.
-     *
-     * @return Response
-     */
     public function create()
     {
-        return view('admin.contacts.create');
+        return $this->toBankSetup();
     }
 
-    /**
-     * Store a newly created Contact in storage.
-     *
-     * @param CreateContactRequest $request
-     *
-     * @return Response
-     */
-    public function store(CreateContactRequest $request)
+    public function store(Request $request)
     {
-        $input = $request->all();
-
-        $contact = $this->contactRepository->create($input);
-
-        Flash::success('Contact saved successfully.');
-
-        return redirect(route('admin.contacts.index'));
+        return $this->toBankSetup();
     }
 
     /**
@@ -80,49 +66,14 @@ class ContactController extends AppBaseController
         return view('admin.contacts.show')->with('contact', $contact);
     }
 
-    /**
-     * Show the form for editing the specified Contact.
-     *
-     * @param  int $id
-     *
-     * @return Response
-     */
     public function edit($id)
     {
-        $contact = $this->contactRepository->find($id);
-
-        if (empty($contact)) {
-            Flash::error('Contact not found');
-
-            return redirect(route('admin.contacts.index'));
-        }
-
-        return view('admin.contacts.edit')->with('contact', $contact);
+        return $this->toBankSetup('contacts', $id);
     }
 
-    /**
-     * Update the specified Contact in storage.
-     *
-     * @param  int              $id
-     * @param UpdateContactRequest $request
-     *
-     * @return Response
-     */
-    public function update($id, UpdateContactRequest $request)
+    public function update($id, Request $request)
     {
-        $contact = $this->contactRepository->find($id);
-
-        if (empty($contact)) {
-            Flash::error('Contact not found');
-
-            return redirect(route('admin.contacts.index'));
-        }
-
-        $contact = $this->contactRepository->update($request->all(), $id);
-
-        Flash::success('Contact updated successfully.');
-
-        return redirect(route('admin.contacts.index'));
+        return $this->toBankSetup('contacts', $id);
     }
 
     /**

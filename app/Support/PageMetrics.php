@@ -27,6 +27,7 @@ class PageMetrics
         'admin.dashboard.cc_pen_index' => 'chiefCashierSignOff',
         'admin.dashboard.ddf_index' => 'financeSignOff',
         'admin.dashboard.ccindex' => 'readyToSend',
+        'admin.audit' => 'audit',
     ];
 
     public static function forView(string $view): array
@@ -160,6 +161,23 @@ class PageMetrics
             self::count('Administrators', (int) ($byRole[Navigation::ADMIN] ?? 0), 'admin_panel_settings', 'Full access'),
             self::count('Approvers', $approvers, 'approval', 'Chief Cashier and Finance'),
             self::count('Joined this month', DB::table('users')->where('created_at', '>=', self::monthStart())->count(), 'person_add', 'Since ' . self::monthStart()->format('j M')),
+        ];
+    }
+
+    private static function audit(): array
+    {
+        $since = Carbon::now()->subDays(30);
+        $top = DB::table('audits')->where('audits.created_at', '>=', $since)->whereNotNull('user_id')
+            ->join('users', 'users.id', '=', 'audits.user_id')
+            ->select('users.name', DB::raw('count(*) as n'))->groupBy('users.name')
+            ->orderByDesc('n')->first();
+
+        return [
+            self::count('Today', DB::table('audits')->where('created_at', '>=', Carbon::today())->count(), 'today', 'Changes recorded today'),
+            self::count('Last 7 days', DB::table('audits')->where('created_at', '>=', Carbon::today()->subDays(6))->count(), 'date_range', 'Changes this week'),
+            self::count('Deletions', DB::table('audits')->where('event', 'deleted')->where('created_at', '>=', $since)->count(), 'delete_outline', 'In the last 30 days'),
+            ['label' => 'Most active', 'value' => $top ? $top->name : '—', 'full' => $top ? $top->name : null,
+                'icon' => 'person_search', 'hint' => $top ? number_format($top->n) . ' changes in 30 days' : 'No activity in 30 days', 'attention' => false],
         ];
     }
 

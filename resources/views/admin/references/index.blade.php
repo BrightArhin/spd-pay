@@ -4,8 +4,7 @@
     <div class="spd-page">
         @include('layouts.page_header', [
             'title' => 'References',
-            'subtitle' => 'Reference codes used on bank advice.',
-            'action' => ['label' => 'New reference', 'href' => route('admin.references.create')],
+            'subtitle' => 'Reference codes used on bank advice. Add or change these from each bank\'s page under Banks.',
         ])
 
         @include('flash::message')

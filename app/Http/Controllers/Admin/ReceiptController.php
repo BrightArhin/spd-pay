@@ -88,13 +88,9 @@ class ReceiptController extends AppBaseController
             'financial_year' => optional($fin_year)->end,
         ]);
         global $last_increment;
-        $increment = ReceiptIncrement::latest()->first();
-        if($increment){
-            $last_increment = $increment->last_increment;
-
-        }else{
-            $last_increment = 0;
-        }
+        // First receipt ever: start the numbering sequence instead of failing after saving.
+        $increment = ReceiptIncrement::latest()->first() ?: ReceiptIncrement::create(['last_increment' => 0]);
+        $last_increment = (int) $increment->last_increment;
 
         $receipt = new Receipt();
         $receipt->account_code_id = $request->account_code_id;
@@ -110,6 +106,7 @@ class ReceiptController extends AppBaseController
         $receipt->narration = $request->remark;
         $receipt->receipt_date  = $request->receipt_date;
         $receipt->amount_in_words = $request->amount_in_words;
+        $receipt->isEstate = $request->isEstate === 'on' ? 1 : 0;
         if($request->cheque_no){
             $receipt->cheque_no = $request->cheque_no;
         }
@@ -154,10 +151,18 @@ class ReceiptController extends AppBaseController
     public function edit($id)
     {
         $receipt = $this->receiptRepository->find($id);
+        if (empty($receipt)) {
+            Flash::error('Receipt not found');
+
+            return redirect(route('admin.receipts.index'));
+        }
         $last_increment = $receipt->last_increment;
         $banks = Bank::get()->pluck('name','id');
+        // Cash receipts have no branch; the form still needs (empty) lists.
+        $the_accounts = collect();
+        $branches = collect();
 
-        if ($receipt->branch) {
+        if ($receipt->branch && $receipt->bank) {
 //            return 'Nothing wrong';
             $the_branch = Branch::findOrFail($receipt->branch);
             $the_accounts = $the_branch->accounts()->get()->pluck('account_number', 'id');
@@ -188,18 +193,37 @@ class ReceiptController extends AppBaseController
 
         $receipt = $this->receiptRepository->find($id);
 
-        $account_code = ReceiptCodes::where('name',$request->account_code_id)->first();
-
-
         if (empty($receipt)) {
             Flash::error('Receipt not found');
 
             return redirect(route('admin.receipts.index'));
         }
 
-        $receipt = $this->receiptRepository->update($request->except(['account_code_id','narration']), $id);
+        $request->validate([
+            'account_code_id' => 'required|string|exists:receipt_codes,name',
+            'payee' => 'required|string|max:191',
+            'amount' => 'required|numeric|min:0.01',
+            'payment_mode' => 'required|in:CHEQUE,CASH',
+            'cheque_no' => 'nullable|required_if:payment_mode,CHEQUE|digits_between:1,10',
+            'narration' => 'nullable|string|max:191',
+            'receipt_date' => 'nullable|date',
+            'bank' => 'nullable|integer|exists:banks,id',
+            'branch' => 'nullable|integer|exists:branches,id',
+            'bank_account' => 'nullable|integer|exists:bank_accounts,id',
+        ], ['account_code_id.exists' => 'Choose an account code from the list.'], ['account_code_id' => 'account code']);
+
+        $account_code = ReceiptCodes::where('name', $request->account_code_id)->first();
+
+        // The receipt number never changes on edit; bank fields only when a new one was picked.
+        $data = $request->only(['payee', 'amount', 'amount_in_words', 'payment_mode']);
+        $data['cheque_no'] = $request->payment_mode === 'CHEQUE' ? $request->cheque_no : null;
+        foreach (['bank', 'branch', 'bank_account'] as $field) {
+            if ($request->filled($field)) $data[$field] = (int) $request->input($field);
+        }
+        $receipt = $this->receiptRepository->update($data, $id);
         $receipt->account_code_id = $account_code->id;
         $receipt->narration = $request->narration;
+        if ($request->filled('receipt_date')) $receipt->receipt_date = $request->receipt_date;
         $receipt->save();
         $this->syncLedgerEntry($receipt);
 

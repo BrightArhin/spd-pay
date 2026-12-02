@@ -3,7 +3,7 @@
     <a href="{{ route('admin.payees.show', $id) }}" class='btn btn-ghost-success'>
        <i class="fa fa-eye"></i>
     </a>
-    <a href="{{ route('admin.payees.edit', $id) }}" class='btn btn-ghost-info'>
+    <a href="{{ route('admin.payees.edit', $id) }}" data-spd-modal="Edit payee" class='btn btn-ghost-info'>
        <i class="fa fa-edit"></i>
     </a>
     @if(\Illuminate\Support\Facades\Auth::user())

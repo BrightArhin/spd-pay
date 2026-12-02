@@ -4,7 +4,7 @@
        <i class="fa fa-eye"></i>
     </a>
 
-    <a href="{{ route('admin.chequeRecievals.edit', $id) }}" class='btn btn-ghost-info'>
+    <a href="{{ route('admin.chequeRecievals.edit', $id) }}" data-spd-modal="Edit cheque collection" class='btn btn-ghost-info'>
        <i class="fa fa-edit"></i>
     </a>
     @if(\Illuminate\Support\Facades\Auth::user())

@@ -42,6 +42,9 @@ use Illuminate\Support\Facades\DB;
 
 class TransactionController extends AppBaseController
 {
+    /** Statuses in which a transaction can still be edited or deleted (before bank advice). */
+    public const EDITABLE_STATUSES = ['PENDING', 'BANK_DETAILS_ADDED', 'READY_FOR_ADVICE'];
+
     /** @var  TransactionRepository */
     private $transactionRepository;
 
@@ -129,6 +132,16 @@ class TransactionController extends AppBaseController
     {
         global $the_accounts;
         $transaction = $this->transactionRepository->find($id);
+        if (empty($transaction)) {
+            Flash::error('Transaction not found');
+
+            return redirect(route('admin.transactions.index'));
+        }
+        if (!in_array($transaction->status, self::EDITABLE_STATUSES, true)) {
+            Flash::error('This transaction is already on bank advice and can no longer be edited.');
+
+            return redirect(route('admin.transactions.show', $transaction->id));
+        }
         if ($transaction->branch_id) {
             $the_branch = Branch::findOrFail($transaction->branch_id);
             $the_accounts = $the_branch->accounts()->get()->pluck('account_number', 'id');
@@ -185,12 +198,14 @@ class TransactionController extends AppBaseController
                 return redirect(route('admin.transactions.index'));
             }
 
-            $transaction = $this->transactionRepository->update($request->except('isEstate'), $id);
-
-            if($request->isEstate == 'on'){
-                $transaction->isEstate = 1;
-                $transaction->save();
+            // Once advice is generated the amount and payee are on a signed letter; they can't change here.
+            if (!in_array($transaction->status, self::EDITABLE_STATUSES, true)) {
+                return response()->json(['error' => 'This transaction is already on bank advice and can no longer be edited.'], 409);
             }
+
+            $data = $request->only(['payee_id', 'amount', 'narration', 'v_date', 'account_type_id', 'account_sub_id']);
+            $data['isEstate'] = in_array($request->isEstate, ['on', '1', 1, true, 'true'], true) ? 1 : 0;
+            $transaction = $this->transactionRepository->update($data, $id);
 
             Flash::success('Transaction updated successfully.');
             return response()->json(['success' => 'Transaction updated successfully']);
@@ -216,6 +231,13 @@ class TransactionController extends AppBaseController
 
         if (empty($transaction)) {
             Flash::error('Transaction not found');
+
+            return redirect(route('admin.transactions.index'));
+        }
+
+        abort_unless(optional(Auth::user()->role)->name === \App\Support\Navigation::ADMIN, 403);
+        if (!in_array($transaction->status, self::EDITABLE_STATUSES, true) && $transaction->status !== 'CANCELLED') {
+            Flash::error('Transactions already on bank advice can\'t be deleted; cancel the advice first.');
 
             return redirect(route('admin.transactions.index'));
         }
@@ -438,100 +460,101 @@ class TransactionController extends AppBaseController
 
     }
 
+    /**
+     * Chief Cashier changes a transaction's bank details (or sends it back to pending).
+     * A cheque already written against the old account is voided: the account's cheque
+     * counter and the PV counter roll back only if this was the last number issued.
+     */
     public function cc_edit_transaction(Request $request)
     {
-
-        try{
-            if($request->bank_account_id !=null || $request->branch_id !=null || $request->bank_id !=null){
-            $transaction = $this->transactionRepository->update($request->all(), $request->id);
-            $transaction->status = 'BANK_DETAILS_ADDED';
-            $transaction->is_online = $request->is_online == "on" ? 'YES' : 'NO';
-            $transaction->save();
-            if ($transaction->cheque_no != NULL && $transaction->is_online == 'NO') {
-                 $pv = PV_Numbers::findOrFail($transaction->pv_id);
-                 if($pv->increment != 0){
-                     $pv->increment -= 1;
-                     $pv->save();
-                 }
-                $bank_account = BankAccount::findOrFail($request->bank_account_id);
-                if ($bank_account->prev_cheque_no) {
-                    $bank_account->current_cheque_no = $bank_account->prev_cheque_no;
-                    $transaction->cheque_no = $bank_account->prev_cheque_no;
-                    $bank_account->save();
-                }elseif ($bank_account->prev_cheque_no == NULL){
-                    $bank_account->current_cheque_no = NULL;
-                    $transaction->cheque_no = NULL;
-                    $transaction->save();
-                    $bank_account->save();
-                }
-              //  $user = User::where('role_id', 5)->get();
-              //  SendFrontDeskEdit::dispatch($transaction, $user);
-                return response()->json(['success'=>'Transaction Updated Successfully']);
-            }
-            return response()->json(['success'=>'Transaction Updated Successfully']);
-          }else{
-
-            $transaction = $this->transactionRepository->update($request->all(), $request->id);
-            $transaction->status = 'PENDING';
-            $transaction->save();
-            if ($transaction->cheque_no != NULL) {
-                 $pv = PV_Numbers::findOrFail($transaction->pv_id);
-                 if($pv->increment != 0){
-                     $pv->increment -= 1;
-                     $pv->save();
-                 }
-                $bank_account = BankAccount::findOrFail($request->bank_account_id);
-                if ($bank_account->prev_cheque_no) {
-                    $bank_account->current_cheque_no = $bank_account->prev_cheque_no;
-                    $transaction->cheque_no = $bank_account->prev_cheque_no;
-                    $bank_account->save();
-                }elseif ($bank_account->prev_cheque_no == NULL){
-                    $bank_account->current_cheque_no = NULL;
-                    $transaction->cheque_no = NULL;
-                    $transaction->save();
-                    $bank_account->save();
-                }
-               // $user = User::where('role_id', 5)->get();
-               // SendFrontDeskEdit::dispatch($transaction, $user);
-                return response()->json(['success'=>'Transaction Updated Successfully']);
-            }
-            return response()->json(['success'=>'Transaction Updated Successfully']);
-         }
-        }catch (Exception $exception){
-            return response()->json(['error'=>$exception->getMessage()]);
+        $transaction = Transaction::find($request->id);
+        if (!$transaction) {
+            return response()->json(['error' => 'Transaction not found.'], 404);
+        }
+        if (!in_array($transaction->status, self::EDITABLE_STATUSES, true)) {
+            return response()->json(['error' => 'This transaction is already on bank advice and can no longer be edited.'], 409);
         }
 
-
-    }
-
-
-    public function fd_edit_transaction(Request $request){
-        try {
-            $transaction = $this->transactionRepository->find($request->id);
-
-            if (empty($transaction)) {
-                Flash::error('Transaction not found');
-
-                return redirect(route('admin.transactions.index'));
+        $hasBank = $request->filled('bank_id') || $request->filled('branch_id') || $request->filled('bank_account_id');
+        if ($hasBank) {
+            $request->validate([
+                'bank_id' => 'required|integer|exists:banks,id',
+                'branch_id' => 'required|integer|exists:branches,id',
+                'bank_account_id' => 'required|integer|exists:bank_accounts,id',
+            ]);
+            $account = BankAccount::find($request->bank_account_id);
+            if ((int) $account->bank_id !== (int) $request->bank_id || (int) $account->branch_id !== (int) $request->branch_id) {
+                return response()->json(['error' => 'That account does not belong to the selected bank and branch.'], 422);
             }
-
-              if($request->isEstate == 'on'){
-                $transaction->isEstate = 1;
-                $transaction->save();
-            }
-
-           // $transaction->delete();
-            $transaction = $this->transactionRepository->update($request->except('isEstate'),$request->id);
-     //       $user = User::where('role_id', 3)->first();
-     //       SendCashierInitMail::dispatch($user);
-
-            Flash::success('Transaction updated successfully.');
-            return response()->json(['success' => 'Transaction updated successfully']);
-        } catch (\Exception $exception) {
-            return response()->json(['error' => $exception->getMessage()]);
         }
+
+        DB::transaction(function () use ($transaction, $request, $hasBank) {
+            $this->voidIssuedCheque($transaction);
+
+            if ($hasBank) {
+                $transaction->bank_id = $request->bank_id;
+                $transaction->branch_id = $request->branch_id;
+                $transaction->bank_account_id = $request->bank_account_id;
+                $transaction->is_online = $request->is_online == 'on' ? 'YES' : 'NO';
+                $transaction->status = 'BANK_DETAILS_ADDED';
+            } else {
+                $transaction->status = 'PENDING';
+            }
+            $transaction->save();
+        });
+
+        return response()->json(['success' => 'Transaction Updated Successfully']);
     }
 
+    /** Undoes the cheque and PV number the front desk issued, when they are still the latest. */
+    private function voidIssuedCheque(Transaction $transaction): void
+    {
+        if ($transaction->cheque_no && $transaction->bank_account_id) {
+            $account = BankAccount::lockForUpdate()->find($transaction->bank_account_id);
+            if ($account && (string) $account->current_cheque_no === (string) $transaction->cheque_no) {
+                $account->current_cheque_no = $account->prev_cheque_no;
+                $account->prev_cheque_no = null;
+                $account->save();
+            }
+        }
+        if ($transaction->pv_id && $transaction->transcode) {
+            $pv = PV_Numbers::lockForUpdate()->find($transaction->pv_id);
+            // transcode reads code/yy/number; only roll back if this was the last number issued.
+            if ($pv && $pv->increment > 0 && preg_match('#/(\d+)$#', $transaction->transcode, $m) && (int) $m[1] === (int) $pv->increment) {
+                $pv->increment -= 1;
+                $pv->save();
+            }
+        }
+        $transaction->cheque_no = null;
+        $transaction->transcode = null;
+    }
+
+    /** Front desk corrects the payee, amount and description before bank advice. */
+    public function fd_edit_transaction(Request $request)
+    {
+        $transaction = Transaction::find($request->id);
+        if (!$transaction) {
+            return response()->json(['error' => 'Transaction not found.'], 404);
+        }
+        if (!in_array($transaction->status, self::EDITABLE_STATUSES, true)) {
+            return response()->json(['error' => 'This transaction is already on bank advice and can no longer be edited.'], 409);
+        }
+
+        $data = $request->validate([
+            'payee_id' => 'required|integer|exists:payees,id',
+            'amount' => 'required|numeric|min:0.01|max:9999999999999',
+            'narration' => 'nullable|string|max:191',
+            'account_type_id' => 'required|integer|exists:account_types,id',
+            'account_sub_id' => 'nullable|integer|exists:account_subs,id',
+            'cheque_no' => 'nullable|string|max:30',
+            'date' => 'nullable|date',
+        ]);
+        $this->transactionRepository->update($data, $transaction->id);
+
+        Flash::success('Transaction updated successfully.');
+
+        return response()->json(['success' => 'Transaction updated successfully']);
+    }
     public function getCompleteTrans()
     {
         $transactions = Transaction::where('status', 'BANK_DETAILS_ADDED')->get();

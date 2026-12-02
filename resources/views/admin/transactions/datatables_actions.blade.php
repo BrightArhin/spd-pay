@@ -8,7 +8,7 @@
     @if(\Illuminate\Support\Facades\Auth::user())
 
         @if($status == 'PENDING' || $status == 'BANK_DETAILS_ADDED' || $status == 'READY_FOR_ADVICE' )
-            <a href="{{ route('admin.transactions.edit', $id) }}" class='btn btn-ghost-info'>
+            <a href="{{ route('admin.transactions.edit', $id) }}" data-spd-modal="Edit transaction" class='btn btn-ghost-info'>
                 <i class="fa fa-edit"></i>
             </a>
         @endif

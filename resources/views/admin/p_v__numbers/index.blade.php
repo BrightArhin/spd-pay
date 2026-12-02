@@ -4,8 +4,7 @@
     <div class="spd-page">
         @include('layouts.page_header', [
             'title' => 'PV numbers',
-            'subtitle' => 'Payment voucher numbers issued for transactions.',
-            'action' => ['label' => 'New PV number', 'href' => route('admin.pVNumbers.create')],
+            'subtitle' => 'Payment voucher numbers issued for transactions. New formats are added by the administrator on each bank\'s page.',
         ])
 
         @include('flash::message')

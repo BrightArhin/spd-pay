@@ -18,7 +18,12 @@ class BankDataTable extends DataTable
     {
         $dataTable = new EloquentDataTable($query);
 
-        return $dataTable->addColumn('action', 'admin.banks.datatables_actions');
+        return $dataTable
+            ->editColumn('name', function ($bank) {
+                return '<a class="spd-cell-link" href="' . route('admin.banks.setup', $bank->id) . '">' . e($bank->name) . '</a>';
+            })
+            ->addColumn('action', 'admin.banks.datatables_actions')
+            ->rawColumns(['name', 'action']);
     }
 
     /**
@@ -29,7 +34,7 @@ class BankDataTable extends DataTable
      */
     public function query(Bank $model)
     {
-        return $model->newQuery();
+        return $model->newQuery()->withCount(['branches', 'accounts', 'contacts']);
     }
 
     /**
@@ -65,9 +70,10 @@ class BankDataTable extends DataTable
     protected function getColumns()
     {
         return [
-
             'name',
-
+            'branches_count' => ['title' => 'Branches', 'searchable' => false, 'className' => 'text-right'],
+            'accounts_count' => ['title' => 'Accounts', 'searchable' => false, 'className' => 'text-right'],
+            'contacts_count' => ['title' => 'Contacts', 'searchable' => false, 'className' => 'text-right'],
         ];
     }
 

@@ -65,6 +65,7 @@
         }
         state = { url: new URL(url, window.location.href), listPath: window.location.pathname, loads: 0 };
         $title.text(label);
+        $modal.find('.spd-modal__icon .material-icons').text(/^edit\b/i.test(label) ? 'edit' : 'add');
         $frame.attr('title', label);
         $modal.find('.spd-modal__expand').attr('href', state.url.toString());
         $modal.find('.modal-dialog').removeClass('spd-modal--wide');
@@ -106,7 +107,12 @@
             $modal.modal('hide');
             return;
         }
-        // The form went somewhere else (e.g. a detail page): follow it with the whole window.
+        // The form went somewhere else (e.g. a detail page): follow it with the whole window,
+        // carrying over the saved message the frame has already consumed.
+        var carried = w.document.querySelector('.alert-success, .alert-info');
+        if (carried) {
+            try { sessionStorage.setItem('spdFlash', carried.textContent.replace(/[×\s]+/g, ' ').trim()); } catch (e) {}
+        }
         var target = new URL(w.location.href);
         target.searchParams.delete('modal');
         window.location.href = target.toString();
@@ -181,6 +187,12 @@
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
         open(this.href, $(this).attr('data-spd-modal') || $(this).text().trim());
+    });
+
+    $(function () {
+        var flash = null;
+        try { flash = sessionStorage.getItem('spdFlash'); sessionStorage.removeItem('spdFlash'); } catch (e) {}
+        if (flash && !document.querySelector('.spd-page > .alert')) showFlash(flash, false);
     });
 
     window.SpdModal = { open: open };

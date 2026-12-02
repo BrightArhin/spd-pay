@@ -39,7 +39,7 @@ class AccountSubController extends AppBaseController
      */
     public function create()
     {
-        return view('admin.account_subs.create');
+        return view('admin.account_subs.create', ['accountTypes' => \App\Models\Admin\AccountType::orderBy('name')->pluck('name', 'id')]);
     }
 
     /**
@@ -51,9 +51,7 @@ class AccountSubController extends AppBaseController
      */
     public function store(CreateAccountSubRequest $request)
     {
-        $input = $request->all();
-
-        $accountSub = $this->accountSubRepository->create($input);
+        $accountSub = $this->accountSubRepository->create(['name' => trim($request->name), 'account_type_id' => $request->account_type_id]);
 
         Flash::success('Account Sub saved successfully.');
 
@@ -97,7 +95,8 @@ class AccountSubController extends AppBaseController
             return redirect(route('admin.accountSubs.index'));
         }
 
-        return view('admin.account_subs.edit')->with('accountSub', $accountSub);
+        return view('admin.account_subs.edit')->with('accountSub', $accountSub)
+            ->with('accountTypes', \App\Models\Admin\AccountType::orderBy('name')->pluck('name', 'id'));
     }
 
     /**
@@ -118,7 +117,7 @@ class AccountSubController extends AppBaseController
             return redirect(route('admin.accountSubs.index'));
         }
 
-        $accountSub = $this->accountSubRepository->update($request->all(), $id);
+        $accountSub = $this->accountSubRepository->update(['name' => trim($request->name), 'account_type_id' => $request->account_type_id], $id);
 
         Flash::success('Account Sub updated successfully.');
 

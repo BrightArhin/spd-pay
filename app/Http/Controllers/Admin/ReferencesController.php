@@ -7,12 +7,16 @@ use App\Http\Requests\Admin;
 use App\Http\Requests\Admin\CreateReferencesRequest;
 use App\Http\Requests\Admin\UpdateReferencesRequest;
 use App\Repositories\Admin\ReferencesRepository;
+use App\Http\Controllers\Admin\Concerns\ManagedInBankSetup;
 use Flash;
 use App\Http\Controllers\AppBaseController;
+use Illuminate\Http\Request;
 use Response;
 
 class ReferencesController extends AppBaseController
 {
+    use ManagedInBankSetup;
+
     /** @var  ReferencesRepository */
     private $referencesRepository;
 
@@ -32,32 +36,14 @@ class ReferencesController extends AppBaseController
         return $referencesDataTable->render('admin.references.index');
     }
 
-    /**
-     * Show the form for creating a new References.
-     *
-     * @return Response
-     */
     public function create()
     {
-        return view('admin.references.create');
+        return $this->toBankSetup();
     }
 
-    /**
-     * Store a newly created References in storage.
-     *
-     * @param CreateReferencesRequest $request
-     *
-     * @return Response
-     */
-    public function store(CreateReferencesRequest $request)
+    public function store(Request $request)
     {
-        $input = $request->all();
-
-        $references = $this->referencesRepository->create($input);
-
-        Flash::success('References saved successfully.');
-
-        return redirect(route('admin.references.index'));
+        return $this->toBankSetup();
     }
 
     /**
@@ -80,49 +66,14 @@ class ReferencesController extends AppBaseController
         return view('admin.references.show')->with('references', $references);
     }
 
-    /**
-     * Show the form for editing the specified References.
-     *
-     * @param  int $id
-     *
-     * @return Response
-     */
     public function edit($id)
     {
-        $references = $this->referencesRepository->find($id);
-
-        if (empty($references)) {
-            Flash::error('References not found');
-
-            return redirect(route('admin.references.index'));
-        }
-
-        return view('admin.references.edit')->with('references', $references);
+        return $this->toBankSetup('references', $id);
     }
 
-    /**
-     * Update the specified References in storage.
-     *
-     * @param  int              $id
-     * @param UpdateReferencesRequest $request
-     *
-     * @return Response
-     */
-    public function update($id, UpdateReferencesRequest $request)
+    public function update($id, Request $request)
     {
-        $references = $this->referencesRepository->find($id);
-
-        if (empty($references)) {
-            Flash::error('References not found');
-
-            return redirect(route('admin.references.index'));
-        }
-
-        $references = $this->referencesRepository->update($request->all(), $id);
-
-        Flash::success('References updated successfully.');
-
-        return redirect(route('admin.references.index'));
+        return $this->toBankSetup('references', $id);
     }
 
     /**

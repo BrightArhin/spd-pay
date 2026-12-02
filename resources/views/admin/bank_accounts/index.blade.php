@@ -4,8 +4,7 @@
     <div class="spd-page">
         @include('layouts.page_header', [
             'title' => 'Bank accounts',
-            'subtitle' => 'SPD accounts that cheques and bank advice are issued from.',
-            'action' => ['label' => 'New bank account', 'href' => route('admin.bankAccounts.create')],
+            'subtitle' => 'SPD accounts that cheques and bank advice are issued from. Add or change these from each bank\'s page under Banks.',
         ])
 
         @include('flash::message')

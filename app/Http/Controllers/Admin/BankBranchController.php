@@ -7,12 +7,16 @@ use App\Http\Requests\Admin;
 use App\Http\Requests\Admin\CreateBankBranchRequest;
 use App\Http\Requests\Admin\UpdateBankBranchRequest;
 use App\Repositories\Admin\BankBranchRepository;
+use App\Http\Controllers\Admin\Concerns\ManagedInBankSetup;
 use Flash;
 use App\Http\Controllers\AppBaseController;
+use Illuminate\Http\Request;
 use Response;
 
 class BankBranchController extends AppBaseController
 {
+    use ManagedInBankSetup;
+
     /** @var  BankBranchRepository */
     private $bankBranchRepository;
 
@@ -32,32 +36,14 @@ class BankBranchController extends AppBaseController
         return $bankBranchDataTable->render('admin.bank_branches.index');
     }
 
-    /**
-     * Show the form for creating a new BankBranch.
-     *
-     * @return Response
-     */
     public function create()
     {
-        return view('admin.bank_branches.create');
+        return $this->toBankSetup();
     }
 
-    /**
-     * Store a newly created BankBranch in storage.
-     *
-     * @param CreateBankBranchRequest $request
-     *
-     * @return Response
-     */
-    public function store(CreateBankBranchRequest $request)
+    public function store(Request $request)
     {
-        $input = $request->all();
-
-        $bankBranch = $this->bankBranchRepository->create($input);
-
-        Flash::success('Bank Branch saved successfully.');
-
-        return redirect(route('admin.bankBranches.index'));
+        return $this->toBankSetup();
     }
 
     /**
@@ -80,49 +66,14 @@ class BankBranchController extends AppBaseController
         return view('admin.bank_branches.show')->with('bankBranch', $bankBranch);
     }
 
-    /**
-     * Show the form for editing the specified BankBranch.
-     *
-     * @param  int $id
-     *
-     * @return Response
-     */
     public function edit($id)
     {
-        $bankBranch = $this->bankBranchRepository->find($id);
-
-        if (empty($bankBranch)) {
-            Flash::error('Bank Branch not found');
-
-            return redirect(route('admin.bankBranches.index'));
-        }
-
-        return view('admin.bank_branches.edit')->with('bankBranch', $bankBranch);
+        return $this->toBankSetup('bank_branches', $id);
     }
 
-    /**
-     * Update the specified BankBranch in storage.
-     *
-     * @param  int              $id
-     * @param UpdateBankBranchRequest $request
-     *
-     * @return Response
-     */
-    public function update($id, UpdateBankBranchRequest $request)
+    public function update($id, Request $request)
     {
-        $bankBranch = $this->bankBranchRepository->find($id);
-
-        if (empty($bankBranch)) {
-            Flash::error('Bank Branch not found');
-
-            return redirect(route('admin.bankBranches.index'));
-        }
-
-        $bankBranch = $this->bankBranchRepository->update($request->all(), $id);
-
-        Flash::success('Bank Branch updated successfully.');
-
-        return redirect(route('admin.bankBranches.index'));
+        return $this->toBankSetup('bank_branches', $id);
     }
 
     /**
@@ -142,6 +93,15 @@ class BankBranchController extends AppBaseController
             return redirect(route('admin.bankBranches.index'));
         }
 
+        $scope = ['bank_id' => $bankBranch->bank_id, 'branch_id' => $bankBranch->branch_id];
+        $uses = array_filter(\App\Support\Usage::bankBranchCounts((int) $bankBranch->bank_id, (int) $bankBranch->branch_id));
+        if ($uses) {
+            Flash::error('This bank branch has ' . \App\Support\Usage::describe($uses) . ', so it can\'t be removed.');
+
+            return redirect(route('admin.bankBranches.index'));
+        }
+
+        \DB::table('contacts')->where($scope)->delete();
         $this->bankBranchRepository->delete($id);
 
         Flash::success('Bank Branch deleted successfully.');

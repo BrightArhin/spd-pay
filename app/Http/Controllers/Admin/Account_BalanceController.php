@@ -82,50 +82,6 @@ class Account_BalanceController extends AppBaseController
         return redirect(route('admin.accountBalances.index'));
     }
 
-    public function getReportForm(){
-        $year = FinancialYear::latest()->first();
-        $banks = Bank::get()->pluck('name', 'id');
-        $end = $year ? (int) $year->end : (int) now()->year;
-        $f_year = ($end - 1).'/'.$end;
-        return view('admin.dashboard.account_summary', compact(['banks','f_year']));
-    }
-
-    /**
-     * Daily cash book: for each account, balance b/f (end of the previous day), the day's
-     * counted receipts and payments, and balance c/d (end of the day).
-     * Balances are cumulative across financial years; "year" only labels the report.
-     */
-    public function all(Request $request)
-    {
-        $day = $request->date ? Carbon::parse($request->date) : Carbon::today();
-        $end = $day->copy()->endOfDay();
-
-        $accountIds = Account_Balance::where('created_at', '<=', $end)->distinct()->pluck('bank_account');
-        if ($accountIds->isEmpty()) {
-            return response()->json(['error' => 'No records found for the search criteria']);
-        }
-
-        $report = [];
-        $accounts = BankAccount::with(['bank', 'branch'])->whereIn('id', $accountIds)->orderBy('account_number')->get();
-        foreach ($accounts as $account) {
-            $summary = AccountLedger::dailySummary($account->id, $day);
-            $report[$account->account_number] = [
-                'bank' => optional($account->bank)->name,
-                'branch' => optional($account->branch)->name,
-                'account_number' => $account->account_number,
-                'payments' => number_format($summary['payments'] / 100, 2),
-                'receipts' => number_format($summary['receipts'] / 100, 2),
-                'balance_bf' => number_format($summary['bf'] / 100, 2),
-                'balance_cd' => number_format($summary['cd'] / 100, 2),
-            ];
-        }
-
-        return response()->json(['success' => $report]);
-    }
-    public function generic(){
-
-    }
-
     /**
      * Display the specified Account_Balance.
      *

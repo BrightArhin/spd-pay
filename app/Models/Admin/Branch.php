@@ -54,7 +54,7 @@ class Branch extends Model
      **/
     public function banks()
     {
-        return $this->belongsTo(Bank::class, 'bank_branches');
+        return $this->belongsToMany(Bank::class, 'bank_branches');
     }
 
     public function accounts(){

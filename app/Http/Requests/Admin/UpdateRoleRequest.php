@@ -3,30 +3,23 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Admin\Role;
+use Illuminate\Validation\Rule;
 
 class UpdateRoleRequest extends FormRequest
 {
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    /** Id of the record being edited (null when creating). */
+    protected function recordId()
+    {
+        return collect(optional($this->route())->parameters())->first();
+    }
+
     public function rules()
     {
-        $rules = Role::$rules;
-        
-        return $rules;
+        return ['name' => ['required', 'string', 'max:100', Rule::unique('roles', 'name')->ignore($this->recordId())]];
     }
 }

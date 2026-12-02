@@ -3,7 +3,7 @@
     <a href="{{ route('admin.pVNumbers.show', $id) }}" class='btn btn-ghost-success'>
        <i class="fa fa-eye"></i>
     </a>
-    <a href="{{ route('admin.pVNumbers.edit', $id) }}" class='btn btn-ghost-info'>
+    <a href="{{ route('admin.pVNumbers.edit', $id) }}" data-spd-modal="Edit PV format" class='btn btn-ghost-info'>
        <i class="fa fa-edit"></i>
     </a>
     @if(Auth::user())

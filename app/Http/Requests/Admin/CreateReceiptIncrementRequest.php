@@ -3,28 +3,23 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Admin\ReceiptIncrement;
+use Illuminate\Validation\Rule;
 
 class CreateReceiptIncrementRequest extends FormRequest
 {
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    /** Id of the record being edited (null when creating). */
+    protected function recordId()
+    {
+        return collect(optional($this->route())->parameters())->first();
+    }
+
     public function rules()
     {
-        return ReceiptIncrement::$rules;
+        return ['last_increment' => 'required|integer|min:0|max:99999999'];
     }
 }

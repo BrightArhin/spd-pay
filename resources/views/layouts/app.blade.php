@@ -106,7 +106,7 @@
             <div class="dropdown-menu dropdown-menu-right">
                 <div class="dropdown-header">Signed in as<br><strong>{{ $spdUser->email }}</strong></div>
                 @if(\App\Http\Controllers\Admin\SignaturesController::isSigner($spdUser))
-                    <a href="{{ route('mySignature.edit') }}" class="dropdown-item">
+                    <a href="{{ route('mySignature.show') }}" class="dropdown-item">
                         <i class="fa fa-pencil"></i> My signature
                     </a>
                 @endif

@@ -30,7 +30,8 @@ class BankAccount extends Model
     public $fillable = [
         'branch_id',
         'account_number',
-        'cheque_no',
+        'prev_cheque_no',
+        'current_cheque_no',
         'bank_id'
     ];
 

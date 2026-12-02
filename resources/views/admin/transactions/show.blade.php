@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+    @include('flash::message')
      <ol class="breadcrumb">
             <li class="breadcrumb-item">
                 <a href="{{ route('admin.transactions.index') }}">Transaction</a>

@@ -30,7 +30,7 @@ class AdviceSigner
 
         $signature = $user->activeSignature;
         if (!$signature) {
-            throw new \RuntimeException('You have no signature on file. Upload one under "My signature" before signing.');
+            throw new \RuntimeException('You have no signature on file. Ask the administrator to upload your signature before signing.');
         }
 
         $name = $user->name;

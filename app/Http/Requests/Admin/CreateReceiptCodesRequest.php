@@ -3,28 +3,26 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Admin\ReceiptCodes;
+use Illuminate\Validation\Rule;
 
 class CreateReceiptCodesRequest extends FormRequest
 {
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    /** Id of the record being edited (null when creating). */
+    protected function recordId()
+    {
+        return collect(optional($this->route())->parameters())->first();
+    }
+
     public function rules()
     {
-        return ReceiptCodes::$rules;
+        return [
+            'name' => 'required|string|max:150',
+            'account_code' => ['required', 'string', 'max:50', Rule::unique('receipt_codes', 'account_code')->ignore($this->recordId())],
+        ];
     }
 }

@@ -39,9 +39,12 @@ class AdviceController extends AppBaseController
      *
      * @return Response
      */
+    /** Advice is produced by "Generate bank advice" and signed through the approval pages only. */
     public function create()
     {
-        return view('admin.advice.create');
+        Flash::info('Bank advice is created from "Generate bank advice".');
+
+        return redirect(route('admin.bank.index'));
     }
 
     /**
@@ -53,13 +56,7 @@ class AdviceController extends AppBaseController
      */
     public function store(CreateAdviceRequest $request)
     {
-        $input = $request->all();
-
-        $advice = $this->adviceRepository->create($input);
-
-        Flash::success('Advice saved successfully.');
-
-        return redirect(route('admin.advice.index'));
+        return $this->create();
     }
 
     /**
@@ -123,44 +120,21 @@ class AdviceController extends AppBaseController
      *
      * @return Response
      */
+    /**
+     * Advice can't be edited: its status and signatures are set only by the signing workflow
+     * (App\Services\AdviceSigner), and changing it here would bypass those checks.
+     */
     public function edit($id)
     {
-        $advice = $this->adviceRepository->find($id);
-
-        if (empty($advice)) {
-            Flash::error('Advice not found');
-
-            return redirect(route('admin.advice.index'));
-        }
-
-        return view('admin.advice.edit')->with('advice', $advice);
+        return redirect(route('admin.advice.show', $id));
     }
 
-    /**
-     * Update the specified Advice in storage.
-     *
-     * @param  int              $id
-     * @param UpdateAdviceRequest $request
-     *
-     * @return Response
-     */
     public function update($id, UpdateAdviceRequest $request)
     {
-        $advice = $this->adviceRepository->find($id);
+        Flash::error('Bank advice can\'t be edited. Cancel it and generate a new one instead.');
 
-        if (empty($advice)) {
-            Flash::error('Advice not found');
-
-            return redirect(route('admin.advice.index'));
-        }
-
-        $advice = $this->adviceRepository->update($request->all(), $id);
-
-        Flash::success('Advice updated successfully.');
-
-        return redirect(route('admin.advice.index'));
+        return redirect(route('admin.advice.show', $id));
     }
-
     /**
      * Remove the specified Advice from storage.
      *
@@ -178,6 +152,7 @@ class AdviceController extends AppBaseController
             return redirect(route('admin.advice.index'));
         }
 
+        abort_unless(optional(optional(\Auth::user())->role)->name === \App\Support\Navigation::ADMIN, 403);
         $this->adviceRepository->delete($id);
 
         Flash::success('Advice deleted successfully.');

@@ -1,6 +1,6 @@
 <div class="form-group col-sm-6" id="date_field">
     {!! Form::label('receipt_date', 'Receipt Date:') !!}
-    <input type="date" name="" id="receipt_date" class="form-control" value="{{date('Y-m-d')}}">
+    <input type="date" name="receipt_date" id="receipt_date" class="form-control" value="{{ isset($receipt) && $receipt->receipt_date ? \Carbon\Carbon::parse($receipt->receipt_date)->toDateString() : date('Y-m-d') }}">
 </div>
 
 @push('scripts')
@@ -24,7 +24,9 @@
 </div>
 
 {{--<p style="display: none" id="receipt_number">{{'CB '.sprintf("%06d", $last_increment+1)}}</p>--}}
+@if(!Request::is('admin/receipts/*/edit'))
 <input type="hidden" id="receipt_number" name="receipt_number" value="{{'CB '.sprintf("%06d", $last_increment+1)}}">
+@endif
 <!-- Cheque No Field -->
 <div class="form-group col-sm-6" style="display: none" id="cheque_field">
     {!! Form::label('cheque_no', 'Cheque No:') !!}
@@ -56,7 +58,9 @@
      <div class="form-group col-sm-6" id="account_type_field">
          {!! Form::label('bank', 'Bank:') !!}
          <select name="bank" id="bank_id" class="form-control">
-             <option disabled="true" class="form-control" value="{{$receipt->bank}}"  selected="true">{{$receipt->banks->name}}</option>
+             @if($receipt->banks)
+                 <option disabled="true" class="form-control" value="{{$receipt->bank}}" selected="true">{{$receipt->banks->name}}</option>
+             @endif
              <option class="form-control" value="">Undo Selection</option>
              @foreach($banks as $id => $name)
 
@@ -71,7 +75,9 @@
      <div class="form-group col-sm-6" id="account_type_field">
          {!! Form::label('branch_id', 'Branch:') !!}
          <select name="branch" id="branch" class="form-control">
-             <option disabled="true" class="form-control" value="{{$receipt->branch}}" selected="true">{{$receipt->branches->name}}</option>
+             @if($receipt->branches)
+                 <option disabled="true" class="form-control" value="{{$receipt->branch}}" selected="true">{{$receipt->branches->name}}</option>
+             @endif
              <option class="form-control" value="">Undo Selection</option>
              @foreach($branches as $id => $name)
 
@@ -86,7 +92,9 @@
      <div class="form-group col-sm-6" id="account_type_field">
          {!! Form::label('bank_account', 'Bank Account:') !!}
          <select name="bank_account" id="bank_account" class="form-control">
-             <option disabled="true" class="form-control" value="{{$receipt->bank_account_id}}" selected="true">{{$receipt->bank_accounts->account_number}}</option>
+             @if($receipt->bank_accounts)
+                 <option disabled="true" class="form-control" value="{{$receipt->bank_account}}" selected="true">{{$receipt->bank_accounts->account_number}}</option>
+             @endif
              <option class="form-control" value="">Undo Selection</option>
              @foreach($the_accounts as $id => $account_number)
 
@@ -599,7 +607,7 @@
                 const payment_mode = $('#payment_mode').val()
                 const payee = $('#payee').val();
                 const receipt_date = $('#receipt_date').val()
-                const isEstate = $('#isEstate').val()
+                const isEstate = $('#isEstate').is(':checked') ? 'on' : 'off'
                 if(payment_mode === 'CHEQUE'){
                      cheque_no = $('#cheque_no').val()
                 }else{

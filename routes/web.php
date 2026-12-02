@@ -17,7 +17,6 @@ use App\Models\Admin\Advice;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 
-use OwenIt\Auditing\Models\Audit;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -68,18 +67,17 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth'] ], function () {
     Route::resource('payees', App\Http\Controllers\Admin\PayeeController::class, ["as" => 'admin']);
 });
 
-Route::post('r_generic', 'App\Http\Controllers\Admin\ReportController@r_generic')->name('r_generic');
 
 Route::group(['prefix' => 'admin','middleware'=>['auth']], function () {
     Route::resource('transactions', App\Http\Controllers\Admin\TransactionController::class, ["as" => 'admin']);
         Route::post('transactions/cancel', 'App\Http\Controllers\Admin\TransactionController@cancel')->middleware('isFDC');
 });
 
-Route::post('findPayee', 'App\Http\Controllers\Admin\TransactionController@findPayee')->name('findPayee');
-Route::post('findRef', 'App\Http\Controllers\Admin\TransactionController@findRef')->name('findRef');
-Route::post('storePayee','App\Http\Controllers\Admin\PayeeController@storePayee' )->name('storePayee');
-Route::post('storeTransaction','\App\Http\Controllers\Admin\TransactionController@storeTransaction')->name('storeTransaction');
-Route::post('getTransaction', '\App\Http\Controllers\Admin\ChequeRecievalController@getTransaction')->name('getTransaction');
+Route::post('findPayee', 'App\Http\Controllers\Admin\TransactionController@findPayee')->name('findPayee')->middleware('auth');
+Route::post('findRef', 'App\Http\Controllers\Admin\TransactionController@findRef')->name('findRef')->middleware('auth');
+Route::post('storePayee','App\Http\Controllers\Admin\PayeeController@storePayee' )->name('storePayee')->middleware('auth');
+Route::post('storeTransaction','\App\Http\Controllers\Admin\TransactionController@storeTransaction')->name('storeTransaction')->middleware('auth');
+Route::post('getTransaction', '\App\Http\Controllers\Admin\ChequeRecievalController@getTransaction')->name('getTransaction')->middleware('auth');
 
 
 Route::group(['prefix' => 'admin', 'middleware'=>['auth','isAdmin']], function () {
@@ -139,8 +137,7 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth','isFDC']], function () 
     Route::post('fd_edit_transaction', 'App\Http\Controllers\Admin\TransactionController@fd_edit_transaction');
 });
 
-Route::post('getAccountSub', 'App\Http\Controllers\Admin\TransactionController@getAccountSub')->name('admin.transaction.getAccountSub');
-Route::post('generic', 'App\Http\Controllers\Admin\ReportController@generic');
+Route::post('getAccountSub', 'App\Http\Controllers\Admin\TransactionController@getAccountSub')->name('admin.transaction.getAccountSub')->middleware('auth');
 
 Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
     Route::post('getBankBranches', 'App\Http\Controllers\Admin\BankController@getBankBranches')->name('admin.bank.getBankBranches');
@@ -158,8 +155,9 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth','isDDF']], function () 
 });
 
 
-    Route::get('admin/getDDFApprovals', 'App\Http\Controllers\Admin\AdviceAprrovalController@ddf_index')->name('admin.approve.getDDFApprovals');
-    Route::get('admin/genAdviceForApproval/{id}','App\Http\Controllers\Admin\AdviceAprrovalController@genDDFAdvice')->name('admin.genAdviceForApproval.show');
+    // Chief Cashier also views the finance queue (read-only); signing stays behind isDDF above.
+    Route::get('admin/getDDFApprovals', 'App\Http\Controllers\Admin\AdviceAprrovalController@ddf_index')->name('admin.approve.getDDFApprovals')->middleware('auth');
+    Route::get('admin/genAdviceForApproval/{id}','App\Http\Controllers\Admin\AdviceAprrovalController@genDDFAdvice')->name('admin.genAdviceForApproval.show')->middleware('auth');
 
 
 
@@ -178,7 +176,7 @@ Route::get('checkDDFSign','App\Http\Controllers\Admin\AdviceAprrovalController@c
 
 Route::post('getCashierSign','App\Http\Controllers\Admin\AdviceAprrovalController@getCashierSign')->name('admin.getCashierSign')->middleware('auth');
 
-Route::post('getSMSAdvice','App\Http\Controllers\Admin\AdviceAprrovalController@getSMSAdvice')->name('admin.getSMSAdvice');
+Route::post('getSMSAdvice','App\Http\Controllers\Admin\AdviceAprrovalController@getSMSAdvice')->name('admin.getSMSAdvice')->middleware('auth');
 
 Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
     Route::post('genPayeeList', 'App\Http\Controllers\Admin\DashboardController@genPayeeList')->name('admin.sms.genPayeeList');
@@ -192,10 +190,12 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
 });
 
 Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
-    Route::get('getSummaryForm', 'App\Http\Controllers\Admin\ReportController@index')->name('admin.report.getSummary');
-    Route::get('getReportSummaryForm', 'App\Http\Controllers\Admin\ReportController@report_form')->name('admin.report.getReportSummary');
-    Route::post('getBankReport', 'App\Http\Controllers\Admin\ReportController@bankReport')->name('admin.report.bankReport');
-    Route::post('getAll', 'App\Http\Controllers\Admin\ReportController@sumAmounts')->name('admin.report.getAll');
+    Route::get('reports', 'App\Http\Controllers\Admin\ReportController@index')->name('admin.reports.index');
+    Route::get('reports/export', 'App\Http\Controllers\Admin\ReportController@export')->name('admin.reports.export');
+    // Old report pages now open the matching report type.
+    Route::get('getSummaryForm', 'App\Http\Controllers\Admin\ReportController@legacy')->defaults('type', 'payments')->name('admin.report.getSummary');
+    Route::get('getReportSummaryForm', 'App\Http\Controllers\Admin\ReportController@legacy')->defaults('type', 'receipts')->name('admin.report.getReportSummary');
+    Route::get('getAccSummaryForm', 'App\Http\Controllers\Admin\ReportController@legacy')->defaults('type', 'balances')->name('admin.report.getAccSummary');
 });
 
 Route::post('sendBankEmail', function(Request $request){
@@ -245,7 +245,7 @@ Route::post('sendBankEmail', function(Request $request){
         }catch (\Exception $exception){
             return response()->json(['error'=>$exception->getMessage()]);
         }
-})->name('admin.email.SendBankEmail');
+})->name('admin.email.SendBankEmail')->middleware('auth');
 
 
 
@@ -279,63 +279,54 @@ Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin']], function ()
 });
 
 
-Route::group(['prefix' => 'admin'], function () {
-    Route::resource('bankContacts', App\Http\Controllers\Admin\BankContactController::class, ["as" => 'admin']);
-});
 
 
-Route::group(['prefix' => 'admin'], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
     Route::resource('financialYears', App\Http\Controllers\Admin\FinancialYearController::class, ["as" => 'admin']);
 });
 
 
 
 
-Route::group(['prefix' => 'admin'], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
     Route::resource('references', App\Http\Controllers\Admin\ReferencesController::class, ["as" => 'admin']);
 });
 
 
-Route::group(['prefix' => 'admin'], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
     Route::resource('pVNumbers', App\Http\Controllers\Admin\PV_NumbersController::class, ["as" => 'admin']);
 });
 
 
-Route::group(['prefix' => 'admin'], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
     Route::resource('accountSubs', App\Http\Controllers\Admin\AccountSubController::class, ["as" => 'admin']);
 });
 
 
-Route::get('audits', function(){
-	$audits = Audit::with('user')
-            ->orderBy('created_at', 'desc')->get();
-        return view('admin.audit', ['audits' => $audits]);
-})->middleware(['auth','isAdmin']);
+Route::get('audits', 'App\Http\Controllers\Admin\AuditController@index')->name('audits.index')->middleware(['auth','isAdmin']);
 
 
 Route::group(['prefix' => 'admin'], function () {
     Route::resource('accountBalances', App\Http\Controllers\Admin\Account_BalanceController::class, ["as" => 'admin'])->middleware(['auth']);
-    Route::get('getAccSummaryForm', 'App\Http\Controllers\Admin\Account_BalanceController@getReportForm')->name('admin.report.getAccSummary');
-    Route::post('acc_summary','App\Http\Controllers\Admin\Account_BalanceController@all')->name('acc_summary');
 });
 
-Route::group(['prefix' => 'admin'], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
     Route::resource('receiptCodes', App\Http\Controllers\Admin\ReceiptCodesController::class, ["as" => 'admin']);
 });
 
 
-Route::group(['prefix' => 'admin'], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
     Route::resource('receipts', App\Http\Controllers\Admin\ReceiptController::class, ["as" => 'admin']);
 });
 
-Route::post('findCode', 'App\Http\Controllers\Admin\ReceiptController@findCode')->name('findCode');
+Route::post('findCode', 'App\Http\Controllers\Admin\ReceiptController@findCode')->name('findCode')->middleware('auth');
 
-Route::group(['prefix' => 'admin'], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
     Route::resource('receiptIncrements', App\Http\Controllers\Admin\ReceiptIncrementController::class, ["as" => 'admin']);
 });
 
 
-Route::post('reprint_receipt', 'App\Http\Controllers\Admin\ReceiptController@reprint_receipt')->name('admin.reprint_receipt');
+Route::post('reprint_receipt', 'App\Http\Controllers\Admin\ReceiptController@reprint_receipt')->name('admin.reprint_receipt')->middleware('auth');
 
 
 Route::get('eTransactions','App\Http\Controllers\Admin\TransactionController@getEstateTransactions');
@@ -346,12 +337,23 @@ Route::get('eReceipts','App\Http\Controllers\Admin\ReceiptController@getReceipts
 
 
 Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
+    $setup = 'App\Http\Controllers\Admin\BankSetupController';
+    $kinds = 'accounts|contacts|references|pvs';
+    Route::get('banks/{bank}/setup', "$setup@show")->name('admin.banks.setup');
+    Route::post('banks/{bank}/branches', "$setup@storeBranch")->name('admin.banks.branches.store');
+    Route::put('banks/{bank}/branches/{branch}', "$setup@updateBranch")->name('admin.banks.branches.update');
+    Route::delete('banks/{bank}/branches/{branch}', "$setup@destroyBranch")->name('admin.banks.branches.destroy');
+    Route::post('banks/{bank}/branches/{branch}/{kind}', "$setup@storeItem")->where('kind', $kinds)->name('admin.banks.items.store');
+    Route::put('banks/{bank}/branches/{branch}/{kind}/{id}', "$setup@updateItem")->where(['kind' => $kinds, 'id' => '[0-9]+'])->name('admin.banks.items.update');
+    Route::delete('banks/{bank}/branches/{branch}/{kind}/{id}', "$setup@destroyItem")->where(['kind' => $kinds, 'id' => '[0-9]+'])->name('admin.banks.items.destroy');
+});
+
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
     Route::get('balanceSettings', 'App\Http\Controllers\Admin\BalanceSettingsController@edit')->name('admin.balanceSettings.edit');
     Route::put('balanceSettings', 'App\Http\Controllers\Admin\BalanceSettingsController@update')->name('admin.balanceSettings.update');
 });
 
 Route::group(['middleware' => ['auth']], function () {
     Route::get('admin/user-signatures/{signature}/image', 'App\Http\Controllers\Admin\SignaturesController@image')->name('admin.userSignatures.image');
-    Route::get('my-signature', 'App\Http\Controllers\Admin\SignaturesController@mine')->name('mySignature.edit');
-    Route::post('my-signature', 'App\Http\Controllers\Admin\SignaturesController@storeMine')->name('mySignature.store');
+    Route::get('my-signature', 'App\Http\Controllers\Admin\SignaturesController@mine')->name('mySignature.show');
 });

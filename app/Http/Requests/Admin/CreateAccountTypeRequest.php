@@ -3,28 +3,27 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Admin\AccountType;
+use Illuminate\Validation\Rule;
 
 class CreateAccountTypeRequest extends FormRequest
 {
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    /** Id of the record being edited (null when creating). */
+    protected function recordId()
+    {
+        return collect(optional($this->route())->parameters())->first();
+    }
+
     public function rules()
     {
-        return AccountType::$rules;
+        return [
+            'name' => ['required', 'string', 'max:150', Rule::unique('account_types', 'name')->ignore($this->recordId())],
+            'subs' => 'nullable|string|max:2000',
+            'subcategories' => 'nullable|string|max:2000',
+        ];
     }
 }

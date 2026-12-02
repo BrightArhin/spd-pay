@@ -4,8 +4,7 @@
     <div class="spd-page">
         @include('layouts.page_header', [
             'title' => 'Branches',
-            'subtitle' => 'Branches where SPD accounts are held.',
-            'action' => ['label' => 'New branch', 'href' => route('admin.branches.create')],
+            'subtitle' => 'Branches where SPD accounts are held. Add or change these from each bank\'s page under Banks.',
         ])
 
         @include('flash::message')

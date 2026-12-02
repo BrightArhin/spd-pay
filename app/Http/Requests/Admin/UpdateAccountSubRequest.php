@@ -3,30 +3,26 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Admin\AccountSub;
+use Illuminate\Validation\Rule;
 
 class UpdateAccountSubRequest extends FormRequest
 {
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    /** Id of the record being edited (null when creating). */
+    protected function recordId()
+    {
+        return collect(optional($this->route())->parameters())->first();
+    }
+
     public function rules()
     {
-        $rules = AccountSub::$rules;
-        
-        return $rules;
+        return [
+            'name' => 'required|string|max:150',
+            'account_type_id' => 'required|integer|exists:account_types,id',
+        ];
     }
 }

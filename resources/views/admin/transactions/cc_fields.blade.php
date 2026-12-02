@@ -206,6 +206,11 @@
                         type: 'PATCH',
                         data : {bank_id, branch_id, bank_account_id,id,is_online},
                         url : '/admin/cc_edit_transaction',
+                        error: (xhr) => {
+                            const body = xhr.responseJSON || {}
+                            const first = body.errors ? Object.values(body.errors)[0][0] : null
+                            alertify.alert(first || body.error || body.message || 'Error Editing Transaction')
+                        },
                         success: (response)=>{
                             if(response.hasOwnProperty('success')){
                                 console.log(response.success)

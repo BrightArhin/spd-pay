@@ -3,30 +3,26 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Admin\PV_Numbers;
+use Illuminate\Validation\Rule;
 
 class UpdatePV_NumbersRequest extends FormRequest
 {
-
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
     public function authorize()
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
+    /** Id of the record being edited (null when creating). */
+    protected function recordId()
+    {
+        return collect(optional($this->route())->parameters())->first();
+    }
+
     public function rules()
     {
-        $rules = PV_Numbers::$rules;
-        
-        return $rules;
+        return [
+            'code' => 'required|string|max:50',
+            'increment' => 'required|integer|min:0|max:99999999',
+        ];
     }
 }

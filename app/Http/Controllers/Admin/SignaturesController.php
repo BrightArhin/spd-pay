@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Signatures belong to users. Admins manage everyone's (Setup → Access → Signatures);
- * any signer can manage their own under "My signature".
+ * Signatures belong to users. Only admins upload, replace or remove them
+ * (Setup → Access → Signatures); signers can view their own under "My signature".
  */
 class SignaturesController extends AppBaseController
 {
@@ -83,22 +83,14 @@ class SignaturesController extends AppBaseController
         return redirect(route('admin.signatures.index'));
     }
 
+    /** Read-only: signers can check what is on file, but only an admin uploads or replaces it. */
     public function mine()
     {
-        $user = Auth::user()->load(['role', 'activeSignature']);
+        $user = Auth::user()->load(['role', 'activeSignature.uploader']);
         $history = $user->signatures()->where('is_active', false)->latest('id')->take(5)->get();
+        $isAdmin = optional($user->role)->name === Navigation::ADMIN;
 
-        return view('admin.signatures.mine', compact('user', 'history'));
-    }
-
-    public function storeMine(Request $request)
-    {
-        $request->validate(['file' => self::FILE_RULES]);
-        UserSignature::replaceFor(Auth::user(), $request->file('file'), Auth::id());
-
-        Flash::success('Your signature has been updated. It will be used the next time you sign.');
-
-        return redirect(route('mySignature.edit'));
+        return view('admin.signatures.mine', compact('user', 'history', 'isAdmin'));
     }
 
     /** Streams a signature image to signed-in users only; the files are not publicly reachable. */

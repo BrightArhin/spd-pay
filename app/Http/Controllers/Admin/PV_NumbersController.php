@@ -13,6 +13,8 @@ use Response;
 
 class PV_NumbersController extends AppBaseController
 {
+    use \App\Http\Controllers\Admin\Concerns\ManagedInBankSetup;
+
     /** @var  PV_NumbersRepository */
     private $pVNumbersRepository;
 
@@ -32,32 +34,15 @@ class PV_NumbersController extends AppBaseController
         return $pVNumbersDataTable->render('admin.p_v__numbers.index');
     }
 
-    /**
-     * Show the form for creating a new PV_Numbers.
-     *
-     * @return Response
-     */
+    /** PV formats belong to a bank branch, so they are added on the bank's setup page. */
     public function create()
     {
-        return view('admin.p_v__numbers.create');
+        return $this->toBankSetup();
     }
 
-    /**
-     * Store a newly created PV_Numbers in storage.
-     *
-     * @param CreatePV_NumbersRequest $request
-     *
-     * @return Response
-     */
-    public function store(CreatePV_NumbersRequest $request)
+    public function store(\Illuminate\Http\Request $request)
     {
-        $input = $request->all();
-
-        $pVNumbers = $this->pVNumbersRepository->create($input);
-
-        Flash::success('P V  Numbers saved successfully.');
-
-        return redirect(route('admin.pVNumbers.index'));
+        return $this->toBankSetup();
     }
 
     /**
@@ -118,7 +103,7 @@ class PV_NumbersController extends AppBaseController
             return redirect(route('admin.pVNumbers.index'));
         }
 
-        $pVNumbers = $this->pVNumbersRepository->update($request->all(), $id);
+        $pVNumbers = $this->pVNumbersRepository->update(['code' => trim($request->code), 'increment' => (int) $request->increment], $id);
 
         Flash::success('P V  Numbers updated successfully.');
 

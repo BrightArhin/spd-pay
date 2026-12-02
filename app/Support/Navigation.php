@@ -110,31 +110,25 @@ class Navigation
                 'title' => 'Reports',
                 'items' => [
                     ['label' => 'Advice register', 'icon' => 'inventory_2', 'route' => 'admin.advice.index'],
-                    ['label' => 'Payments summary', 'icon' => 'summarize', 'route' => 'admin.report.getSummary'],
-                    ['label' => 'Receipts summary', 'icon' => 'request_page', 'route' => 'admin.report.getReportSummary',
-                     'roles' => [self::FRONT_DESK, self::PETTY_CASHIER]],
+                    ['label' => 'Reports', 'icon' => 'summarize', 'route' => 'admin.reports.index', 'match' => ['admin/reports*']],
                     ['label' => 'Account balances', 'icon' => 'account_balance_wallet', 'route' => 'admin.accountBalances.index',
                      'roles' => [self::CHIEF_CASHIER, self::FRONT_DESK, self::CASH_BOOK]],
-                    ['label' => 'Balances report', 'icon' => 'query_stats', 'route' => 'admin.report.getAccSummary',
-                     'roles' => [self::CHIEF_CASHIER, self::FRONT_DESK]],
                 ],
             ],
             [
                 'title' => 'Setup',
                 'items' => [
                     ['label' => 'Banks', 'icon' => 'account_balance', 'roles' => [], 'children' => [
-                        ['label' => 'Banks', 'route' => 'admin.banks.index'],
-                        ['label' => 'Bank branches', 'route' => 'admin.bankBranches.index'],
+                        ['label' => 'Banks & branches', 'route' => 'admin.banks.index', 'match' => ['admin/banks/*', 'admin/branches*', 'admin/bankBranches*']],
                         ['label' => 'Bank accounts', 'route' => 'admin.bankAccounts.index'],
-                        ['label' => 'Branches', 'route' => 'admin.branches.index'],
                         ['label' => 'Bank contacts', 'route' => 'admin.contacts.index'],
+                        ['label' => 'Reference formats', 'route' => 'admin.references.index'],
                     ]],
                     ['label' => 'Accounting', 'icon' => 'calculate', 'roles' => [], 'children' => [
                         ['label' => 'Account types', 'route' => 'admin.accountTypes.index'],
                         ['label' => 'Account subs', 'route' => 'admin.accountSubs.index'],
                         ['label' => 'Financial years', 'route' => 'admin.financialYears.index'],
                         ['label' => 'Balance settings', 'route' => 'admin.balanceSettings.edit'],
-                        ['label' => 'References', 'route' => 'admin.references.index'],
                     ]],
                     ['label' => 'Access', 'icon' => 'admin_panel_settings', 'roles' => [], 'children' => [
                         ['label' => 'Users', 'route' => 'admin.users.index'],

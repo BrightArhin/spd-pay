@@ -4,7 +4,7 @@
        <i class="fa fa-eye"></i>
     </a>
 
-    <a href="{{ route('admin.accountBalances.edit', $id) }}" class='btn btn-ghost-info'>
+    <a href="{{ route('admin.accountBalances.edit', $id) }}" data-spd-modal="Edit balance entry" class='btn btn-ghost-info'>
        <i class="fa fa-edit"></i>
     </a>
     @if(Auth::user()->role->name == 'Administrator')

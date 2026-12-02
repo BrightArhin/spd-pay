@@ -4,8 +4,7 @@
     <div class="spd-page">
         @include('layouts.page_header', [
             'title' => 'Bank contacts',
-            'subtitle' => 'Branch contacts who receive bank advice by email.',
-            'action' => ['label' => 'New contact', 'href' => route('admin.contacts.create')],
+            'subtitle' => 'Branch contacts who receive bank advice by email. Add or change these from each bank\'s page under Banks.',
         ])
 
         @include('flash::message')

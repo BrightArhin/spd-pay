@@ -5,7 +5,6 @@
         @include('layouts.page_header', [
             'title' => 'Advice register',
             'subtitle' => 'Every bank advice generated, with its signing status.',
-            'action' => ['label' => 'New advice', 'href' => route('admin.advice.create')],
         ])
 
         @include('flash::message')

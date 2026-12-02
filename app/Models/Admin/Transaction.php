@@ -50,7 +50,8 @@ class Transaction extends Model implements Auditable
         'narration',
         'account_sub_id',
         'pv_id',
-        'is_online'
+        'is_online',
+        'isEstate'
     ];
 
     /**

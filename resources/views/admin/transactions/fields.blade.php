@@ -42,34 +42,18 @@
 
     <div class="form-group col-sm-6" id="account_type_field">
         {!! Form::label('account_type_id', 'Account Type:') !!}
-        <select name="account_type_id" id="account_type_id" class="form-control" required>
-            <option disabled="true" class="form-control" value="{{$transaction->account_type_id}}"
-                    selected="true">{{$transaction->account_type->name}}</option>
-            @foreach($account_types as $id => $name)
-
-                <option value="{{$id}}" name="">{{$name}}</option>
-
-            @endforeach
-        </select>
+        {!! Form::select('account_type_id', $account_types, $transaction->account_type_id, ['class' => 'form-control', 'id' => 'account_type_id', 'placeholder' => 'Select an account type', 'required']) !!}
     </div>
 
 
     <div class="form-group col-sm-6" id="account_type_field">
         {!! Form::label('account_sub_id', 'Type SubCategory:') !!}
-        <select name="account_sub_id" id="account_sub_id" class="form-control" required>
-            <option disabled="true" class="form-control" value="{{$transaction->account_sub_id}}"
-                    selected="true">{{$transaction->account_sub?$transaction->account_sub->name:''}}</option>
-            @foreach($account_subs as $id => $name)
-
-                <option value="{{$id}}" name="">{{$name}}</option>
-
-            @endforeach
-        </select>
+        {!! Form::select('account_sub_id', $account_subs, $transaction->account_sub_id, ['class' => 'form-control', 'id' => 'account_sub_id', 'placeholder' => 'Select a sub-category']) !!}
     </div>
 
      <div class="form-group col-sm-6" id="question_field" style="margin-left: 20px">
-        <input type="checkbox" name="isEstate" id="is_online" class="form-check-input" checked="{{$transaction->isEstate == 1 ? "true" : "false"}}">
-        <label for="is_online" class="form-check-label" style="color: #2489C5">Online Payment?</label>
+        <input type="checkbox" name="isEstate" id="isEstate" class="form-check-input" @if($transaction->isEstate == 1) checked @endif>
+        <label for="isEstate" class="form-check-label">Payment relating to the estate department?</label>
     </div>
 
     @push('scripts')
@@ -437,7 +421,7 @@
                 const account_sub_id = $('#account_sub_id option:selected').val()
                 const date = $('#date').val()
                 const id = $('#id').text()
-                const isEstate = $('#isEstate').val()
+                const isEstate = $('#isEstate').is(':checked') ? 'on' : 'off'
 
                 $.ajax({
                     type: "PATCH",
@@ -464,6 +448,12 @@
                             console.log(response.error)
                             alertify.alert('Error Editing Transaction');
                         }
+                    },
+                    error: (xhr) => {
+                        $('#btns_field').show()
+                        const body = xhr.responseJSON || {}
+                        const first = body.errors ? Object.values(body.errors)[0][0] : null
+                        alertify.alert(first || body.error || body.message || 'Error Editing Transaction')
                     }
                 })
             })
