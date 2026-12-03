@@ -201,54 +201,22 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
     Route::get('getAccSummaryForm', 'App\Http\Controllers\Admin\ReportController@legacy')->defaults('type', 'balances')->name('admin.report.getAccSummary');
 });
 
-Route::post('sendBankEmail', function(Request $request){
-        $advice = Advice::find($request->advice_id);
-        $transactions = Transaction::where('advice_created_at', $advice->created_at)
-            ->where('status','ADVICE_GENERATED')
-            ->where('ad_ref',$advice->reference)
-            ->get();
+// Bank advice PDF: always built on the server; sending needs the Chief Cashier's password.
+Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
+    Route::get('advice/{advice}/pdf', 'App\Http\Controllers\Admin\AdviceDispatchController@preview')->name('admin.advice.pdf');
+    Route::get('advice/{advice}/sends/{send}', 'App\Http\Controllers\Admin\AdviceDispatchController@download')->name('admin.advice.sendCopy');
+    Route::group(['middleware' => ['isCC']], function () {
+        Route::get('advice/{advice}/recipients', 'App\Http\Controllers\Admin\AdviceDispatchController@recipients')->name('admin.advice.recipients');
+        Route::post('advice/send', 'App\Http\Controllers\Admin\AdviceDispatchController@send')->name('admin.email.SendBankEmail');
+    });
+});
 
-    $data["email"] = "";
-    $data["cc"] =['kwekuoduguan.williams@cocobod.gh','abena.kuranchie@cocobod.gh'];
-    $data["title"] = "Seed Production Division Bank Advice";
-    $data["body"] = "";
-
-       $branch = Branch::findOrFail($advice->branch_id);
-       $contacts = $branch->contacts()->get();
-       $emails = array();
-       foreach ($contacts as $contact){
-           array_push($emails, trim($contact->email));
-       }
-       $data["email"]= $emails;
-
-
-        try{
-            $time = Carbon::now()->format('Y-m-d H:i:s');
-            $decodedData = base64_decode($request->data);
-            $filename = '/var/www/advice.net/html/pv/Bank_Advice'.$time.'.pdf';
-
-// write the data out to the file
-            $fp = fopen($filename, 'wb');
-            fwrite($fp, $decodedData);
-            fclose($fp);
-            Mail::send('emails.advice_mail', $data, function($message)use($filename, $data) {
-                $message->to($data["email"])
-                     ->cc($data["cc"])
-                    ->from('abena.kuranchie@cocobod.gh')
-                    ->subject($data["title"]);
-                $message->attach($filename);
-            });
-            unlink($filename);
-              foreach($transactions as $transaction){
-                $transaction->status = 'ADVICE_SENT';
-		        $transaction->save();
-              }
-          //  ChangeStatusToAdSent::dispatchAfterResponse($transactions);
-            return response()->json(['success'=>'Email sent successfully']);
-        }catch (\Exception $exception){
-            return response()->json(['error'=>$exception->getMessage()]);
-        }
-})->name('admin.email.SendBankEmail')->middleware('auth');
+// Public: banks confirm an advice is genuine (no sign-in). Rate-limited to stop code guessing.
+Route::group(['middleware' => ['throttle:30,1']], function () {
+    Route::get('verify', 'App\Http\Controllers\AdviceVerificationController@index')->name('advice.verify');
+    Route::get('verify/{code}', 'App\Http\Controllers\AdviceVerificationController@show')->name('advice.verify.show');
+    Route::post('verify/{code}/file', 'App\Http\Controllers\AdviceVerificationController@checkFile')->name('advice.verify.file');
+});
 
 
 
@@ -319,6 +287,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
 
 
 Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
+    Route::get('receipts/{receipt}/print', 'App\Http\Controllers\Admin\ReceiptController@printReceipt')->name('admin.receipts.print');
+    Route::post('receipts/{receipt}/printed', 'App\Http\Controllers\Admin\ReceiptController@markPrinted')->name('admin.receipts.printed');
     Route::resource('receipts', App\Http\Controllers\Admin\ReceiptController::class, ["as" => 'admin']);
 });
 
@@ -327,9 +297,6 @@ Route::post('findCode', 'App\Http\Controllers\Admin\ReceiptController@findCode')
 Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
     Route::resource('receiptIncrements', App\Http\Controllers\Admin\ReceiptIncrementController::class, ["as" => 'admin']);
 });
-
-
-Route::post('reprint_receipt', 'App\Http\Controllers\Admin\ReceiptController@reprint_receipt')->name('admin.reprint_receipt')->middleware('auth');
 
 
 Route::get('eTransactions','App\Http\Controllers\Admin\TransactionController@getEstateTransactions');
@@ -356,6 +323,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], functio
     Route::put('balanceSettings', 'App\Http\Controllers\Admin\BalanceSettingsController@update')->name('admin.balanceSettings.update');
     Route::get('adviceSettings', 'App\Http\Controllers\Admin\AdviceSettingsController@edit')->name('admin.adviceSettings.edit');
     Route::put('adviceSettings', 'App\Http\Controllers\Admin\AdviceSettingsController@update')->name('admin.adviceSettings.update');
+    Route::put('adviceSettings/pins/{user}', 'App\Http\Controllers\Admin\AdviceSettingsController@setPin')->name('admin.adviceSettings.setPin');
+    Route::delete('adviceSettings/pins/{user}', 'App\Http\Controllers\Admin\AdviceSettingsController@removePin')->name('admin.adviceSettings.removePin');
 });
 
 Route::group(['middleware' => ['auth']], function () {

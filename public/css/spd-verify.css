@@ -1,0 +1,48 @@
+/* Public bank advice check (/verify). Uses the design tokens from spd-tokens.css. */
+* { box-sizing: border-box; }
+body.vf { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--spd-paper); color: var(--spd-ink); font-family: var(--spd-font); }
+.vf-top { padding: 14px 22px; background: var(--spd-green-900); }
+.vf-brand { display: inline-flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+.vf-brand img { border-radius: 50%; background: #fff; }
+.vf-brand span { display: flex; flex-direction: column; line-height: 1.2; }
+.vf-brand b { font-size: 1rem; }
+.vf-brand small { color: var(--spd-gold-400); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.vf-main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 28px 18px 40px; }
+.vf-card { margin-bottom: 18px; padding: 24px 26px; border: 1px solid var(--spd-line); border-radius: var(--spd-radius); background: var(--spd-surface); box-shadow: var(--spd-shadow); }
+.vf-card--narrow { max-width: 520px; margin-left: auto; margin-right: auto; }
+.vf-card h1 { margin: 0 0 8px; font-size: 1.5rem; color: var(--spd-green-900); }
+.vf-card h2 { margin: 0 0 6px; font-size: 1.12rem; color: var(--spd-green-900); }
+.vf-lead { margin: 0 0 18px; color: var(--spd-ink-2); line-height: 1.6; }
+.vf-form label { display: block; margin-bottom: 6px; font-weight: 700; }
+.vf-form input[type=text] { width: 100%; height: 52px; padding: 0 16px; border: 2px solid var(--spd-line); border-radius: 12px; font: 700 1.25rem "Courier New", monospace; letter-spacing: 3px; text-transform: uppercase; }
+.vf-form input:focus { outline: none; border-color: var(--spd-green-600); box-shadow: 0 0 0 4px rgba(35, 130, 76, .14); }
+.vf-form button { margin-top: 14px; height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--spd-green-700); color: #fff; font: 700 1rem var(--spd-font); cursor: pointer; }
+.vf-form button:hover { background: var(--spd-green-800); }
+.vf-form--file { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.vf-form--file input[type=file] { flex: 1 1 240px; padding: 10px; border: 1.5px dashed var(--spd-line); border-radius: 10px; font: 600 .9rem var(--spd-font); }
+.vf-form--file button { margin-top: 0; }
+.vf-error { flex: 0 0 100%; margin: 8px 0 0; color: var(--spd-danger); font-weight: 700; }
+.vf-status { display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px; padding: 14px 16px 14px 18px; border-left: 5px solid; border-radius: 10px; line-height: 1.5; }
+.vf-status strong { font-size: 1.05rem; }
+.vf-status--good { border-color: var(--spd-green-600); background: var(--spd-green-50); color: var(--spd-green-900); }
+.vf-status--warn { border-color: var(--spd-gold-500); background: var(--spd-gold-50); color: var(--spd-gold-700); }
+.vf-status--bad { border-color: var(--spd-danger); background: var(--spd-danger-bg); color: var(--spd-danger); }
+.vf-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 18px; margin: 0 0 18px; }
+.vf-facts dt { color: var(--spd-ink-3); font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.vf-facts dd { margin: 2px 0 0; font-weight: 700; }
+.vf-facts__total dd { font-size: 1.2rem; color: var(--spd-green-900); }
+.vf-facts__total small { display: block; color: var(--spd-ink-2); font-size: .8rem; font-weight: 600; }
+.vf-mono { font-family: "Courier New", monospace; letter-spacing: 1px; }
+.vf-table-wrap { overflow-x: auto; }
+.vf-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.vf-table th { padding: 9px 10px; background: var(--spd-paper); color: var(--spd-ink-3); font-size: .72rem; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+.vf-table td { padding: 9px 10px; border-top: 1px solid var(--spd-line); }
+.vf-table .num { text-align: right; white-space: nowrap; }
+.vf-signers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 18px; }
+.vf-signers > div { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 10px; background: var(--spd-paper); }
+.vf-signers span { color: var(--spd-ink-3); font-size: .72rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.vf-signers small { color: var(--spd-ink-2); }
+.vf-missing { color: var(--spd-danger); }
+.vf-sent { margin: 16px 0 0; color: var(--spd-ink-2); font-weight: 600; }
+.vf-link { display: inline-block; margin-top: 6px; color: var(--spd-green-700); font-weight: 700; }
+.vf-foot { padding: 16px; color: var(--spd-ink-3); font-size: .84rem; text-align: center; }

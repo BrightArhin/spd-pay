@@ -47,7 +47,8 @@
         function fromUrl() {
             var params = new URLSearchParams(window.location.search);
             params.forEach(function (value, key) {
-                var m = key.match(/^filter\[(\w+)\](\[\])?$/);
+                // "filter[status][]" and "filter[status][0]" (how Laravel writes it) both work.
+                var m = key.match(/^filter\[(\w+)\](\[\d*\])?$/);
                 if (!m) return;
                 fields.forEach(function (el) {
                     if (el.name !== m[1]) return;

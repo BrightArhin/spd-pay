@@ -86,4 +86,9 @@ class Advice extends Model implements Auditable
         return $this->belongsTo(Branch::class);
     }
 
+    public function sends()
+    {
+        return $this->hasMany(\App\Models\AdviceSend::class)->latest('id');
+    }
+
 }

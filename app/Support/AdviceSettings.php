@@ -38,6 +38,29 @@ class AdviceSettings
         Setting::put(self::FINANCE_TITLE_KEY, self::normalise($title));
     }
 
+    public const COPY_TO_KEY = 'advice.copy_to';
+
+    /** Addresses copied on every bank advice email (one per line in Advice settings). */
+    public static function copyTo(): array
+    {
+        return self::emails((string) Setting::get(self::COPY_TO_KEY, ''));
+    }
+
+    public static function setCopyTo(array $emails): void
+    {
+        Setting::put(self::COPY_TO_KEY, implode("\n", $emails));
+    }
+
+    /** Valid, de-duplicated email addresses from text separated by lines, commas or semicolons. */
+    public static function emails(string $text): array
+    {
+        $parts = preg_split('/[\s,;]+/', strtolower($text), -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_unique(array_filter($parts, function ($e) {
+            return filter_var($e, FILTER_VALIDATE_EMAIL) !== false;
+        })));
+    }
+
     /** Trims each line, collapses inner spaces and drops blank lines. */
     public static function normalise(string $title): string
     {

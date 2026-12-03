@@ -65,17 +65,8 @@
 
             
         </div>
-         @if(Auth::user())
-                @if(Auth::user()->role->name == "Chief Cashier")
-                <div class="buttons">
-                <div class="row">
-                    <div class="col-sm-3">
-                        <button class="btn btn-primary" id="bank">Re-send Bank Email</button>
-                    </div>
-                </div>
-                </div>
-               @endif
-               @endif
+        @include('admin.advice._bank_send', ['advice' => $advice])
+
 
         <div class="toast" id="successToast" style="position: absolute; top: 80px; right: 10px;">
             <div class="toast-header">
@@ -186,55 +177,6 @@
                 // $('#dd_name').html(saved_ddf_name)
 		
                     
-		function getClippedRegion(image, x, y, width, height) {
-  var canvas = document.createElement("canvas"),
-      ctx = canvas.getContext("2d");
-
-  canvas.width = width;
-  canvas.height = height;
-  ctx.drawImage(image, x, y, width, height, 0, 0, width, height);
-
-  return {
-    image: canvas.toDataURL(),
-    width: 500
-  };
-}
-
-$("#bank").click(function () {
-  const advice_id = $('#advice_id').text()
-
-  html2canvas($(".rep")[0], {
-    onrendered: function (canvas) {
-      let splitAt = 775; 
-      let images = [];
-      let y = 0;
-      while (canvas.height > y) {
-        images.push(getClippedRegion(canvas, 0, y, canvas.width, splitAt));
-        y += splitAt;
-      }
-      var docDefinition = {
-        content: images,
-        pageSize: "LETTER"
-      };
-      pdfMake.createPdf(docDefinition).getBase64(function(encodedString){
-                                const data = encodedString;
-
-                                $.ajax({
-                                    type : 'POST',
-                                    url :'/sendBankEmail',
-                                    data :{data, advice_id},
-                                    success : (response)=>{
-                                        if(response.hasOwnProperty('success')){
-                                            alertify.alert('Email Sent to Bank successfully');
-                                            
-                                        }
-                                    }
-                                })
-                            });
-    }
-  });
-});
-                                
             })//DOC END
       
             $(document).on({

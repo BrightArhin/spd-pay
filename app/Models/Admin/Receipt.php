@@ -84,4 +84,9 @@ class Receipt extends Model
     public function bank_accounts(){
         return $this->belongsTo(BankAccount::class,'bank_account','id');
     }
+
+    public function issuer()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'issued_by');
+    }
 }

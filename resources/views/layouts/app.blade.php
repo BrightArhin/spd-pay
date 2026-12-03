@@ -3,7 +3,7 @@
 <head>
 {{--    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">--}}
     <meta charset="UTF-8">
-    <title>{{config('app.name')}}</title>
+    <title>SPDPAY</title>
     <meta content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' name='viewport'>   
  <!-- Bootstrap 4.1.1 -->
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.2.1/css/bootstrap.min.css" integrity="sha384-GJzZqFGwb1QTTN6wy59ffF1BuGJpLSa9DkKMp0DgiMDm4iYMj70gZWKYbI706tWS" crossorigin="anonymous">
@@ -153,28 +153,6 @@
 
 <script>
     let all_trans ={}
-    function receipt(){
-
-        var blur = document.getElementById('blur');
-        blur.classList.toggle('active');
-        var popup = document.getElementById('popup');
-        popup.classList.toggle('active');
-        var control_btn = document.getElementById('control_btn');
-        control_btn.classList.toggle('active');
-
-        $('#r_num').text($('#receipt_number').val())
-        $('#r_name').text($('#payee').val())
-        $('.r_amount_in_words').text($('#amount_in_words').val())
-        $('.r_description').text($('#remark').val())
-        if($('#payment_mode').val() === 'CHEQUE'){
-            $('.r_cheque_num').text($('#cheque_no').val())
-        }else{
-            $('.r_cheque_num').text('CASH')
-        }
-        $('#r_date').val($('#receipt_date').val())
-        $('#r_amount_figures').text(new Intl.NumberFormat('en-GH',{maximumFractionDigits:    2}).format( parseFloat($('#amount').val()).toFixed(2)))
-       $('.receipt_body').show()
-    }
 
     function logValue(element){
         if (element.checked) {

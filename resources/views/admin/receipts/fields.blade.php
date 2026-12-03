@@ -168,9 +168,6 @@
 </div>
 
 
-{{--<div class="form-group col-sm-12">--}}
-{{--    <button onclick="receipt()"  style="display: inline" type="button" class="btn btn-success" id="printing">Print Receipt</button>--}}
-{{--</div>--}}
 
 
 <!-- Submit Field -->
@@ -179,96 +176,8 @@
     <a href="{{ route('admin.receipts.index') }}" class="btn btn-secondary">Cancel</a>
 </div>
 
-<div class="receipt_body">
-<div id="blur" class="background_container">
-{{--    <button type="button" onclick="toggle()" >Print</button>--}}
-</div>
-<div id="popup" class="receipt">
-    <div class="heading">GHANA COCOA BOARD</div>
-    <div class="logo-box">
-        <img src="{{asset('img/logo-cocobod.png')}}" alt="logo">
-    </div>
-    <h4 id="r_num">CB <span>0005111</span></h4>
-    <div class="official_receipt"><h3>Official Receipt</h3></div>
-    <div class="date">
-        <span>Accra</span>
-        <input type="date" class="date_input" id="r_date" >
-    </div>
-    <div class="form">
-        <div class="first_block zero">
-            <h3 class="received_from">RECEIVED FROM  </h3>
-            <div class="line line_1"><span class="info-part receiver_name" id="r_name">Bright Coding Academy</span></div>
-        </div>
-        <div class="first_block one">
-            <h3 class="payment_text">Sum of</h3>
-            <div class="line line_2"> <span class="info-part text_info r_amount_in_words" id="amount">five hundred Ghana cedis only</span></div> <span class="payment_text">Cedis</span>
-        </div>
-        <div class="first_block pes">
-            <div class="line line_pes"></div> <span class="payment_text">Pesewas</span>
-        </div>
-        <div class="first_block two">
-            <h3 class="payment_text">Payment of </h3>
-            <div class="line line_3"><span class="info-part text_info r_description" id="payment_description">Renewal of cocoa Dealer's license for 2021-2022 cocoa season</span></div>
-        </div>
-        <div class="first_block three">
-            <h3 class="payment_text">Cheque No </h3>
-            <div class="line line_4"> <span class="text_info r_cheque_num" style="font-size: 18px" id="cheqeNo">cash</span></div>
-        </div>
-        <div class="signature"><span></span></div>
-        <div class="amount_figures">
-            <h3 ><span style="font-weight: bold">GHC</span><span  id="r_amount_figures">500</span></h3>
-        </div>
-        <div class="dash dash_1"></div>
-        <div class="dash dash_2"></div>
-        <div class="dash dash_3"></div>
-        <div class="dash dash_4"></div>
-        <div class="dash dash_5"></div>
-        <div class="footer_note">
-            <span>No receipt is valid unless on this printed form</span>
-        </div>
-    </div>
-
-</div>
-<div  id="control_btn">
-    <button type="button" class="btn btn-success"  id="print_receipt">Print</button>
-    <button type="button" id="toggle" class="btn btn-danger">Cancel</button>
-</div>
-</div>
-
-
-
-
 @push('scripts')
     <script>
-
-        const navToggle = document.querySelector('.navigation')
-        const menuToggle =document.querySelector('#toggle');
-        menuToggle.onclick= function(){
-            popup.classList.toggle('active');
-            var blur = document.getElementById('blur');
-            blur.classList.toggle('active');
-            var control_btn = document.getElementById('control_btn');
-            control_btn.classList.toggle('active');
-            location.reload(true)
-        }
-
-        const proToggle =document.querySelector('#print_receipt');
-        function cancelPrint(){
-            popup.classList.toggle('active');
-            var blur = document.getElementById('blur');
-            blur.classList.toggle('active');
-            var control_btn = document.getElementById('control_btn');
-            control_btn.classList.toggle('active');
-        }
-        function printpart () {
-            var printwin = window.print();
-        }
-
-        document.getElementById("print_receipt").addEventListener("click", function(){
-            printpart();
-            cancelPrint();
-            location.reload(true)
-        });
 
 
         function numberToEnglish( n ) {
@@ -394,9 +303,6 @@
                 }
             })
 
-            $('#print_receipt').click(function(){
-                $('#Receipt_Modal').modal('show')
-            })
 
 
             $('#bank').change(function () {
@@ -595,6 +501,10 @@
           let cheque_no = null;
             $('#receipt_form').submit(function(event){
                 event.preventDefault()
+                const $submit = $(this).find('input[type="submit"]')
+                const submitLabel = $submit.val()
+                if ($submit.prop('disabled')) return
+                $submit.prop('disabled', true).val('Saving…')
                 const bank = $('#bank').val()
                 const bank_account = $('#bank_account').val()
                 const branch = $('#branch').val()
@@ -633,9 +543,17 @@
                         isEstate
                     },
                     success: (response)=>{
-                        if(response.hasOwnProperty('success')){
-                            receipt()
+                        if(response.print_url){
+                            window.location.href = response.print_url
                         }
+                    },
+                    error: (xhr)=>{
+                        $submit.prop('disabled', false).val(submitLabel)
+                        const errors = xhr.responseJSON && xhr.responseJSON.errors
+                        const message = errors
+                            ? Object.values(errors).map(list => list[0]).join('\n')
+                            : 'The receipt could not be saved. Check your connection and try again.'
+                        alert(message)
                     }
                 })
             })

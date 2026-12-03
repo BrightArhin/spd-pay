@@ -64,19 +64,14 @@
                 <input name="_token" type="hidden">
             </form>
 
+            @include('admin.advice._bank_send', ['advice' => $advice])
+
             <div class="buttons">
                 <div class="row">
-                    @if($advice->is_online === 'NO')
                     <div class="col-sm-3">
-                        <button class="btn btn-primary" id="bank">Send Bank Email</button>
-                    </div>
-                    @endif
-                    <div class="col-sm-3">
-                        @if($advice->is_online === 'NO')
-                        <button class="btn btn-outline-primary" style="display: none" id="sms">Send SMS Alerts</button>
-                        @else
-                        <button class="btn btn-outline-primary" id="sms">Send SMS Alerts</button>
-                        @endif
+                        {{-- Cheque advice: payees are texted once the bank has been sent the advice. --}}
+                        @php $bankSent = $advice->sends()->exists() || \App\Models\Admin\Transaction::where('ad_ref', $advice->reference)->where('status', 'ADVICE_SENT')->exists(); @endphp
+                        <button class="btn btn-outline-primary" id="sms" @if($advice->is_online === 'NO' && !$bankSent) style="display: none" @endif>Send SMS Alerts</button>
                     </div>
                 </div>
             </div>
@@ -218,62 +213,6 @@
                     })
 
                 })
-
-
-
-
-
-  function getClippedRegion(image, x, y, width, height) {
-  var canvas = document.createElement("canvas"),
-      ctx = canvas.getContext("2d");
-
-  canvas.width = width;
-  canvas.height = height;
-  ctx.drawImage(image, x, y, width, height, 0, 0, width, height);
-
-  return {
-    image: canvas.toDataURL(),
-    width: 500
-  };
-}
-
-$("#bank").click(function () {
-  const advice_id = $('#advice_id').text()
-
-  html2canvas($(".rep")[0], {
-    onrendered: function (canvas) {
-      let splitAt = 775;
-      let images = [];
-      let y = 0;
-      while (canvas.height > y) {
-        images.push(getClippedRegion(canvas, 0, y, canvas.width, splitAt));
-        y += splitAt;
-      }
-      var docDefinition = {
-        content: images,
-        pageSize: "LETTER"
-      };
-      pdfMake.createPdf(docDefinition).getBase64(function(encodedString){
-                                const data = encodedString;
-
-                                $.ajax({
-                                    type : 'POST',
-                                    url :'/sendBankEmail',
-                                    data :{data, advice_id},
-                                    success : (response)=>{
-                                        if(response.hasOwnProperty('success')){
-                                            alertify.alert('Email Sent to Bank successfully');
-                                            $('#sms').show()
-                                        }
-                                    }
-                                })
-                            });
-    }
-  });
-});
-
-
-
 
 
 

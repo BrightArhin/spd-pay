@@ -1,0 +1,122 @@
+/* Till-roll receipt for thermal printers (80 mm, or 58 mm via .rc--58). Pure black on white: no greys or fills. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+p, h1, dl, dd { margin: 0; }
+
+body.rc {
+    background: var(--spd-paper, #f8f6ef);
+    color: #000;
+    font-family: Arial, 'Helvetica Neue', Helvetica, 'Segoe UI', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/* ---------- Screen-only toolbar ---------- */
+.rc-bar {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+    padding: 12px 20px;
+    background: var(--spd-green-900, #0f3d24); color: #fff;
+    font-family: var(--spd-font, system-ui, sans-serif);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+}
+.rc-bar__title { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.rc-bar__title strong { font-size: 16px; }
+.rc-bar__title span { opacity: .85; font-size: 13px; }
+.rc-bar__title .rc-bar__ok { color: var(--spd-gold-400, #ffc933); opacity: 1; font-weight: 600; }
+.rc-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rc-btn, .rc-seg button {
+    font: 600 14px/1 var(--spd-font, system-ui, sans-serif);
+    border-radius: 8px; padding: 10px 14px; cursor: pointer; text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: #fff;
+}
+.rc-btn:hover, .rc-seg button:hover { background: rgba(255, 255, 255, .12); color: #fff; text-decoration: none; }
+.rc-btn:focus-visible, .rc-seg button:focus-visible { outline: 3px solid var(--spd-gold-400, #ffc933); outline-offset: 2px; }
+.rc-btn--primary { background: var(--spd-gold-500, #f2b705); border-color: var(--spd-gold-500, #f2b705); color: #1d1600; min-width: 92px; }
+.rc-btn--primary:hover { background: var(--spd-gold-400, #ffc933); color: #1d1600; }
+.rc-seg { display: inline-flex; }
+.rc-seg button { border-radius: 0; }
+.rc-seg button:first-child { border-radius: 8px 0 0 8px; }
+.rc-seg button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.rc-seg button[aria-pressed="true"] { background: #fff; color: var(--spd-green-900, #0f3d24); }
+.rc-tip {
+    max-width: 520px; margin: 14px auto 0; padding: 0 16px; text-align: center;
+    font: 13px/1.45 var(--spd-font, system-ui, sans-serif); color: var(--spd-ink-2, #46574c);
+}
+
+/* ---------- The receipt ---------- */
+/* 80 mm rolls print the middle 72 mm (576 dots at 203 dpi): 4 mm padding keeps everything inside it. */
+.slip {
+    width: 80mm;
+    margin: 16px auto 48px;
+    padding: 4mm 4mm 3mm;
+    background: #fff;
+    font-size: 12px;
+    line-height: 1.35;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 10px 30px -12px rgba(0, 0, 0, .3);
+    overflow-wrap: anywhere;
+}
+/* 58 mm rolls print only the middle ~48 mm (384 dots), hence the wider side padding. */
+.rc--58 .slip { width: 58mm; padding: 3mm 5mm 3mm; font-size: 10px; }
+
+.slip-head { text-align: center; }
+.slip-logo { width: 17mm; height: 17mm; object-fit: contain; filter: grayscale(1) contrast(1.35); }
+.rc--58 .slip-logo { width: 13mm; height: 13mm; }
+.slip-parent { margin-top: 1mm; font-size: .8em; letter-spacing: .14em; font-weight: 700; }
+.slip-org { font-size: 1.12em; font-weight: 700; letter-spacing: .02em; }
+.slip-addr { margin-top: .5mm; font-size: .82em; }
+
+.slip-rule { border-top: 1px dashed #000; margin: 2.5mm 0; }
+.slip-rule--double { border-top: 3px double #000; }
+
+.slip-title { text-align: center; }
+.slip-title h1 { font-size: 1.3em; letter-spacing: .1em; font-weight: 800; }
+.slip-copy {
+    display: inline-block; margin-top: 1.2mm; padding: .6mm 2.5mm;
+    border: 1.5px solid #000; font-size: .78em; font-weight: 700; letter-spacing: .12em;
+}
+
+.slip-kv { display: grid; gap: 1.1mm; margin-top: 2.5mm; }
+.slip-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
+.slip-kv dt { flex: none; font-weight: 400; }
+.slip-kv dd { text-align: right; font-weight: 700; min-width: 0; }
+.slip-kv dd small { display: block; font-weight: 400; font-size: .85em; }
+.slip-kv--head .slip-num { font-family: 'Courier New', Courier, monospace; font-size: 1.15em; letter-spacing: .02em; }
+
+.slip-block + .slip-block { margin-top: 2mm; }
+.slip-label { font-size: .78em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.slip-value { font-weight: 700; }
+.slip-value--big { font-size: 1.1em; text-transform: uppercase; }
+
+.slip-amount {
+    margin: 3mm 0 2.5mm; padding: 2mm 2mm 2.2mm;
+    border: 2px solid #000; text-align: center;
+}
+.slip-figure { font-size: 1.85em; font-weight: 800; line-height: 1.15; letter-spacing: .01em; }
+.slip-words { margin-top: .8mm; font-size: .9em; font-style: italic; }
+
+.slip-sign { margin-top: 7mm; text-align: center; }
+.slip-sign span { display: block; border-bottom: 1px dotted #000; margin: 0 4mm; }
+.slip-sign p { margin-top: .8mm; font-size: .8em; }
+
+.slip-verify { display: flex; align-items: center; gap: 3mm; margin-top: 3.5mm; font-size: .85em; line-height: 1.3; }
+.slip-qr { flex: none; width: 21mm; height: 21mm; image-rendering: pixelated; }
+.rc--58 .slip-qr { width: 18mm; height: 18mm; }
+.slip-code { margin-top: .6mm; font-family: 'Courier New', Courier, monospace; font-size: 1.35em; font-weight: 700; letter-spacing: .06em; }
+.slip-url { overflow-wrap: normal; word-break: keep-all; }
+
+.slip-foot { text-align: center; font-size: .82em; }
+.slip-foot p + p { margin-top: .6mm; }
+.slip-thanks { font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.slip-cut { margin-top: 3mm; border-top: 1px dashed #000; }
+
+@media print {
+    body.rc { background: #fff; }
+    .rc-bar, .rc-tip { display: none !important; }
+    .slip { margin: 0; box-shadow: none; }
+}
+
+@media screen and (max-width: 420px) {
+    .rc-bar { padding: 10px 12px; }
+    .rc-bar__actions { width: 100%; }
+}

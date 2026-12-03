@@ -12,7 +12,13 @@
                    animation-timing-function: ease-out; }
             100% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--rend)) scale(1, var(--sy)); }
         }
+        /* Ambient motion after the notes have landed: the sun breathes, the tree sways in the breeze. */
+        .spdh-glow { transform-box: fill-box; transform-origin: center; animation: spdh-glow 5s ease-in-out infinite; }
+        @keyframes spdh-glow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .75; } }
+        .spdh-tree { transform-origin: 221px 406px; animation: spdh-sway 7s ease-in-out infinite; }
+        @keyframes spdh-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(.7deg); } }
         @media (prefers-reduced-motion: reduce) {
+            .spdh-glow, .spdh-tree { animation: none; }
             .spdh-note { animation: none; opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--rend)) scale(1, var(--sy)); }
         }
     </style>
@@ -50,7 +56,7 @@
     </defs>
 
     <!-- Sun and land -->
-    <circle cx="590" cy="108" r="74" fill="#fff3cc"/>
+    <circle class="spdh-glow" cx="590" cy="108" r="74" fill="#fff3cc"/>
     <circle cx="590" cy="108" r="48" fill="#ffe7a3"/>
     <g mask="url(#spdh-land-mask)">
     <path d="M0 382Q170 338 360 372T720 356V480H0Z" fill="#e2f1e7"/>
@@ -59,7 +65,7 @@
     </g>
 
     <!-- Cocoa tree -->
-    <g>
+    <g class="spdh-tree">
         <path d="M212 300C196 288 180 282 158 280" fill="none" stroke="#6b4423" stroke-width="9" stroke-linecap="round"/>
         <path d="M236 272C252 262 270 258 294 258" fill="none" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/>
         <path d="M200 406C206 360 208 300 211 240C212 225 208 212 200 200L214 196C222 206 226 214 228 222C234 208 244 198 258 190L266 200C252 210 242 224 238 244C236 300 236 360 242 406Z" fill="#6b4423"/>

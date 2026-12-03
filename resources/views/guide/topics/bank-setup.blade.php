@@ -5,7 +5,7 @@
     <li>Each branch has four parts. Use <b class="ui">Add</b> in each one:
         <ul>
             <li><b>Accounts</b>: the account number, and the last cheque number used so SPD PAY can suggest the next one.</li>
-            <li><b>Contacts</b>: email addresses at the branch. Bank advice letters are emailed to these people.</li>
+            <li><b>Contacts</b>: email addresses at the branch. Bank advice letters are emailed only to the contacts of the bank they are for, even when two banks share a branch name.</li>
             <li><b>Reference formats</b>: how bank advice reference numbers look, and the last number used.</li>
             <li><b>PV formats</b>: how payment voucher numbers look, and the last number used.</li>
         </ul>

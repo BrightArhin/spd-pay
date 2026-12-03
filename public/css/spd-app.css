@@ -3724,3 +3724,63 @@ form.spd-payee-creating .spd-embed__actions { display: none !important; }
 
 .spd-tour__hint { margin: -4px 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--spd-gold-50); color: var(--spd-gold-700); font-size: .84rem; font-weight: 700; }
 
+
+/* ---------- Secure bank advice sending (_bank_send.blade.php) ---------- */
+.adv-send {
+    width: 900px;
+    max-width: 100%;
+    margin: 18px auto 14px;
+    padding: 18px 20px;
+    border: 1px solid var(--spd-green-200);
+    border-radius: var(--spd-radius);
+    background: linear-gradient(135deg, var(--spd-green-50), var(--spd-surface) 60%);
+    box-shadow: var(--spd-shadow);
+}
+.adv-send__head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.adv-send__icon { display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--spd-green-700); color: var(--spd-gold-400); }
+.adv-send__titles { flex: 1 1 320px; min-width: 0; }
+.adv-send__titles h2 { margin: 0 0 2px; font-size: 1.02rem; font-weight: 700; color: var(--spd-green-900); }
+.adv-send__titles p { margin: 0; color: var(--spd-ink-2); font-size: .88rem; line-height: 1.5; }
+.adv-send__code { padding: 1px 6px; border-radius: 6px; background: var(--spd-gold-100); color: var(--spd-ink); font-family: "Courier New", monospace; letter-spacing: 1px; }
+.adv-send__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.app .adv-send__actions .btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 10px; font-weight: 700; }
+.app .adv-send__actions .btn-light { border: 1px solid var(--spd-line); background: var(--spd-surface); }
+.adv-send__actions .material-icons { font-size: 18px; }
+.adv-send__log { display: grid; gap: 6px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px dashed var(--spd-line); list-style: none; }
+.adv-send__log li { display: flex; align-items: flex-start; gap: 10px; font-size: .86rem; color: var(--spd-ink-2); }
+.adv-send__log .material-icons { font-size: 18px; color: var(--spd-green-700); }
+.adv-send__log span { flex: 1; min-width: 0; }
+.adv-send__log small { display: block; color: var(--spd-ink-3); }
+.adv-send__log a { flex: none; font-weight: 700; }
+.adv-send__hash { font-family: "Courier New", monospace; }
+.adv-send__who { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: start; margin-bottom: 14px; }
+.adv-send__label { padding-top: 3px; color: var(--spd-ink-3); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.adv-send__emails { display: flex; flex-wrap: wrap; gap: 6px; }
+.adv-send__pill { padding: 3px 10px; border-radius: 999px; background: var(--spd-green-50); color: var(--spd-green-900); font-size: .84rem; font-weight: 700; }
+.adv-send__muted { color: var(--spd-ink-3); font-size: .82rem; }
+.adv-send__warn { margin: 0 0 14px; padding: 10px 12px; border-left: 4px solid var(--spd-gold-500); border-radius: 8px; background: var(--spd-gold-50); color: var(--spd-gold-700); font-size: .86rem; font-weight: 700; }
+.adv-set__copy { margin-top: 20px; }
+
+/* Sending PINs (Advice settings) */
+.pin-set { margin-top: 20px; scroll-margin-top: 80px; }
+.pin-set__title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 700; color: var(--spd-ink); }
+.pin-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--spd-line); }
+.pin-list__row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--spd-line); }
+.pin-list__who { display: flex; flex-direction: column; min-width: 0; }
+.pin-list__who strong { color: var(--spd-ink); }
+.pin-list__who span, .pin-list__state small { font-size: .82rem; color: var(--spd-ink-3); overflow-wrap: anywhere; }
+.pin-list__state { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.pin-list__actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.pin-list__actions form { margin: 0; }
+.pin-list__remove { color: var(--spd-danger); font-weight: 700; }
+.pin-list__remove:hover { color: var(--spd-danger); }
+.pin-list__empty { padding: 14px 0; color: var(--spd-ink-3); }
+.pin-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 8px; border-radius: 999px; background: #f1efe8; color: var(--spd-ink-2); font-size: .8rem; font-weight: 700; }
+.pin-badge .material-icons { font-size: 15px; }
+.pin-badge--ok { background: var(--spd-green-100); color: var(--spd-green-900); }
+.pin-badge--bad { background: var(--spd-danger-bg); color: var(--spd-danger); }
+.pin-input { max-width: 160px; font-size: 1.4rem; font-weight: 700; letter-spacing: .5em; text-align: center; padding-left: .5em; }
+@media (max-width: 575px) {
+    .pin-list__row { grid-template-columns: 1fr; }
+    .pin-list__actions { justify-content: flex-start; }
+}
