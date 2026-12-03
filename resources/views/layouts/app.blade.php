@@ -39,7 +39,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     @yield('css')
     <link rel="stylesheet" href="{{asset('css/spd-tokens.css')}}">
-    <link rel="stylesheet" href="{{asset('css/spd-app.css')}}">
+    <link rel="stylesheet" href="{{ asset('css/spd-app.css') }}?v={{ @filemtime(public_path('css/spd-app.css')) }}">
 
 
 
@@ -207,8 +207,10 @@
 <script src="{{asset('js/tableexport.js')}}"></script>
 
 <script src="{{asset('js/printThis.js')}}"></script>
-<script src="{{asset('js/spd-table-search.js')}}"></script>
-<script src="{{ asset($spdEmbed ? 'js/spd-modal-frame.js' : 'js/spd-modal.js') }}"></script>
+<script src="{{ asset('js/spd-table-search.js') }}?v={{ @filemtime(public_path('js/spd-table-search.js')) }}"></script>
+<script src="{{ asset('js/spd-list.js') }}?v={{ @filemtime(public_path('js/spd-list.js')) }}"></script>
+@php $spdModalJs = $spdEmbed ? 'js/spd-modal-frame.js' : 'js/spd-modal.js'; @endphp
+<script src="{{ asset($spdModalJs) }}?v={{ @filemtime(public_path($spdModalJs)) }}"></script>
 <script>
 
 $(document).ready(function(){

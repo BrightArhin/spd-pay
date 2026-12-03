@@ -18,21 +18,39 @@ use Illuminate\Support\Facades\DB;
 
 class AdviceAprrovalController extends AppBaseController
 {
-    //
+    use Concerns\PaginatesLists;
 
-    public function ddf_index(){
-       $advices = Advice::where('status', 'CASHIER_SIGNED')->get();
-       return view('admin.dashboard.ddf_index', compact('advices'));
+    public function ddf_index(Request $request){
+        return $this->adviceQueue($request, 'CASHIER_SIGNED', 'admin.dashboard.ddf_index');
     }
 
-    public function cc_index(){
-        $advices = Advice::where('status', 'FINANCE_SIGNED')->get();
-        return view('admin.dashboard.ccindex', compact('advices'));
+    public function cc_index(Request $request){
+        return $this->adviceQueue($request, 'FINANCE_SIGNED', 'admin.dashboard.ccindex');
     }
 
-    public function cc_pen_index(){
-        $advices = Advice::where('status','PENDING')->get();
-        return view('admin.dashboard.cc_pen_index', compact('advices'));
+    public function cc_pen_index(Request $request){
+        return $this->adviceQueue($request, 'PENDING', 'admin.dashboard.cc_pen_index');
+    }
+
+    /** One page of advice in a status, oldest first, searched on the server. */
+    private function adviceQueue(Request $request, string $status, string $view)
+    {
+        $term = $this->listTerm($request);
+        $query = Advice::with(['bank', 'bank_account'])->where('advices.status', $status)
+            ->orderBy('advices.created_at')->orderBy('advices.id');
+
+        $this->searchWords($query, $term, function ($q, $like, $word) {
+            $q->where('advices.reference', 'like', $like)
+                ->orWhereRaw("DATE_FORMAT(advices.created_at, '%M, %d %Y') LIKE ?", [$like])
+                ->orWhereHas('bank', function ($b) use ($like) { $b->where('name', 'like', $like); })
+                ->orWhereHas('bank_account', function ($a) use ($like) { $a->where('account_number', 'like', $like); });
+            $mode = strtolower($word);
+            if (strpos('cheque', $mode) === 0) $q->orWhere('advices.is_online', 'NO');
+            if (strpos('online', $mode) === 0) $q->orWhere('advices.is_online', 'YES');
+        });
+        $advices = $this->paginateList($query);
+
+        return view($view, compact('advices', 'term'));
     }
 
     public function genDDFAdvice($id){

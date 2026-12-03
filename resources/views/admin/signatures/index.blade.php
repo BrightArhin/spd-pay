@@ -10,15 +10,23 @@
 
         @include('flash::message')
 
-        @if($missing)
-            <div class="sig-banner" role="status">
-                <i class="material-icons" aria-hidden="true">draw</i>
-                {{ $missing }} {{ \Illuminate\Support\Str::plural('signer', $missing) }} can't sign bank advice yet because no signature is on file.
-            </div>
-        @endif
+        {{-- Always rendered so the modal can refresh it after an upload or removal. --}}
+        <div data-spd-refresh="signature-status">
+            @if($missing)
+                <div class="sig-banner" role="status">
+                    <i class="material-icons" aria-hidden="true">draw</i>
+                    {{ $missing }} {{ \Illuminate\Support\Str::plural('signer', $missing) }} can't sign bank advice yet because no signature is on file.
+                </div>
+            @endif
+        </div>
 
-        <section class="spd-table-card">
-            <table class="table sig-table" data-spd-search="Search name, email or role…">
+        <section class="spd-table-card" data-spd-list>
+            <div class="spd-table-toolbar spd-table-toolbar--search">
+                @include('layouts.list_search', ['placeholder' => 'Search name, email or role…'])
+            </div>
+            <div id="signature_list" data-spd-list-body data-spd-refresh="signature-list">
+            @if($users->count())
+            <table class="table sig-table">
                 <thead>
                 <tr><th>User</th><th>Role</th><th>Signature</th><th>Updated</th><th></th></tr>
                 </thead>
@@ -65,6 +73,11 @@
                 @endforeach
                 </tbody>
             </table>
+            @else
+                <p class="spd-empty"><i class="material-icons" aria-hidden="true">search_off</i>No users match “{{ $term }}”.</p>
+            @endif
+            {{ $users->links('layouts.pagination') }}
+            </div>
         </section>
     </div>
 @endsection

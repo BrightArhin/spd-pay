@@ -12,6 +12,7 @@
         @include('layouts.metrics')
 
         <section class="spd-table-card">
+            @include('admin.transactions._filters')
             @include('admin.transactions.table')
         </section>
     </div>

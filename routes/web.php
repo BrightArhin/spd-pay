@@ -64,6 +64,7 @@ Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin'] ], function (
 
 
 Route::group(['prefix' => 'admin', 'middleware'=>['auth'] ], function () {
+    Route::get('payees/similar', 'App\Http\Controllers\Admin\PayeeController@similar')->name('admin.payees.similar');
     Route::resource('payees', App\Http\Controllers\Admin\PayeeController::class, ["as" => 'admin']);
 });
 
@@ -351,6 +352,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], functio
 Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
     Route::get('balanceSettings', 'App\Http\Controllers\Admin\BalanceSettingsController@edit')->name('admin.balanceSettings.edit');
     Route::put('balanceSettings', 'App\Http\Controllers\Admin\BalanceSettingsController@update')->name('admin.balanceSettings.update');
+    Route::get('adviceSettings', 'App\Http\Controllers\Admin\AdviceSettingsController@edit')->name('admin.adviceSettings.edit');
+    Route::put('adviceSettings', 'App\Http\Controllers\Admin\AdviceSettingsController@update')->name('admin.adviceSettings.update');
 });
 
 Route::group(['middleware' => ['auth']], function () {

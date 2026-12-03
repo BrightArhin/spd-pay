@@ -163,7 +163,9 @@
         var isPlain = function () { return $(this).find('table[data-spd-search]').length > 0; };
         var $metrics = $('.spd-metrics');
         var $plain = $('.spd-table-card').filter(isPlain);
-        if (!$metrics.length && !$plain.length) return;
+        // Anything else derived from the list (status banners, counts) opts in with data-spd-refresh="key".
+        var $regions = $('[data-spd-refresh]');
+        if (!$metrics.length && !$plain.length && !$regions.length) return;
 
         fetch(window.location.href, { credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.text() : ''; })
@@ -172,6 +174,13 @@
                 var $fresh = $('<div>').append($.parseHTML(html));
                 var freshMetrics = $fresh.find('.spd-metrics').first();
                 if ($metrics.length && freshMetrics.length) $metrics.first().replaceWith(freshMetrics);
+
+                $regions.each(function () {
+                    var key = $(this).attr('data-spd-refresh');
+                    var next = $fresh.find('[data-spd-refresh]').filter(function () { return $(this).attr('data-spd-refresh') === key; }).first();
+                    if (next.length) $(this).replaceWith(next);
+                });
+                if ($regions.length) document.dispatchEvent(new CustomEvent('spd:list-updated'));
 
                 var freshCards = $fresh.find('.spd-table-card').filter(isPlain);
                 $plain.each(function (i) {

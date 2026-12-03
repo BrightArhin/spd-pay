@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class SignaturesController extends AppBaseController
 {
+    use Concerns\PaginatesLists;
     private const FILE_RULES = 'required|file|mimes:png,jpg,jpeg|max:2048|dimensions:min_width=120,min_height=40';
 
     /** Roles that sign bank advice. */
@@ -32,19 +33,28 @@ class SignaturesController extends AppBaseController
         return $role === Navigation::ADMIN || in_array($role, self::signerRoles(), true);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::with(['role', 'activeSignature.uploader'])->get()
-            ->sortBy(function ($user) {
-                // Signers first, then everyone else.
-                return (in_array(optional($user->role)->name, self::signerRoles(), true) ? '0' : '1') . strtolower($user->name);
-            })->values();
+        $signers = self::signerRoles();
+        $term = $this->listTerm($request);
+        $placeholders = implode(',', array_fill(0, count($signers), '?'));
 
-        $missing = $users->filter(function ($u) {
-            return in_array(optional($u->role)->name, self::signerRoles(), true) && !$u->activeSignature;
-        })->count();
+        // Signers first, then everyone else, by name.
+        $query = User::query()->select('users.*')
+            ->leftJoin('roles', 'roles.id', '=', 'users.role_id')
+            ->with(['role', 'activeSignature.uploader'])
+            ->orderByRaw("CASE WHEN roles.name IN ($placeholders) THEN 0 ELSE 1 END", $signers)
+            ->orderBy('users.name');
+        $this->searchWords($query, $term, function ($q, $like) {
+            $q->where('users.name', 'like', $like)->orWhere('users.email', 'like', $like)->orWhere('roles.name', 'like', $like);
+        });
+        $users = $this->paginateList($query);
 
-        return view('admin.signatures.index', compact('users', 'missing'));
+        $missing = User::whereHas('role', function ($q) use ($signers) { $q->whereIn('name', $signers); })
+            ->whereDoesntHave('signatures', function ($q) { $q->where('is_active', true); })
+            ->count();
+
+        return view('admin.signatures.index', compact('users', 'missing', 'term'));
     }
 
     public function create(Request $request)

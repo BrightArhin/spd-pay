@@ -8,6 +8,8 @@ use App\Models\Admin\AccountType;
 use App\Models\Admin\Bank;
 use App\Support\Reports;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,11 +24,34 @@ class ReportController extends Controller
         $filters = Reports::filters($request->query(), $type);
         $report = Reports::run($type, $filters);
 
+        // The print view lists every row on one page; the screen pages through them.
+        $printing = $request->boolean('print');
+        $perPage = (int) $request->query('per_page');
+        if (!in_array($perPage, Reports::PER_PAGE_OPTIONS, true)) {
+            $perPage = Reports::PER_PAGE;
+        }
+        $page = $printing ? 1 : max(1, (int) $request->query('page', 1));
+        $lastPage = max(1, (int) ceil($report['count'] / $perPage));
+        if ($page > $lastPage) {
+            $page = $lastPage;
+        }
+        $rows = $printing
+            ? array_slice($report['rows'], 0, Reports::PRINT_LIMIT)
+            : array_slice($report['rows'], ($page - 1) * $perPage, $perPage);
+        $paginator = (new LengthAwarePaginator($rows, $report['count'], $perPage, $page, [
+            'path' => $request->url(),
+            'pageName' => 'page',
+        ]))->appends(Arr::except($request->query(), ['page', 'print']))->onEachSide(1);
+
         return view('admin.reports.index', [
             'type' => $type,
             'types' => $types,
             'filters' => $filters,
             'report' => $report,
+            'rows' => $rows,
+            'paginator' => $paginator,
+            'perPage' => $perPage,
+            'printing' => $printing,
             'banks' => Bank::orderBy('name')->pluck('name', 'id'),
             'accounts' => DB::table('bank_accounts')->leftJoin('banks', 'banks.id', '=', 'bank_accounts.bank_id')
                 ->orderBy('banks.name')->orderBy('bank_accounts.account_number')

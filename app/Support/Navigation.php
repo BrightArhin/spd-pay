@@ -123,6 +123,7 @@ class Navigation
                         ['label' => 'Bank accounts', 'route' => 'admin.bankAccounts.index'],
                         ['label' => 'Bank contacts', 'route' => 'admin.contacts.index'],
                         ['label' => 'Reference formats', 'route' => 'admin.references.index'],
+                        ['label' => 'Advice settings', 'route' => 'admin.adviceSettings.edit'],
                     ]],
                     ['label' => 'Accounting', 'icon' => 'calculate', 'roles' => [], 'children' => [
                         ['label' => 'Account types', 'route' => 'admin.accountTypes.index'],

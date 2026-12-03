@@ -7,6 +7,7 @@ use App\Models\Admin\BankAccount;
 use App\Models\Admin\Payee;
 use App\Models\Admin\Transaction;
 use App\Models\User;
+use App\Support\TransactionFilters;
 use Carbon\Carbon;
 use Yajra\DataTables\Services\DataTable;
 use Yajra\DataTables\EloquentDataTable;
@@ -48,7 +49,9 @@ class TransactionDataTable extends DataTable
      */
     public function query(Transaction $model)
     {
-        return $model->newQuery()->with(['payee', 'bank', 'bank_account', 'user', 'account_type','account_sub']);
+        $query = $model->newQuery()->with(['payee', 'bank', 'bank_account', 'user', 'account_type','account_sub']);
+
+        return TransactionFilters::apply($query, TransactionFilters::normalise(request()->input('filter')));
     }
 
 

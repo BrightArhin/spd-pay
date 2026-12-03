@@ -4,14 +4,16 @@ namespace App\Services;
 
 use App\Models\Admin\Advice;
 use App\Models\User;
+use App\Support\AdviceSettings;
 use Illuminate\Support\Carbon;
 
 /**
  * Signs bank advice with the signed-in user's own signature.
  *
  * Everything shown on the letter (image, name, role) is built here from the user's
- * record, never taken from the browser. Name and role are captured at signing time,
- * so later role changes don't alter advice that was already signed.
+ * record, never taken from the browser. Name and the Chief Cashier's role are captured at
+ * signing time, so later role changes don't alter advice that was already signed. The
+ * finance title is configured in Advice settings (AdviceSettings) and applies to all advice.
  */
 class AdviceSigner
 {
@@ -34,14 +36,16 @@ class AdviceSigner
         }
 
         $name = $user->name;
-        $role = strtoupper(optional($user->role)->name ?? '');
+        $roleHtml = $slot === self::FINANCE
+            ? AdviceSettings::financeTitleHtml()
+            : '<p>' . e(strtoupper(optional($user->role)->name ?? '')) . '</p>';
 
         $advice->{$slot . '_user_id'} = $user->id;
         $advice->{$slot . '_signature_id'} = $signature->id;
         $advice->{$slot . '_signed_at'} = Carbon::now();
         $advice->{$slot . '_signature'} = '<img class="spd-sign-img" width="200" height="100" src="' . e($signature->imageUrl()) . '" alt="Signature of ' . e($name) . '">';
         $advice->{$slot . '_name'} = '<p>' . e($name) . '</p>';
-        $advice->{$slot . '_role'} = '<p>' . e($role) . '</p>';
+        $advice->{$slot . '_role'} = $roleHtml;
         $advice->status = $slot === self::CHIEF_CASHIER ? 'CASHIER_SIGNED' : 'FINANCE_SIGNED';
         $advice->save();
 
@@ -58,12 +62,13 @@ class AdviceSigner
         return $slot === self::CHIEF_CASHIER ? (int) $advice->cashier_sign_id === 2 : (int) $advice->director_sign_id === 1;
     }
 
+    /** The finance title always comes from Advice settings, so changing it updates every advice. */
     public static function rendered(Advice $advice, string $slot): array
     {
         return [
             'signature' => $advice->{$slot . '_signature'},
             'name' => $advice->{$slot . '_name'},
-            'role' => $advice->{$slot . '_role'},
+            'role' => $slot === self::FINANCE ? AdviceSettings::financeTitleHtml() : $advice->{$slot . '_role'},
         ];
     }
 }

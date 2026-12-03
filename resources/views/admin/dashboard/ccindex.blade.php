@@ -6,39 +6,41 @@
         @include('layouts.page_header', ['title' => 'Ready to send', 'subtitle' => 'Fully signed bank advice, ready to send to the bank.'])
         @include('layouts.metrics')
 
-        <section class="spd-table-card">
-            <table class="table spd-queue-table" data-spd-search="Search date or payment mode…">
-                    <thead>
-                    <tr>
-                        <th>Advice</th>
-                        <th>Payment Mode</th>
-                        <th>Action</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @if($advices)
+        <section class="spd-table-card" data-spd-list>
+            <div class="spd-table-toolbar spd-table-toolbar--search">
+                @include('layouts.list_search', ['placeholder' => 'Search reference, bank, date or cheque/online…'])
+            </div>
+            <div id="advice_queue" data-spd-list-body data-spd-refresh="advice-queue">
+                @if($advices->count())
+                    <table class="table spd-queue-table">
+                        <thead>
+                        <tr>
+                            <th>Advice</th>
+                            <th>Reference</th>
+                            <th>Bank</th>
+                            <th>Payment mode</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
                         @foreach($advices as $advice)
-                            @if($advice->status == 'FINANCE_SIGNED')
-                                <tr>
-                                    <td>{{\Carbon\Carbon::parse( $advice->created_at)->isoFormat('MMMM, DD YYYY')}}</td>
-                                    <td>
-                                        @if($advice->is_online == "NO")
-                                            {{"CHEQUE"}}
-                                        @else
-                                            {{"ONLINE"}}
-                                        @endif
-                                    </td>
-                                    <td><a href={{route('admin.genCCAdviceForApproval.show',['id'=>$advice->id] )}} class="link"><button class="btn btn-info">View</button></a></td>
-                                </tr>
-                            @endif
+                            <tr>
+                                <td>{{ \Carbon\Carbon::parse($advice->created_at)->isoFormat('MMMM, DD YYYY') }}</td>
+                                <td>{{ $advice->reference }}</td>
+                                <td>{{ collect([optional($advice->bank)->name, optional($advice->bank_account)->account_number])->filter()->implode(' · ') }}</td>
+                                <td>{{ $advice->is_online == 'NO' ? 'CHEQUE' : 'ONLINE' }}</td>
+                                <td><a href="{{ route('admin.genCCAdviceForApproval.show', ['id' => $advice->id]) }}" class="link"><button class="btn btn-info">View</button></a></td>
+                            </tr>
                         @endforeach
-                    @endif
-
-                    </tbody>
-                </table>
-            @if(count($advices) === 0)
-                <p class="spd-empty"><i class="material-icons" aria-hidden="true">inbox</i>No signed bank advice is waiting to be sent.</p>
-            @endif
+                        </tbody>
+                    </table>
+                @elseif($term !== '')
+                    <p class="spd-empty"><i class="material-icons" aria-hidden="true">search_off</i>No bank advice matches “{{ $term }}”.</p>
+                @else
+                    <p class="spd-empty"><i class="material-icons" aria-hidden="true">inbox</i>No signed bank advice is waiting to be sent.</p>
+                @endif
+                {{ $advices->links('layouts.pagination') }}
+            </div>
         </section>
     </div>
 

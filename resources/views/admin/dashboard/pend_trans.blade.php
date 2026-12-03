@@ -7,47 +7,50 @@
         @include('flash::message')
         @include('layouts.metrics')
 
-        <section class="spd-table-card">
-            <div class="spd-table-toolbar">
+        <section class="spd-table-card" data-spd-list>
+            <div class="spd-table-toolbar spd-table-toolbar--search">
+                @include('layouts.list_search', ['placeholder' => 'Search payee, amount, narration…'])
                 <button type="button" class="btn btn-success" id="allocate_all" style="display:none">
                     <i class="material-icons" aria-hidden="true">account_balance</i>
                     Allocate selected <span class="spd-count" id="allocate_count">0</span>
                 </button>
             </div>
-            <table class="table spd-queue-table" data-spd-search="Search payee, amount, narration…">
-                <thead>
-                <tr>
-                    <th></th>
-                    <th>Date</th>
-                    <th>Payee</th>
-                    <th>Amount</th>
-                    <th>Narration</th>
-                    <th>Action</th>
-                </tr>
-                </thead>
-                <tbody>
-                @if($transactions)
-                    @foreach($transactions as $transaction)
-                        @if($transaction->status == 'PENDING')
+            <div id="pending_list" data-spd-list-body data-spd-refresh="pending-list">
+                @if($transactions->count())
+                    <table class="table spd-queue-table">
+                        <thead>
+                        <tr>
+                            <th><input type="checkbox" id="select_page" aria-label="Select every transaction on this page"></th>
+                            <th>Date</th>
+                            <th>Payee</th>
+                            <th>Amount</th>
+                            <th>Narration</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($transactions as $transaction)
                             @php $payeeName = $transaction->payee ? strtoupper($transaction->payee->name) : 'Payee Not Allocated'; @endphp
                             <tr>
                                 <td><input type="checkbox" class="multi" id="{{ $transaction->id }}" value="{{ $transaction->id }}"
                                            data-amount="{{ $transaction->amount }}" data-payee="{{ $payeeName }}"
-                                           aria-label="Select {{ $payeeName }}" onclick="logValue(this)"></td>
+                                           aria-label="Select {{ $payeeName }}"></td>
                                 <td>{{ \Carbon\Carbon::parse($transaction->created_at)->isoFormat('MMMM, DD YYYY') }}</td>
                                 <td style="font-weight:bold;">{{ $payeeName }}</td>
                                 <td>GH¢ {{ number_format($transaction->amount, 2) }}</td>
                                 <td>{{ $transaction->narration }}</td>
                                 <td><a href="{{ route('admin.transactions.transDetails', ['id' => $transaction->id]) }}" class="link"><button class="btn btn-info">View</button></a></td>
                             </tr>
-                        @endif
-                    @endforeach
+                        @endforeach
+                        </tbody>
+                    </table>
+                @elseif($term !== '')
+                    <p class="spd-empty"><i class="material-icons" aria-hidden="true">search_off</i>No pending transactions match “{{ $term }}”.</p>
+                @else
+                    <p class="spd-empty"><i class="material-icons" aria-hidden="true">inbox</i>No transactions are waiting for you.</p>
                 @endif
-                </tbody>
-            </table>
-            @if(count($transactions) === 0)
-                <p class="spd-empty"><i class="material-icons" aria-hidden="true">inbox</i>No transactions are waiting for you.</p>
-            @endif
+                {{ $transactions->links('layouts.pagination') }}
+            </div>
         </section>
     </div>
 
@@ -136,8 +139,10 @@
 
             function refreshSelection() {
                 const count = selected().length
+                const boxes = $('.multi')
                 $('#allocate_count').text(count)
                 $('#allocate_all').toggle(count > 0)
+                $('#select_page').prop('checked', boxes.length > 0 && count === boxes.length).prop('indeterminate', count > 0 && count < boxes.length)
             }
 
             function fillSummary() {
@@ -161,7 +166,10 @@
                 $('#alloc_error').text(message).prop('hidden', !message)
             }
 
-            $('.multi').on('change', refreshSelection)
+            // Delegated, so selection keeps working after the list is re-rendered (search, paging).
+            $(document).on('change', '.multi', refreshSelection)
+            $(document).on('change', '#select_page', function () { $('.multi').prop('checked', this.checked); refreshSelection() })
+            document.addEventListener('spd:list-updated', refreshSelection)
             refreshSelection()
 
             $('#allocate_all').on('click', () => {

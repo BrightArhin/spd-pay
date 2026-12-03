@@ -46,7 +46,7 @@
                             <span class="spd-letter__sign-title">CERTIFIED BY</span>
                             <span id="dd_sig"></span>
                             <span id="dd_name"></span>
-                            <span id="dd_role"></span>
+                            <span id="dd_role">{!! \App\Support\AdviceSettings::financeTitleHtml() !!}</span>
 
                         </div>
                     <div class="cashier">

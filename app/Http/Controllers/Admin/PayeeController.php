@@ -4,19 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\DataTables\Admin\PayeeDataTable;
 use App\Http\Requests\Admin;
-use App\Http\Requests\Admin\CreatePayeeRequest;
-use App\Http\Requests\Admin\UpdatePayeeRequest;
 use App\Jobs\SendSMS;
 use App\Models\Admin\Payee;
 use App\Repositories\Admin\PayeeRepository;
 use App\Http\Controllers\AppBaseController;
-use Illuminate\Database\QueryException;
-use Twilio\Rest\Client;
+use App\Support\PayeeMatcher;
+use Illuminate\Http\Request;
 use Laracasts\Flash\Flash;
 
 
 class PayeeController extends AppBaseController
 {
+    public const TYPES = ['STAFF' => 'Staff', 'COMPANY' => 'Company', 'INDIVIDUAL' => 'Individual', 'ORGANIZATION' => 'Organization'];
+
     /** @var  PayeeRepository */
     private $payeeRepository;
 
@@ -47,49 +47,35 @@ class PayeeController extends AppBaseController
     }
 
     /**
-     * Store a newly created Payee in storage.
-     *
-     * @param CreatePayeeRequest $request
-     *
-     * @return Response
+     * Saves a payee from the Payees page. When similar payees already exist the form comes back
+     * listing them, and saves only once the user confirms this is a different payee.
      */
-    public function store(CreatePayeeRequest $request)
+    public function store(Request $request)
     {
-
-        if( session()->has('duplicateerror')){
-            session()->forget('duplicateerror');
-        }
-        $phone_numbers = array();
-
-
-
-        $input = $request->all();
-        array_push($phone_numbers,$input['phone_number']);
-        if(array_key_exists('phone_number_2', $input)){
-            array_push($phone_numbers,$input['phone_number_2']);
-        }
-        if(array_key_exists('phone_number_3', $input)){
-            array_push($phone_numbers,$input['phone_number_3']);
+        $input = $this->payeeInput($request);
+        $similar = $request->boolean('confirm_similar') ? [] : PayeeMatcher::similar($input['name'], $this->phonesOf($input));
+        if ($similar) {
+            return redirect(route('admin.payees.create'))->withInput()->with('similar_payees', $similar);
         }
 
-//        $phone_number = "+233".$input['phone_number'];
-        try{
-            $payee = $this->payeeRepository->create($input);
-        }catch(QueryException $exception){
-            $errorCode = $exception->errorInfo[1];
-            if($errorCode == 1062){
-                $duplicateerror = 'Phone Number already exist. Verify and try again';
-                return redirect(route('admin.payees.create'))->with('duplicateerror',$duplicateerror);
-            }
-        }
-
+        $this->payeeRepository->create($input);
         Flash::success('Payee saved successfully.');
-        SendSMS::dispatch($phone_numbers, $input);
+        SendSMS::dispatch($this->phonesOf($input), $input);
 
         return redirect(route('admin.payees.index'));
-
     }
 
+    /** Existing payees that look like the one being entered (JSON, for the live warning). */
+    public function similar(Request $request)
+    {
+        $phones = array_map(function ($key) use ($request) {
+            return is_string($request->query($key)) ? $request->query($key) : '';
+        }, ['phone_number', 'phone_number_2', 'phone_number_3']);
+        $name = is_string($request->query('name')) ? mb_substr($request->query('name'), 0, 191) : '';
+        $except = ctype_digit((string) $request->query('except')) ? (int) $request->query('except') : null;
+
+        return response()->json(['matches' => PayeeMatcher::similar($name, $phones, $except)]);
+    }
     /**
      * Display the specified Payee.
      *
@@ -138,7 +124,7 @@ class PayeeController extends AppBaseController
      *
      * @return Response
      */
-    public function update($id, UpdatePayeeRequest $request)
+    public function update($id, Request $request)
     {
         $payee = $this->payeeRepository->find($id);
 
@@ -148,7 +134,7 @@ class PayeeController extends AppBaseController
             return redirect(route('admin.payees.index'));
         }
 
-        $payee = $this->payeeRepository->update($request->all(), $id);
+        $payee = $this->payeeRepository->update($this->payeeInput($request), $id);
 
         Flash::success('Payee updated successfully.');
 
@@ -179,43 +165,65 @@ class PayeeController extends AppBaseController
         return redirect(route('admin.payees.index'));
     }
 
-    public function storePayee(CreatePayeeRequest $request){
-        $input = $request->all();
-
-
-        if( session()->has('duplicateerror')){
-            session()->forget('duplicateerror');
-        }
-
-        $phone_numbers = array();
-        $input = $request->all();
-        array_push($phone_numbers,$input['phone_number']);
-        if(array_key_exists('phone_number_2', $input)){
-            array_push($phone_numbers,$input['phone_number_2']);
-        }
-        if(array_key_exists('phone_number_3', $input)){
-            array_push($phone_numbers,$input['phone_number_3']);
-        }
-        try{
-            $inserted_payee = $this->payeeRepository->create($input);
-            Flash::success('Payee saved successfully.');
-
-            SendSMS::dispatch($phone_numbers, $input);
-
-
-            return response()->json(['success'=>'Payee created successfully', 'inserted_payee'=>$inserted_payee]);
-        }catch(QueryException $exception){
-            $errorCode = $exception->errorInfo[1];
-            if($errorCode == 1062){
-                $duplicateerror = 'Phone Number already exist. Verify and try again';
-                return response()->json(['error'=>$duplicateerror]);
-
-            }else{
-                return response()->json(['error'=>"Error sending SMS"]);
+    /**
+     * Creates a payee from inside the transaction form (JSON). Similar payees are returned with
+     * a 409 instead, so the user can pick one of them or confirm with confirm_similar=1.
+     */
+    public function storePayee(Request $request)
+    {
+        $input = $this->payeeInput($request);
+        if (!$request->boolean('confirm_similar')) {
+            $similar = PayeeMatcher::similar($input['name'], $this->phonesOf($input));
+            if ($similar) {
+                return response()->json([
+                    'similar' => $similar,
+                    'message' => 'Similar payees already exist. Use one of them, or confirm this is a different payee.',
+                ], 409);
             }
         }
 
+        $payee = $this->payeeRepository->create($input);
+        SendSMS::dispatch($this->phonesOf($input), $input);
 
+        return response()->json([
+            'success' => 'Payee created successfully',
+            'inserted_payee' => [
+                'id' => $payee->id,
+                'name' => $payee->name,
+                'type' => $payee->type,
+                'phones' => array_values(array_filter(array_map(function ($p) {
+                    return PayeeMatcher::formatPhone(PayeeMatcher::normalisePhone($p));
+                }, $this->phonesOf($input)))),
+            ],
+        ]);
+    }
 
+    /** Validated payee fields; phone numbers are stored as 9 digits (the SMS job adds +233). */
+    private function payeeInput(Request $request): array
+    {
+        $phone = function ($attribute, $value, $fail) {
+            if ($value !== null && $value !== '' && !PayeeMatcher::normalisePhone($value)) {
+                $fail('Enter a valid phone number, e.g. 024 412 3456.');
+            }
+        };
+        $data = $request->validate([
+            'name' => 'required|string|max:191',
+            'type' => 'required|in:' . implode(',', array_keys(self::TYPES)),
+            'phone_number' => ['nullable', 'string', 'max:20', $phone],
+            'phone_number_2' => ['nullable', 'string', 'max:20', $phone],
+            'phone_number_3' => ['nullable', 'string', 'max:20', $phone],
+        ], [], ['phone_number' => 'phone number', 'phone_number_2' => 'second phone number', 'phone_number_3' => 'third phone number']);
+
+        $data['name'] = trim(preg_replace('/\s+/u', ' ', $data['name']));
+        foreach (['phone_number', 'phone_number_2', 'phone_number_3'] as $key) {
+            $data[$key] = PayeeMatcher::normalisePhone($data[$key] ?? null);
+        }
+
+        return $data;
+    }
+
+    private function phonesOf(array $input): array
+    {
+        return array_values(array_filter([$input['phone_number'] ?? null, $input['phone_number_2'] ?? null, $input['phone_number_3'] ?? null]));
     }
 }

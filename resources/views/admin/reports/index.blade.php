@@ -16,27 +16,35 @@
     };
     $statusTone = ['COMPLETED' => 'green', 'ADVICE_SENT' => 'green', 'PENDING' => 'gold', 'CANCELLED' => 'red'];
     $isBalances = $type === 'balances';
-    $query = array_merge(request()->query(), ['type' => $type]);
+    $query = array_merge(\Illuminate\Support\Arr::except(request()->query(), ['page', 'print']), ['type' => $type]);
     $today = \Illuminate\Support\Carbon::today();
     $presets = [
         'This month' => [$today->copy()->startOfMonth(), $today],
         'Last month' => [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()],
         'This year' => [$today->copy()->startOfYear(), $today],
     ];
-    $rows = array_slice($report['rows'], 0, \App\Support\Reports::SCREEN_LIMIT);
+    $searching = $filters['q'] !== '';
 @endphp
 
 @section('content')
-    <div class="spd-page spd-reports">
+    <div class="spd-page spd-reports {{ $printing ? 'is-printing' : '' }}">
+        @if($printing)
+            <div class="spd-report-printbar">
+                <i class="material-icons" aria-hidden="true">print</i>
+                <span>Print view · {{ number_format(count($rows)) }} {{ \Illuminate\Support\Str::plural('row', count($rows)) }} on one page.</span>
+                <a href="{{ route('admin.reports.index', $query) }}">Back to report</a>
+                <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">Print again</button>
+            </div>
+        @endif
         <header class="spd-page__head">
             <div class="spd-page__titles">
                 <h1>Reports</h1>
                 <p>Choose a report and its filters, then print it or export it to Excel.</p>
             </div>
-            <div class="spd-reports__actions">
-                <button type="button" class="btn btn-light" onclick="window.print()" @if(!$report['count']) disabled @endif>
+            <div class="spd-reports__actions" data-report-region="actions">
+                <a href="{{ route('admin.reports.index', array_merge($query, ['print' => 1])) }}" target="_blank" rel="noopener" class="btn btn-light @if(!$report['count']) disabled @endif" @if(!$report['count']) aria-disabled="true" tabindex="-1" @endif title="Opens every row in a new tab, ready to print">
                     <i class="material-icons" aria-hidden="true">print</i> Print
-                </button>
+                </a>
                 <a href="{{ route('admin.reports.export', $query) }}" class="btn btn-primary @if(!$report['count']) disabled @endif" @if(!$report['count']) aria-disabled="true" tabindex="-1" @endif>
                     <i class="material-icons" aria-hidden="true">download</i> Excel
                 </a>
@@ -151,7 +159,7 @@
                 <div class="spd-report__titles">
                     <p class="spd-report__org">Seed Production Division</p>
                     <h2 id="report_title">{{ $report['title'] }}</h2>
-                    <p class="spd-report__sub">{{ $report['subtitle'] }}</p>
+                    <p class="spd-report__sub" data-report-region="sub">{{ $report['subtitle'] }}</p>
                 </div>
                 <p class="spd-report__meta">
                     Generated {{ now()->format('j M Y, H:i') }}<br>
@@ -159,7 +167,7 @@
                 </p>
             </header>
 
-            <div class="spd-report__kpis">
+            <div class="spd-report__kpis" data-report-region="kpis">
                 @foreach($report['kpis'] as [$label, $value, $kind])
                     <div class="spd-report__kpi">
                         <span>{{ $label }}</span>
@@ -168,6 +176,27 @@
                 @endforeach
             </div>
 
+            @if(!$printing)
+                <div class="spd-report__toolbar">
+                    <div class="spd-search">
+                        <input type="search" name="q" id="report_q" form="report_filters" class="spd-search__input" value="{{ $filters['q'] }}"
+                               placeholder="{{ $isBalances ? 'Search bank, branch or account…' : 'Search this report…' }}" aria-label="Search this report" autocomplete="off" maxlength="100">
+                        <span class="spd-search__count" aria-live="polite" data-report-region="count">
+                            @if($searching){{ number_format($report['count']) }} {{ $report['count'] === 1 ? 'match' : 'matches' }}@endif
+                        </span>
+                    </div>
+                    <label class="spd-report__perpage">
+                        Rows per page
+                        <select name="per_page" id="report_per_page" form="report_filters" aria-label="Rows per page">
+                            @foreach(\App\Support\Reports::PER_PAGE_OPTIONS as $option)
+                                <option value="{{ $option }}" @if($perPage === $option) selected @endif>{{ $option }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </div>
+            @endif
+
+            <div data-report-region="body">
             @if($report['count'])
                 <div class="spd-table-scroll">
                     <table class="spd-report__table">
@@ -212,18 +241,28 @@
                         </tfoot>
                     </table>
                 </div>
-                @if($report['count'] > count($rows))
+                @if($printing && $report['count'] > count($rows))
                     <p class="spd-report__note">
                         <i class="material-icons" aria-hidden="true">info</i>
-                        Showing the first {{ number_format(count($rows)) }} of {{ number_format($report['count']) }} rows. Totals include every row; export to Excel for the full list.
+                        Printing the first {{ number_format(count($rows)) }} of {{ number_format($report['count']) }} rows. Totals include every row; export to Excel for the full list.
                     </p>
                 @endif
+                @if(!$printing)
+                    {{ $paginator->links('layouts.pagination') }}
+                @endif
+            @elseif($searching)
+                <p class="spd-empty">
+                    <i class="material-icons" aria-hidden="true">search_off</i>
+                    No rows match “{{ $filters['q'] }}”.
+                    <a href="{{ route('admin.reports.index', \Illuminate\Support\Arr::except($query, ['q'])) }}" data-report-clear>Clear search</a>
+                </p>
             @else
                 <p class="spd-empty">
                     <i class="material-icons" aria-hidden="true">search_off</i>
                     {{ $isBalances ? 'No bank balances were recorded on or before this date.' : 'Nothing matches these filters. Try a wider period.' }}
                 </p>
             @endif
+            </div>
         </article>
     </div>
 @endsection
@@ -263,6 +302,73 @@
                 if (el !== bank) el.addEventListener('change', submit);
             });
             form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
+
+            var perPage = document.getElementById('report_per_page');
+            if (perPage) perPage.addEventListener('change', submit);
+
+            // Live search: re-run the report as you type and swap in the results, totals and links.
+            var search = document.getElementById('report_q');
+            if (!search) return;
+            var timer = null, pending = null, last = search.value.trim();
+
+            function url() {
+                var params = new URLSearchParams();
+                Array.prototype.forEach.call(form.elements, function (el) {
+                    if (!el.name || el.disabled) return;
+                    var value = el.value.trim();
+                    if (value || el.name === 'from' || el.name === 'to') params.append(el.name, value);
+                });
+                return form.action + '?' + params.toString();
+            }
+
+            function run() {
+                clearTimeout(timer);
+                var q = search.value.trim();
+                if (q === last) return;
+                last = q;
+                var target = url();
+                if (pending && pending.abort) pending.abort();
+                pending = window.AbortController ? new AbortController() : null;
+                document.querySelector('.spd-report').classList.add('is-loading');
+                fetch(target, { credentials: 'same-origin', signal: pending ? pending.signal : undefined })
+                    .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+                    .then(function (html) {
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        document.querySelectorAll('[data-report-region]').forEach(function (region) {
+                            var fresh = doc.querySelector('[data-report-region="' + region.getAttribute('data-report-region') + '"]');
+                            if (fresh) region.replaceWith(fresh);
+                        });
+                        history.replaceState(null, '', target);
+                        document.querySelector('.spd-report').classList.remove('is-loading');
+                    })
+                    .catch(function (e) {
+                        if (e && e.name === 'AbortError') return;
+                        window.location = target;
+                    });
+            }
+
+            search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 300); });
+            search.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); run(); }
+                if (e.key === 'Escape' && search.value) { e.preventDefault(); search.value = ''; run(); }
+            });
+            // "/" jumps to the search box, as on the other lists.
+            document.addEventListener('keydown', function (e) {
+                var tag = (e.target.tagName || '').toLowerCase();
+                if (e.key === '/' && !/input|select|textarea/.test(tag) && !e.target.isContentEditable) { e.preventDefault(); search.focus(); }
+            });
+            document.addEventListener('click', function (e) {
+                var clear = e.target.closest && e.target.closest('[data-report-clear]');
+                if (!clear) return;
+                e.preventDefault();
+                search.value = '';
+                run();
+                search.focus();
+            });
         })();
+
+        @if($printing)
+            window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 300); });
+        @endif
     </script>
 @endpush

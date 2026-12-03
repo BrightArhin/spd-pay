@@ -7,6 +7,7 @@ use App\Models\Admin\FinancialYear;
 use App\Models\User;
 use App\Services\AccountLedger;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -37,8 +38,12 @@ class Reports
         'receipts' => ['detail' => 'Every receipt', 'bank' => 'By bank', 'code' => 'By receipt code'],
     ];
 
-    /** Rows shown on screen; totals and exports always cover everything. */
-    public const SCREEN_LIMIT = 1000;
+    /** Rows per page on screen; totals, print and Excel always cover every matching row. */
+    public const PER_PAGE_OPTIONS = [25, 50, 100];
+    public const PER_PAGE = 25;
+
+    /** Upper bound for the print view, which lists every row on one page. */
+    public const PRINT_LIMIT = 5000;
 
     /** Report types this user may run (Admin sees all). */
     public static function typesFor(?User $user): array
@@ -90,6 +95,8 @@ class Reports
             'code' => $id('code'),
             'status' => array_key_exists($str('status'), self::PAYMENT_STATUSES) ? $str('status') : 'paid',
             'group' => array_key_exists($str('group'), $groups) ? $str('group') : 'detail',
+            // Keyword search over the report's visible columns; it narrows totals and exports too.
+            'q' => mb_substr(trim(preg_replace('/\s+/u', ' ', $str('q'))), 0, 100),
         ];
     }
 
@@ -140,7 +147,7 @@ class Reports
             ][$f['group']];
 
             return self::grouped($q, $label, $cents, $title, self::paymentSubtitle($f),
-                ['bank' => 'Bank', 'type' => 'Account type', 'payee' => 'Payee'][$f['group']], 'Payments');
+                ['bank' => 'Bank', 'type' => 'Account type', 'payee' => 'Payee'][$f['group']], 'Payments', $f['q']);
         }
 
         $rows = $q->selectRaw("$date as day, payees.name as payee, banks.name as bank, bank_accounts.account_number as account,
@@ -162,6 +169,7 @@ class Reports
             $r->amount = (int) $r->amount;
             return (array) $r;
         });
+        $rows = self::search($rows, $f['q'], $columns);
 
         $total = $rows->sum('amount');
 
@@ -188,6 +196,7 @@ class Reports
         if ($f['account']) $parts[] = 'Account ' . DB::table('bank_accounts')->where('id', $f['account'])->value('account_number');
         if ($f['account_type']) $parts[] = DB::table('account_types')->where('id', $f['account_type'])->value('name');
         if ($f['status'] !== 'paid') $parts[] = self::PAYMENT_STATUSES[$f['status']];
+        $parts[] = self::searchText($f);
 
         return implode(' · ', array_filter($parts));
     }
@@ -217,7 +226,7 @@ class Reports
             ][$f['group']];
 
             return self::grouped($q, $label, $cents, $title, self::receiptSubtitle($f),
-                ['bank' => 'Bank', 'code' => 'Receipt code'][$f['group']], 'Receipts');
+                ['bank' => 'Bank', 'code' => 'Receipt code'][$f['group']], 'Receipts', $f['q']);
         }
 
         $rows = $q->selectRaw("$date as day, receipts.receipt_number as number, receipts.payee as payer,
@@ -238,6 +247,7 @@ class Reports
             $r->amount = (int) $r->amount;
             return (array) $r;
         });
+        $rows = self::search($rows, $f['q'], $columns);
 
         $total = $rows->sum('amount');
         $cash = $rows->where('payment_mode', 'CASH')->sum('amount');
@@ -267,6 +277,7 @@ class Reports
             $code = DB::table('receipt_codes')->where('id', $f['code'])->first();
             if ($code) $parts[] = "{$code->name} ({$code->account_code})";
         }
+        $parts[] = self::searchText($f);
 
         return implode(' · ', array_filter($parts));
     }
@@ -287,7 +298,6 @@ class Reports
             ->sortBy(function ($a) { return strtolower(optional($a->bank)->name . ' ' . $a->account_number); });
 
         $rows = [];
-        $totals = ['bf' => 0, 'receipts' => 0, 'payments' => 0, 'cd' => 0];
         foreach ($accounts as $account) {
             $s = AccountLedger::dailySummary($account->id, $day);
             $rows[] = [
@@ -296,26 +306,31 @@ class Reports
                 'account' => $account->account_number,
                 'bf' => $s['bf'], 'receipts' => $s['receipts'], 'payments' => $s['payments'], 'cd' => $s['cd'],
             ];
-            foreach ($totals as $k => $v) {
-                $totals[$k] += $s[$k];
-            }
+        }
+
+        $columns = [
+            'bank' => ['Bank', 'text'], 'branch' => ['Branch', 'text'], 'account' => ['Account no.', 'mono'],
+            'bf' => ['Balance b/f', 'money'], 'receipts' => ['Receipts', 'money'],
+            'payments' => ['Payments', 'money'], 'cd' => ['Balance c/d', 'money'],
+        ];
+        $rows = self::search(collect($rows), $f['q'], $columns);
+        $totals = [];
+        foreach (['bf', 'receipts', 'payments', 'cd'] as $k) {
+            $totals[$k] = (int) $rows->sum($k);
         }
 
         $year = self::financialYear($day);
         $subtitle = 'As at ' . $day->format('j F Y') . ($year ? " · {$year} financial year" : '');
         if ($f['bank']) $subtitle .= ' · ' . DB::table('banks')->where('id', $f['bank'])->value('name');
+        if ($f['q'] !== '') $subtitle .= ' · ' . self::searchText($f);
 
         return [
             'title' => 'Daily cash book balances',
             'subtitle' => $subtitle,
-            'columns' => [
-                'bank' => ['Bank', 'text'], 'branch' => ['Branch', 'text'], 'account' => ['Account no.', 'mono'],
-                'bf' => ['Balance b/f', 'money'], 'receipts' => ['Receipts', 'money'],
-                'payments' => ['Payments', 'money'], 'cd' => ['Balance c/d', 'money'],
-            ],
-            'rows' => $rows,
+            'columns' => $columns,
+            'rows' => $rows->all(),
             'totals' => $totals,
-            'count' => count($rows),
+            'count' => $rows->count(),
             'kpis' => [
                 ['Balance b/f', $totals['bf'], 'money'],
                 ['Receipts', $totals['receipts'], 'money'],
@@ -335,7 +350,7 @@ class Reports
 
     // ------------------------------------------------------------------ Shared
 
-    private static function grouped($q, string $label, string $cents, string $title, string $subtitle, string $groupLabel, string $countLabel): array
+    private static function grouped($q, string $label, string $cents, string $title, string $subtitle, string $groupLabel, string $countLabel, string $search = ''): array
     {
         $rows = $q->selectRaw("$label as label, COUNT(*) as n, SUM($cents) as amount")
             ->groupBy(DB::raw($label))->orderByDesc('amount')->get()
@@ -343,16 +358,20 @@ class Reports
                 return ['label' => $r->label, 'n' => (int) $r->n, 'amount' => (int) $r->amount];
             });
 
-        $total = $rows->sum('amount');
-        $rows = $rows->map(function ($r) use ($total) {
-            $r['share'] = $total ? round($r['amount'] / $total * 100, 1) : 0;
+        // Shares stay relative to the whole report, so a search shows each match's true weight.
+        $all = $rows->sum('amount');
+        $rows = $rows->map(function ($r) use ($all) {
+            $r['share'] = $all ? round($r['amount'] / $all * 100, 1) : 0;
             return $r;
         });
+        $columns = ['label' => [$groupLabel, 'text'], 'n' => [$countLabel, 'number'], 'share' => ['Share', 'share'], 'amount' => ['Amount', 'money']];
+        $rows = self::search($rows, $search, $columns);
+        $total = $rows->sum('amount');
 
         return [
             'title' => $title,
             'subtitle' => $subtitle,
-            'columns' => ['label' => [$groupLabel, 'text'], 'n' => [$countLabel, 'number'], 'share' => ['Share', 'share'], 'amount' => ['Amount', 'money']],
+            'columns' => $columns,
             'rows' => $rows->all(),
             'totals' => ['n' => $rows->sum('n'), 'amount' => $total],
             'count' => $rows->count(),
@@ -369,6 +388,62 @@ class Reports
     {
         if ($f['from']) $q->whereRaw("$dateExpr >= ?", [$f['from']]);
         if ($f['to']) $q->whereRaw("$dateExpr <= ?", [$f['to']]);
+    }
+
+    /**
+     * Keeps rows whose visible columns contain every search word (case-insensitive).
+     * Values are matched as displayed (12,500.00 · 02 Dec 2026 · Advice Sent) and raw (12500.00 · 2026-12-02).
+     */
+    public static function search(Collection $rows, string $q, array $columns): Collection
+    {
+        $words = array_filter(explode(' ', mb_strtolower(trim($q))), 'strlen');
+        if (!$words) {
+            return $rows->values();
+        }
+
+        return $rows->filter(function (array $row) use ($words, $columns) {
+            $haystack = mb_strtolower(implode(' ', self::searchableValues($row, $columns)));
+            foreach ($words as $word) {
+                if (mb_strpos($haystack, $word) === false) {
+                    return false;
+                }
+            }
+
+            return true;
+        })->values();
+    }
+
+    private static function searchableValues(array $row, array $columns): array
+    {
+        $values = [];
+        foreach ($columns as $key => [, $kind]) {
+            $value = $row[$key] ?? null;
+            if ($value === null || $value === '') {
+                continue;
+            }
+            switch ($kind) {
+                case 'money':
+                    $values[] = number_format((int) $value / 100, 2);
+                    $values[] = number_format((int) $value / 100, 2, '.', '');
+                    break;
+                case 'date':
+                    $values[] = (string) $value;
+                    $values[] = Carbon::parse($value)->format('d M Y');
+                    break;
+                case 'status':
+                    $values[] = str_replace('_', ' ', (string) $value);
+                    break;
+                default:
+                    $values[] = (string) $value;
+            }
+        }
+
+        return $values;
+    }
+
+    private static function searchText(array $f): ?string
+    {
+        return $f['q'] !== '' ? 'Matching “' . $f['q'] . '”' : null;
     }
 
     private static function periodText(array $f): string

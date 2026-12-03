@@ -42,6 +42,8 @@ use Illuminate\Support\Facades\DB;
 
 class TransactionController extends AppBaseController
 {
+    use Concerns\PaginatesLists;
+
     /** Statuses in which a transaction can still be edited or deleted (before bank advice). */
     public const EDITABLE_STATUSES = ['PENDING', 'BANK_DETAILS_ADDED', 'READY_FOR_ADVICE'];
 
@@ -61,8 +63,9 @@ class TransactionController extends AppBaseController
      */
     public function index(TransactionDataTable $transactionDataTable)
     {
-        $transactions = Transaction::all();
-        return $transactionDataTable->render('admin.transactions.index', $transactions);
+        return $transactionDataTable->render('admin.transactions.index', [
+            'filterOptions' => \App\Support\TransactionFilters::options(),
+        ]);
     }
 
     /**
@@ -249,21 +252,51 @@ class TransactionController extends AppBaseController
         return redirect(route('admin.transactions.index'));
     }
 
+    /**
+     * Payee lookup for the transaction forms: every typed word must appear in the name
+     * (any order), or the digits match a phone number.
+     */
     public function findPayee(Request $request)
     {
-        if ($request->searchTerm == "") {
+        $term = is_string($request->searchTerm) ? trim(preg_replace('/\s+/u', ' ', $request->searchTerm)) : '';
+        if ($term === '') {
             return response()->json(['error' => 'Please Enter a name']);
         }
 
-        $payee = Payee::query()->whereLike([
-            'name'
-        ], $request->searchTerm)->get();
-        if (sizeof($payee) >= 1) {
-            return response()->json(['payee' => $payee]);
-        } else {
+        $digits = preg_replace('/\D+/', '', $term);
+        $isPhone = strlen($digits) >= 4 && !preg_match('/\p{L}/u', $term);
+        $payees = Payee::query()
+            ->where(function ($q) use ($term, $digits, $isPhone) {
+                if ($isPhone) {
+                    $needle = ltrim($digits, '0');
+                    if (strlen($needle) === 12 && strpos($needle, '233') === 0) {
+                        $needle = substr($needle, 3);
+                    }
+                    foreach (['phone_number', 'phone_number_2', 'phone_number_3'] as $column) {
+                        $q->orWhereRaw("CAST($column AS CHAR) LIKE ?", ['%' . $needle . '%']);
+                    }
+                } else {
+                    foreach (explode(' ', $term) as $word) {
+                        $q->where('name', 'like', '%' . addcslashes($word, '\\%_') . '%');
+                    }
+                }
+            })
+            ->orderBy('name')
+            ->limit(20)
+            ->get(['id', 'name', 'type', 'phone_number', 'phone_number_2', 'phone_number_3']);
+
+        if ($payees->isEmpty()) {
             return response()->json(['error' => 'No record found for the search string']);
         }
 
+        return response()->json(['payee' => $payees->map(function ($p) {
+            return [
+                'id' => $p->id,
+                'name' => $p->name,
+                'type' => $p->type,
+                'phone' => \App\Support\PayeeMatcher::formatPhone(\App\Support\PayeeMatcher::normalisePhone($p->phone_number)),
+            ];
+        })]);
     }
 
     public function cancel(Request $request){
@@ -387,11 +420,32 @@ class TransactionController extends AppBaseController
     }
 
 
-    public function pendingTransaction()
+    public function pendingTransaction(Request $request)
     {
         $banks = Bank::get()->pluck('name','id');
-        $transactions = Transaction::where('status', 'PENDING')->get();
-        return view('admin.dashboard.pend_trans', compact(['transactions','banks']));
+        [$transactions, $term] = $this->transactionQueue($request, 'PENDING');
+        return view('admin.dashboard.pend_trans', compact(['transactions', 'banks', 'term']));
+    }
+
+    /** One page of a work queue, oldest first, searched on the server. */
+    private function transactionQueue(Request $request, string $status): array
+    {
+        $term = $this->listTerm($request);
+        $query = Transaction::with('payee')->where('transactions.status', $status)
+            ->orderBy('transactions.created_at')->orderBy('transactions.id');
+
+        $this->searchWords($query, $term, function ($q, $like, $word) {
+            $q->whereHas('payee', function ($p) use ($like) { $p->where('name', 'like', $like); })
+                ->orWhere('transactions.narration', 'like', $like)
+                ->orWhere('transactions.transcode', 'like', $like)
+                ->orWhereRaw("DATE_FORMAT(transactions.created_at, '%M, %d %Y') LIKE ?", [$like]);
+            $amount = str_replace(',', '', $word);
+            if (is_numeric($amount)) {
+                $q->orWhereRaw('CAST(transactions.amount AS CHAR) LIKE ?', ['%' . $amount . '%']);
+            }
+        });
+
+        return [$this->paginateList($query), $term];
     }
 
     public function getTransactionDetails(Request $request)
@@ -555,10 +609,10 @@ class TransactionController extends AppBaseController
 
         return response()->json(['success' => 'Transaction updated successfully']);
     }
-    public function getCompleteTrans()
+    public function getCompleteTrans(Request $request)
     {
-        $transactions = Transaction::where('status', 'BANK_DETAILS_ADDED')->get();
-        return view('admin.dashboard.f_pend_trans', compact('transactions'));
+        [$transactions, $term] = $this->transactionQueue($request, 'BANK_DETAILS_ADDED');
+        return view('admin.dashboard.f_pend_trans', compact('transactions', 'term'));
     }
 
     public function generatePv(Request $request)

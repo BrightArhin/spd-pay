@@ -98,6 +98,7 @@
                     <div class="finance">
                         <span class="spd-letter__sign-title">CERTIFIED BY</span>
                         <span class="spd-letter__sign-line"></span>
+                        <span id="dd_role">{!! \App\Support\AdviceSettings::financeTitleHtml() !!}</span>
                     </div>
                     <div class="cashier">
                         <span class="spd-letter__sign-title">PREPARED BY</span>
