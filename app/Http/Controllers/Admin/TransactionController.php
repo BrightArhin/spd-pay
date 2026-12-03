@@ -698,9 +698,15 @@ class TransactionController extends AppBaseController
         }
 
        $message = $updated === 1 ? '1 transaction allocated to account ' : $updated.' transactions allocated to account ';
-       Flash::success($message.$account->account_number.'.');
+       $message .= $account->account_number.'.';
+       // A selection kept across pages can include items someone else has handled since.
+       $skipped = count(array_unique($data['trans'])) - $updated;
+       if ($skipped > 0) {
+           $message .= ' '.$skipped.' '.($skipped === 1 ? 'was' : 'were').' no longer pending and '.($skipped === 1 ? 'was' : 'were').' skipped.';
+       }
+       Flash::success($message);
 
-       return response()->json(['success' => $message.$account->account_number.'.', 'updated' => $updated]);
+       return response()->json(['success' => $message, 'updated' => $updated, 'skipped' => $skipped]);
     }
 
 

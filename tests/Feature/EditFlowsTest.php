@@ -137,4 +137,19 @@ class EditFlowsTest extends TestCase
         $this->assertSame(1, (int) DB::table('receipt_increments')->value('last_increment'));
         $this->assertSame(1, (int) DB::table('receipts')->where('receipt_number', 'CB 000001')->where('payee', 'Test Payer')->value('isEstate'));
     }
+
+    public function test_bulk_allocation_skips_and_reports_items_no_longer_pending(): void
+    {
+        $acct = $this->account('777');
+        $pending = $this->transaction(['status' => 'PENDING']);
+        $handled = $this->transaction(['status' => 'BANK_DETAILS_ADDED']);
+
+        $this->actingAs($this->admin)
+            ->postJson(route('approve_all'), ['trans' => [$pending, $handled], 'bank_id' => $this->bank, 'branch_id' => $this->branch, 'bank_account_id' => $acct])
+            ->assertOk()
+            ->assertJson(['updated' => 1, 'skipped' => 1])
+            ->assertJsonFragment(['success' => '1 transaction allocated to account 777. 1 was no longer pending and was skipped.']);
+
+        $this->assertSame((int) $acct, (int) DB::table('transactions')->where('id', $pending)->value('bank_account_id'));
+    }
 }

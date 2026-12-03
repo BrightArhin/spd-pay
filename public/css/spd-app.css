@@ -3479,3 +3479,26 @@ form.spd-payee-creating .spd-embed__actions { display: none !important; }
 [data-spd-list].is-loading [data-spd-list-body] { opacity: .55; transition: opacity .15s ease; }
 [data-spd-list-body] > .spd-pager { margin-top: 14px; }
 
+
+/* Pending transactions: selection kept across pages */
+.spd-selection-note { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 0 auto; color: var(--spd-ink-2); font-size: .84rem; font-weight: 700; white-space: nowrap; }
+.spd-selection-note[hidden] { display: none; }
+.spd-selection-note a { font-weight: 700; }
+.spd-alloc-list li { align-items: center; }
+.spd-alloc-list li > span { flex: 1; min-width: 0; }
+.spd-alloc-remove {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-right: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--spd-ink-3);
+    cursor: pointer;
+}
+.spd-alloc-remove:hover { background: var(--spd-danger-bg); color: var(--spd-danger); }
+.spd-alloc-remove .material-icons { font-size: 16px; }

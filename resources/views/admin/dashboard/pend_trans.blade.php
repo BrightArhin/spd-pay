@@ -10,6 +10,10 @@
         <section class="spd-table-card" data-spd-list>
             <div class="spd-table-toolbar spd-table-toolbar--search">
                 @include('layouts.list_search', ['placeholder' => 'Search payee, amount, narration…'])
+                <p class="spd-selection-note" id="selection_note" aria-live="polite" hidden>
+                    <span id="selection_text"></span>
+                    <a href="#" id="selection_clear">Clear</a>
+                </p>
                 <button type="button" class="btn btn-success" id="allocate_all" style="display:none">
                     <i class="material-icons" aria-hidden="true">account_balance</i>
                     Allocate selected <span class="spd-count" id="allocate_count">0</span>
@@ -135,25 +139,50 @@
             })
 
             const money = n => 'GH¢ ' + Number(n).toLocaleString('en-GH', {minimumFractionDigits: 2, maximumFractionDigits: 2})
-            const selected = () => $('.multi:checked').toArray()
+
+            // The selection is kept by transaction id, so it survives paging, searching and
+            // reloads (per browser tab). Boxes on screen are re-ticked from it after each list update.
+            const STORE = 'spd.pendingAllocation'
+            const selection = new Map((() => {
+                try { return JSON.parse(sessionStorage.getItem(STORE)) || [] } catch (e) { return [] }
+            })())
+            const save = () => { try { sessionStorage.setItem(STORE, JSON.stringify([...selection])) } catch (e) {} }
+            const selected = () => [...selection].map(([id, item]) => Object.assign({id}, item))
+
+            function pick(box, on) {
+                if (on) selection.set(box.value, {amount: box.dataset.amount, payee: box.dataset.payee})
+                else selection.delete(box.value)
+                box.checked = on
+            }
+
+            function syncBoxes() {
+                $('.multi').each(function () { this.checked = selection.has(this.value) })
+            }
 
             function refreshSelection() {
-                const count = selected().length
-                const boxes = $('.multi')
+                const count = selection.size
+                const boxes = $('.multi').toArray()
+                const onPage = boxes.filter(box => selection.has(box.value)).length
+                const elsewhere = count - onPage
                 $('#allocate_count').text(count)
                 $('#allocate_all').toggle(count > 0)
-                $('#select_page').prop('checked', boxes.length > 0 && count === boxes.length).prop('indeterminate', count > 0 && count < boxes.length)
+                $('#selection_note').prop('hidden', count === 0)
+                $('#selection_text').text(count + ' selected' + (elsewhere ? ' · ' + elsewhere + ' on other pages' : ''))
+                $('#select_page').prop('checked', boxes.length > 0 && onPage === boxes.length).prop('indeterminate', onPage > 0 && onPage < boxes.length)
             }
 
             function fillSummary() {
                 const rows = selected()
-                const total = rows.reduce((sum, box) => sum + parseFloat(box.dataset.amount || 0), 0)
+                const total = rows.reduce((sum, item) => sum + parseFloat(item.amount || 0), 0)
                 $('#alloc_count').text(rows.length + (rows.length === 1 ? ' transaction' : ' transactions'))
                 $('#alloc_total').text(money(total))
-                $('#alloc_list').empty().append(rows.map(box =>
+                $('#alloc_list').empty().append(rows.map(item =>
                     $('<li>').append(
-                        $('<span>').text(box.dataset.payee).attr('title', box.dataset.payee),
-                        $('<b>').text(money(box.dataset.amount))
+                        $('<span>').text(item.payee).attr('title', item.payee),
+                        $('<b>').text(money(item.amount)),
+                        $('<button type="button" class="spd-alloc-remove">')
+                            .attr({'data-id': item.id, 'aria-label': 'Remove ' + item.payee, title: 'Remove from selection'})
+                            .append('<i class="material-icons" aria-hidden="true">close</i>')
                     )
                 ))
             }
@@ -167,9 +196,30 @@
             }
 
             // Delegated, so selection keeps working after the list is re-rendered (search, paging).
-            $(document).on('change', '.multi', refreshSelection)
-            $(document).on('change', '#select_page', function () { $('.multi').prop('checked', this.checked); refreshSelection() })
-            document.addEventListener('spd:list-updated', refreshSelection)
+            $(document).on('change', '.multi', function () { pick(this, this.checked); save(); refreshSelection() })
+            $(document).on('change', '#select_page', function () {
+                const on = this.checked
+                $('.multi').each(function () { pick(this, on) })
+                save()
+                refreshSelection()
+            })
+            $('#selection_clear').on('click', function (event) {
+                event.preventDefault()
+                selection.clear()
+                save()
+                syncBoxes()
+                refreshSelection()
+            })
+            $('#alloc_list').on('click', '.spd-alloc-remove', function () {
+                selection.delete(String($(this).data('id')))
+                save()
+                syncBoxes()
+                refreshSelection()
+                if (selection.size === 0) { $('#bank_modal').modal('hide'); return }
+                fillSummary()
+            })
+            document.addEventListener('spd:list-updated', () => { syncBoxes(); refreshSelection() })
+            syncBoxes()
             refreshSelection()
 
             $('#allocate_all').on('click', () => {
@@ -223,14 +273,17 @@
                     type: 'POST',
                     url: this.action,
                     data: {
-                        trans: selected().map(box => box.value),
+                        trans: selected().map(item => item.id),
                         bank_id: $('#bank_id').val(),
                         branch_id: $('#branch_id').val(),
                         bank_account_id: $('#bank_code').val(),
                         is_online: $('#is_online').is(':checked') ? 'on' : 'off',
                     },
                 })
-                    .done(() => window.location.reload())
+                    .done(() => {
+                        try { sessionStorage.removeItem(STORE) } catch (e) {}
+                        window.location.reload()
+                    })
                     .fail(xhr => {
                         const body = xhr.responseJSON || {}
                         const firstError = body.errors ? Object.values(body.errors)[0][0] : null
