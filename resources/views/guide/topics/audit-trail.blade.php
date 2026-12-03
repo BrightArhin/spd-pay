@@ -1,0 +1,1 @@
+<p>SPD PAY keeps a record of every change: who made it, when, and what it was before and after. Go to <b class="ui">Setup</b> › <b class="ui">Access</b> › <b class="ui">Audit trail</b> and use the filters to look by action, type of record, person or dates. You can also search for a word, an amount or a record number.</p>

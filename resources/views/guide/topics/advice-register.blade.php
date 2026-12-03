@@ -1,0 +1,1 @@
+<p>The <b class="ui">Advice register</b> lists every bank advice ever prepared, with its bank, account, dates and how far it has got (waiting for signatures, signed or sent). Open one to see the letter as it was sent.</p>

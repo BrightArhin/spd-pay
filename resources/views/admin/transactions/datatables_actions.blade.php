@@ -21,8 +21,8 @@
     ]) !!}
     @endif
 
-@if($status != 'CANCELLED' && \Illuminate\Support\Facades\Auth::user()->role->name === 'Front Desk Cashier')
-    <button type="button" class="cross"  id="{{$id}}">&#10060;</button>
+@if(in_array($status, \App\Http\Controllers\Admin\TransactionController::EDITABLE_STATUSES, true) && \Illuminate\Support\Facades\Auth::user()->role->name === 'Front Desk Cashier')
+    <button type="button" class="cross" id="{{$id}}" title="Cancel this payment" aria-label="Cancel this payment">&#10060;</button>
     @endif
 </div>
 {!! Form::close() !!}
@@ -54,6 +54,9 @@
                                 window.location.reload()
                                 alertify.success('Transaction cancelled successfully')
 
+                            },
+                            error: (xhr)=>{
+                                alertify.error((xhr.responseJSON && xhr.responseJSON.error) || 'The payment could not be cancelled.')
                             }
                         })
 

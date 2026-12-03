@@ -105,6 +105,12 @@
             </a>
             <div class="dropdown-menu dropdown-menu-right">
                 <div class="dropdown-header">Signed in as<br><strong>{{ $spdUser->email }}</strong></div>
+                <a href="{{ route('guide') }}" class="dropdown-item">
+                    <i class="fa fa-book"></i> User guide
+                </a>
+                <a href="{{ route('home', ['tour' => 1]) }}" class="dropdown-item">
+                    <i class="fa fa-compass"></i> Take the tour
+                </a>
                 @if(\App\Http\Controllers\Admin\SignaturesController::isSigner($spdUser))
                     <a href="{{ route('mySignature.show') }}" class="dropdown-item">
                         <i class="fa fa-pencil"></i> My signature
@@ -211,6 +217,19 @@
 <script src="{{ asset('js/spd-list.js') }}?v={{ @filemtime(public_path('js/spd-list.js')) }}"></script>
 @php $spdModalJs = $spdEmbed ? 'js/spd-modal-frame.js' : 'js/spd-modal.js'; @endphp
 <script src="{{ asset($spdModalJs) }}?v={{ @filemtime(public_path($spdModalJs)) }}"></script>
+{{-- Welcome tour: on the dashboard the first time someone signs in, or when they ask for it (?tour=1). --}}
+@if(!$spdEmbed && Auth::check() && request()->routeIs('home') && (is_null(Auth::user()->tour_seen_at) || request()->boolean('tour')))
+    @php
+        $spdTour = [
+            'steps' => \App\Support\Tour::stepsFor(Auth::user()),
+            'seenUrl' => route('tour.seen'),
+            'guideUrl' => route('guide'),
+            'token' => csrf_token(),
+        ];
+    @endphp
+    <script>window.SPD_TOUR = {!! json_encode($spdTour, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!};</script>
+    <script src="{{ asset('js/spd-tour.js') }}?v={{ @filemtime(public_path('js/spd-tour.js')) }}"></script>
+@endif
 <script>
 
 $(document).ready(function(){

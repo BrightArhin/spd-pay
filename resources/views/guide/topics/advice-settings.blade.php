@@ -1,0 +1,2 @@
+<p>Go to <b class="ui">Setup</b> › <b class="ui">Banks</b> › <b class="ui">Advice settings</b> to choose the title printed under the Deputy Director Finance's signature, for example “AG. DEPUTY DIRECTOR” on one line and “FINANCE &amp; ADMINISTRATION” on the next. You can use up to three lines, and the preview shows how it will look. Click <b class="ui">Save</b>.</p>
+<p>The new title shows on every bank advice in SPD PAY. Letters already emailed to banks are not changed.</p>

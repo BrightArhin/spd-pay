@@ -13,7 +13,7 @@
                 @foreach($section['items'] as $item)
                     @if(!empty($item['children']))
                         <li class="nav-item nav-dropdown {{ $item['active'] ? 'open' : '' }}">
-                            <a class="nav-link nav-dropdown-toggle" href="#">
+                            <a class="nav-link nav-dropdown-toggle" href="#" data-tour="{{ $item['label'] }}">
                                 <i class="nav-icon material-icons" aria-hidden="true">{{ $item['icon'] }}</i>
                                 <span class="spd-nav-text" title="{{ $item['label'] }}">{{ $item['label'] }}</span>
                             </a>

@@ -40,6 +40,8 @@ Route::get('/', function () {
 Auth::routes();
 
 Route::get('/home', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('home');
+Route::get('/guide', [App\Http\Controllers\GuideController::class, 'index'])->name('guide')->middleware('auth');
+Route::post('/tour/seen', [App\Http\Controllers\TourController::class, 'seen'])->name('tour.seen')->middleware('auth');
 
 /*
 Route::get('generator_builder', '\InfyOm\GeneratorBuilder\Controllers\GeneratorBuilderController@builder')->name('io_generator_builder');

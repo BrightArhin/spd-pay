@@ -301,6 +301,10 @@ class TransactionController extends AppBaseController
 
     public function cancel(Request $request){
         $transaction = Transaction::findOrFail($request->id);
+        // Once a payment is on a bank advice the bank has been (or will be) told about it.
+        if (!in_array($transaction->status, self::EDITABLE_STATUSES, true)) {
+            return response()->json(['error' => 'This payment is already on a bank advice and can no longer be cancelled.'], 422);
+        }
         $transaction->status = 'CANCELLED';
         $transaction->save();
         return response()->json(['success'=>'Transaction cancelled successfully']);

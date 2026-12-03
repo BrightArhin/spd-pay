@@ -139,6 +139,12 @@ class Navigation
                     ]],
                 ],
             ],
+            [
+                'title' => 'Help',
+                'items' => [
+                    ['label' => 'User guide', 'icon' => 'menu_book', 'route' => 'guide'],
+                ],
+            ],
         ];
     }
 
