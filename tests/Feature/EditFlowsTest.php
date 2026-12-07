@@ -152,4 +152,31 @@ class EditFlowsTest extends TestCase
 
         $this->assertSame((int) $acct, (int) DB::table('transactions')->where('id', $pending)->value('bank_account_id'));
     }
+
+    public function test_completing_a_payment_saves_the_cheque_and_refuses_a_reused_number(): void
+    {
+        $frontDesk = User::whereHas('role', function ($q) { $q->where('name', 'Front Desk Cashier'); })->firstOrFail();
+        $acct = $this->account('888', ['current_cheque_no' => '000123']);
+        $pv = $this->row('p_v__numbers', ['code' => 'PV/C', 'increment' => 4, 'bank_id' => $this->bank, 'branch_id' => $this->branch]);
+        $first = $this->transaction(['status' => 'BANK_DETAILS_ADDED', 'bank_id' => $this->bank, 'branch_id' => $this->branch, 'bank_account_id' => $acct]);
+        $second = $this->transaction(['status' => 'BANK_DETAILS_ADDED', 'bank_id' => $this->bank, 'branch_id' => $this->branch, 'bank_account_id' => $acct]);
+        $save = function (int $id, array $over = []) use ($frontDesk, $acct, $pv) {
+            return $this->actingAs($frontDesk)->from('/admin/complete_transDetails?id=' . $id)->post('/admin/save_f_complete', $over + [
+                'id' => $id, 'bank_account_id' => $acct, 'cheque_no' => '000124', 'date' => '2026-12-07', 'pv_id' => $pv, 'transaction_pv' => 'PV/C/27/5',
+            ]);
+        };
+
+        $this->actingAs($frontDesk)->get('/admin/complete_transDetails?id=' . $first)->assertOk()
+            ->assertSee('Add cheque details')->assertSee('Use 000124');
+
+        $save($first, ['pv_id' => ''])->assertSessionHasErrors('pv_id');
+        $save($first)->assertRedirect(route('admin.transactions.complete'));
+        $t = DB::table('transactions')->find($first);
+        $this->assertSame(['READY_FOR_ADVICE', '000124', '2026-12-07'], [$t->status, $t->cheque_no, $t->date]);
+        $this->assertSame('000124', DB::table('bank_accounts')->where('id', $acct)->value('current_cheque_no'));
+
+        $save($second)->assertSessionHasErrors('cheque_no');
+        $this->assertSame('BANK_DETAILS_ADDED', DB::table('transactions')->where('id', $second)->value('status'));
+    }
 }
+

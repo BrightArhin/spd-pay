@@ -381,46 +381,60 @@ class TransactionController extends AppBaseController
 
     public function okForCheques(Request $request)
     {
-
-        $advicePayees = $request->advicePayees;
-
+        $ids = collect($request->input('advicePayees', []))->pluck('id')->filter()->map(function ($id) { return (int) $id; })->unique()->values();
+        $isOnline = $request->is_online === 'YES' ? 'YES' : 'NO';
+        if ($ids->isEmpty() || !$request->filled('bank_account_id') || !$request->filled('ad_ref')) {
+            return response()->json(['error' => 'Generate the advice again, then submit it.']);
+        }
+        $reference = References::find($request->ref_id);
+        if (!$reference) {
+            return response()->json(['error' => 'That reference format is not set up for this branch.']);
+        }
 
         try {
-            session()->forget('advice_id');
-            $advice = Advice::create([
-                'advice_date' => Carbon::now(),
-                'bank_id' => $request->bank_id,
-                'bank_account_id' => $request->bank_account_id,
-                'branch_id' => $request->branch_id,
-                'from_date' => $request->from,
-                'to_date' => $request->to,
-                'reference' => $request->ad_ref,
-                'is_online' => $request->is_online,
-                'status' => $request->is_online == 'NO' ? 'PENDING' : 'FINANCE_SIGNED'
-            ]);
-            foreach ($advicePayees as $payee) {
-                $transaction = Transaction::findOrFail($payee['id']);
-                if ($transaction->status == 'READY_FOR_ADVICE') {
-                    $transaction->status = $request->is_online == 'NO' ? 'AWAITING' : 'ADVICE_GENERATED';
+            $result = DB::transaction(function () use ($request, $ids, $isOnline, $reference) {
+                // Only cheques still waiting, on this account and payment mode, go on the advice.
+                $transactions = Transaction::whereIn('id', $ids)
+                    ->where('status', 'READY_FOR_ADVICE')
+                    ->where('bank_account_id', (int) $request->bank_account_id)
+                    ->where('is_online', $isOnline)
+                    ->lockForUpdate()
+                    ->get();
+                if ($transactions->isEmpty()) {
+                    return null;
+                }
+
+                session()->forget('advice_id');
+                $advice = Advice::create([
+                    'advice_date' => Carbon::now(),
+                    'bank_id' => $request->bank_id,
+                    'bank_account_id' => $request->bank_account_id,
+                    'branch_id' => $request->branch_id,
+                    'from_date' => $request->from,
+                    'to_date' => $request->to,
+                    'reference' => $request->ad_ref,
+                    'is_online' => $isOnline,
+                    'status' => $isOnline === 'NO' ? 'PENDING' : 'FINANCE_SIGNED',
+                ]);
+                foreach ($transactions as $transaction) {
+                    $transaction->status = $isOnline === 'NO' ? 'AWAITING' : 'ADVICE_GENERATED';
                     $transaction->advice_created_at = $advice->created_at;
                     $transaction->ad_ref = $request->ad_ref;
                     $transaction->save();
                 }
-            }
-            $reference = References::findOrFail($request->ref_id);
-            $reference->increment += 1;
-            $reference->save();
+                References::where('id', $reference->id)->lockForUpdate()->first()->increment('increment');
 
+                return ['count' => $transactions->count(), 'skipped' => $ids->count() - $transactions->count()];
+            });
         } catch (Exception $exception) {
-            return response()->json(['error' => $exception->getMessage()]);
+            return response()->json(['error' => 'The advice could not be saved. Please try again.']);
         }
 
-     //   $user = User::where('role_id', 3)->first();
+        if (!$result) {
+            return response()->json(['error' => 'These cheques are no longer waiting for advice. Someone may have already put them on an advice. Generate the advice again.']);
+        }
 
-       // SendAdviceGeneratedMail::dispatch($user);
-
-        return response()->json(['success' => 'Advice Saved For Approval']);
-
+        return response()->json(['success' => 'Advice Saved For Approval', 'count' => $result['count'], 'skipped' => $result['skipped']]);
     }
 
 
@@ -470,6 +484,36 @@ class TransactionController extends AppBaseController
 
     public function save_f_complete(Request $request)
     {
+        $request->validate([
+            'id' => 'required|integer',
+            'cheque_no' => 'required|string|max:50',
+            'date' => 'required|date_format:Y-m-d',
+            'pv_id' => 'required|integer',
+            'transaction_pv' => 'required|string',
+            'bank_account_id' => 'required|integer',
+        ], [
+            'cheque_no.required' => 'Enter the cheque number (or transfer reference).',
+            'date.required' => 'Choose the cheque date.',
+            'date.date_format' => 'Choose the cheque date from the calendar.',
+            'pv_id.required' => 'Generate the PV number before saving.',
+            'transaction_pv.required' => 'Generate the PV number before saving.',
+        ]);
+
+        // The same cheque (or transfer reference) can't be issued twice from one account.
+        $current = Transaction::find($request->id);
+        if ($current) {
+            $taken = Transaction::with('payee')
+                ->where('bank_account_id', $current->bank_account_id)
+                ->where('cheque_no', trim($request->cheque_no))
+                ->where('id', '!=', $current->id)
+                ->where('status', '!=', 'CANCELLED')
+                ->first();
+            if ($taken) {
+                return Redirect::back()->withInput()->withErrors(['cheque_no' => trim($request->cheque_no) . ' is already used on this account, for '
+                    . (optional($taken->payee)->name ?: 'another payment') . ' (GH¢ ' . number_format($taken->amount, 2) . '). Check the number and try again.']);
+            }
+        }
+
         try {
             $transaction = Transaction::findOrfail($request->id);
             $transaction->cheque_no =  $request->cheque_no;
@@ -484,7 +528,7 @@ class TransactionController extends AppBaseController
             $pv = PV_Numbers::findOrFail($request->pv_id);
             $pv->increment += 1;
             $pv->save();
-            \Laracasts\Flash\Flash::success('Transaction updated successfully.');
+            \Laracasts\Flash\Flash::success(($transaction->is_online === 'YES' ? 'Payment ' : 'Cheque ') . $transaction->cheque_no . ' saved for ' . optional($transaction->payee)->name . '. It is now ready for bank advice.');
             return redirect(route('admin.transactions.complete'));
         } catch (Exception $e) {
             if ($e instanceof QueryException) {
@@ -493,7 +537,7 @@ class TransactionController extends AppBaseController
 	//	$pv = PV_Numbers::findOrFail($request->pv_id);
           //  	$pv->increment += 1;
             //    $pv->save();
-                    return Redirect::back()->withErrors(['Cheque number already exist. Verify and try again!!']);
+                    return Redirect::back()->withInput()->withErrors(['cheque_no' => 'That cheque number has already been used. Check the cheque and try again.']);
                 }
             }
         }
@@ -623,6 +667,12 @@ class TransactionController extends AppBaseController
     {
         $pv = PV_Numbers::where('code', $request->pv)->where('branch_id', $request->branch_id)->first();
         $finYear = FinancialYear::latest('id')->first();
+        if (!$pv) {
+            return response()->json(['error' => 'That PV format is not set up for this branch.'], 422);
+        }
+        if (!$finYear) {
+            return response()->json(['error' => 'Add a financial year under Setup before generating PV numbers.'], 422);
+        }
         $transaction_pv = $pv->code . "/" . substr($finYear->end, -2) . "/" . ($pv->increment + 1);
         $transaction = Transaction::findOrFail($request->id);
         $transaction->pv_id = $pv->id;

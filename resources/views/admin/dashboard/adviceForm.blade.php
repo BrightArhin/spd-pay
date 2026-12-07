@@ -256,6 +256,10 @@
             })
 
             $('#ok').click(function () {
+                if (!the_reference) {
+                    alertify.alert('Not ready yet', 'The advice reference number has not loaded. Check that a reference format and financial year are set up, then select Generate advice again.');
+                    return
+                }
                 const ref_id = the_reference.id
                 const ad_ref = $('#refcode').text()
                 const advice_date = $('#advice_date').text()
@@ -278,7 +282,7 @@
                         } else {
                             console.log(response.error)
 
-                            alertify.alert('Error Saving Advice For Approval');
+                            alertify.alert('Not saved', $('<div>').text(response.error || 'The advice could not be saved.').html());
 
                         }
                     }
@@ -314,6 +318,7 @@
                 } else {
                     let markup = "";
                     let refcode ;
+                    the_reference = null
                     console.log(is_online)
 
                     $.ajax({
@@ -325,6 +330,10 @@
                             refcode = advice_reference
                             the_reference = reference
                             $('#refcode').text(refcode)
+                        },
+                        error: (xhr)=>{
+                            const msg = xhr.responseJSON && xhr.responseJSON.error
+                            if (msg) { $('#errors').text(msg).show() }
                         }
                     })
                     $.ajax({

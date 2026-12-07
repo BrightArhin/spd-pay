@@ -152,7 +152,7 @@
         root.remove();
         root = null;
         try {
-            fetch(cfg.seenUrl, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': cfg.token, 'X-Requested-With': 'XMLHttpRequest' } });
+            fetch(cfg.seenUrl, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'X-CSRF-TOKEN': cfg.token, 'X-Requested-With': 'XMLHttpRequest' } });
         } catch (e) {}
         if (/[?&]tour=/.test(window.location.search)) {
             var params = new URLSearchParams(window.location.search);

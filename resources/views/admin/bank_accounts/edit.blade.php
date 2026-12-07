@@ -1,32 +1,17 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-          <li class="breadcrumb-item">
-             <a href="{!! route('admin.bankAccounts.index') !!}">Bank Account</a>
-          </li>
-          <li class="breadcrumb-item active">Edit</li>
-        </ol>
-    <div class="container-fluid">
-         <div class="animated fadeIn">
-             @include('coreui-templates::common.errors')
-             <div class="row">
-                 <div class="col-lg-12">
-                      <div class="card">
-                          <div class="card-header">
-                              <i class="fa fa-edit fa-lg"></i>
-                              <strong>Edit Bank Account</strong>
-                          </div>
-                          <div class="card-body">
-                              {!! Form::model($bankAccount, ['route' => ['admin.bankAccounts.update', $bankAccount->id], 'method' => 'patch']) !!}
+    <div class="spd-page spd-form-page">
+        <a href="{{ route('admin.bankAccounts.index') }}" class="spd-back">
+            <i class="material-icons" aria-hidden="true">arrow_back</i> Bank accounts
+        </a>
+        @include('layouts.page_header', ['title' => 'Edit bank account'])
+        @include('layouts.form_errors')
 
-                              @include('admin.bank_accounts.fields')
-
-                              {!! Form::close() !!}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-         </div>
+        <section class="spd-form-card">
+            {!! Form::model($bankAccount, ['route' => ['admin.bankAccounts.update', $bankAccount->id], 'method' => 'patch']) !!}
+                @include('admin.bank_accounts.fields')
+            {!! Form::close() !!}
+        </section>
     </div>
 @endsection

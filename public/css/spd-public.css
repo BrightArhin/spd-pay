@@ -547,3 +547,12 @@ body.spd-home { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
     .btn-gold, .btn-gold svg { transition: none; }
 }
+/* Sign-in support pages (forgot / reset password, register) */
+.auth__row { flex-wrap: wrap; gap: 10px; }
+.auth__link, .auth__help a { color: var(--spd-green-700); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.auth__link { font-size: .9rem; }
+.auth__link:hover, .auth__help a:hover { color: var(--spd-green-900); }
+.field__error { margin: 6px 0 0; font-size: .85rem; font-weight: 600; color: var(--spd-danger); }
+.alert--ok { background: var(--spd-green-100); color: var(--spd-green-900); }
+.auth__form > .btn-gold { margin-top: 8px; }
+.alert--ok { border-left-color: var(--spd-green-600); }

@@ -4,6 +4,7 @@
 
     <div class="spd-page">
         @include('layouts.page_header', ['title' => 'Awaiting completion', 'subtitle' => 'Transactions with bank details added, waiting for the front desk.'])
+        @include('flash::message')
         @include('layouts.metrics')
 
         <section class="spd-table-card" data-spd-list>

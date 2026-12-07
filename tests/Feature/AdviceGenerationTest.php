@@ -78,4 +78,28 @@ class AdviceGenerationTest extends TestCase
         ]);
         $this->search(['from' => '', 'to' => ''])->assertJsonFragment(['error' => 'Choose the period: the first and last cheque dates to include.']);
     }
+
+    public function test_submitting_an_advice_only_takes_cheques_still_waiting_on_that_account(): void
+    {
+        $ref = DB::table('references')->where('code', 'REF/GCB')->value('id');
+        $ids = DB::table('transactions')->where('bank_account_id', $this->gcbAccount)->orderBy('cheque_no')->pluck('id');
+        DB::table('transactions')->where('id', $ids[0])->update(['status' => 'AWAITING']);
+        $submit = function () use ($ref, $ids) {
+            return $this->actingAs($this->frontDesk)->postJson('/admin/okForCheques', [
+                'bank_id' => $this->gcb, 'branch_id' => $this->branch, 'bank_account_id' => $this->gcbAccount, 'ref_id' => $ref,
+                'ad_ref' => 'REF/GCB/2027/1', 'from' => '2026-11-01', 'to' => '2026-12-31', 'is_online' => 'NO',
+                'advicePayees' => $ids->map(function ($id) { return ['id' => $id]; })->all(),
+            ]);
+        };
+
+        $submit()->assertOk()->assertJson(['count' => 2, 'skipped' => 1]);
+        $this->assertSame(1, DB::table('advices')->where('reference', 'REF/GCB/2027/1')->count());
+        $this->assertSame(1, (int) DB::table('references')->where('id', $ref)->value('increment'));
+
+        // Sent twice (another tab, a colleague): nothing is left, so no empty advice and no number used up.
+        $submit()->assertOk()->assertJsonStructure(['error']);
+        $this->assertSame(1, DB::table('advices')->where('reference', 'REF/GCB/2027/1')->count());
+        $this->assertSame(1, (int) DB::table('references')->where('id', $ref)->value('increment'));
+    }
 }
+

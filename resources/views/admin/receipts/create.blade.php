@@ -1,32 +1,17 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item">
-         <a href="{!! route('admin.receipts.index') !!}">Receipt</a>
-      </li>
-      <li class="breadcrumb-item active">Create</li>
-    </ol>
-     <div class="container-fluid">
-          <div class="animated fadeIn">
-                @include('coreui-templates::common.errors')
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <i class="fa fa-plus-square-o fa-lg"></i>
-                                <strong>Create Receipt</strong>
-                            </div>
-                            <div class="card-body">
-                                {!! Form::open(['route' => 'admin.receipts.store' , 'id'=>'receipt_form']) !!}
+    <div class="spd-page spd-form-page">
+        <a href="{{ route('admin.receipts.index') }}" class="spd-back">
+            <i class="material-icons" aria-hidden="true">arrow_back</i> Receipts
+        </a>
+        @include('layouts.page_header', ['title' => 'New receipt'])
+        @include('layouts.form_errors')
 
-                                   @include('admin.receipts.fields')
-
-                                {!! Form::close() !!}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-           </div>
+        <section class="spd-form-card">
+            {!! Form::open(['route' => 'admin.receipts.store' , 'id'=>'receipt_form']) !!}
+                @include('admin.receipts.fields')
+            {!! Form::close() !!}
+        </section>
     </div>
 @endsection

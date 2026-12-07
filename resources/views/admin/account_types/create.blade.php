@@ -1,32 +1,17 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-      <li class="breadcrumb-item">
-         <a href="{!! route('admin.accountTypes.index') !!}">Account Type</a>
-      </li>
-      <li class="breadcrumb-item active">Create</li>
-    </ol>
-     <div class="container-fluid">
-          <div class="animated fadeIn">
-                @include('coreui-templates::common.errors')
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <i class="fa fa-plus-square-o fa-lg"></i>
-                                <strong>Create Account Type</strong>
-                            </div>
-                            <div class="card-body">
-                                {!! Form::open(['route' => 'admin.accountTypes.store','id'=>'at_form']) !!}
+    <div class="spd-page spd-form-page">
+        <a href="{{ route('admin.accountTypes.index') }}" class="spd-back">
+            <i class="material-icons" aria-hidden="true">arrow_back</i> Account types
+        </a>
+        @include('layouts.page_header', ['title' => 'New account type'])
+        @include('layouts.form_errors')
 
-                                   @include('admin.account_types.fields')
-
-                                {!! Form::close() !!}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-           </div>
+        <section class="spd-form-card">
+            {!! Form::open(['route' => 'admin.accountTypes.store','id'=>'at_form']) !!}
+                @include('admin.account_types.fields')
+            {!! Form::close() !!}
+        </section>
     </div>
 @endsection

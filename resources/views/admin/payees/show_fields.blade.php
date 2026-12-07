@@ -1,24 +1,8 @@
-<!-- Id Field -->
-<div class="form-group">
-    {!! Form::label('id', 'Id:') !!}
-    <p>{{ $payee->id }}</p>
-</div>
-
-<!-- Name Field -->
-<div class="form-group">
-    {!! Form::label('name', 'Name:') !!}
-    <p>{{ $payee->name }}</p>
-</div>
-
-<!-- Phone Number Field -->
-<div class="form-group">
-    {!! Form::label('phone_number', 'Phone Number:') !!}
-    <p>{{ $payee->phone_number }}</p>
-</div>
-
-<!-- Type Field -->
-<div class="form-group">
-    {!! Form::label('type', 'Type:') !!}
-    <p>{{ $payee->type }}</p>
-</div>
-
+@include('layouts.details', ['items' => [
+    'Name' => $payee->name,
+    'Type' => $payee->type ? ucfirst(strtolower($payee->type)) : null,
+    'Phone number' => $payee->phone_number ? \App\Support\PayeeMatcher::formatPhone($payee->phone_number) : null,
+    'Second phone' => $payee->phone_number_2 ? \App\Support\PayeeMatcher::formatPhone($payee->phone_number_2) : null,
+    'Third phone' => $payee->phone_number_3 ? \App\Support\PayeeMatcher::formatPhone($payee->phone_number_3) : null,
+    'Added on' => optional($payee->created_at)->format('j M Y, H:i'),
+]])

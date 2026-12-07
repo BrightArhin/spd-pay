@@ -1,36 +1,7 @@
-<!-- Id Field -->
-<div class="form-group">
-    {!! Form::label('id', 'Id:') !!}
-    <p>{{ $pVNumbers->id }}</p>
-</div>
-
-<!-- Code Field -->
-<div class="form-group">
-    {!! Form::label('code', 'Code:') !!}
-    <p>{{ $pVNumbers->code }}</p>
-</div>
-
-<!-- Increment Field -->
-<div class="form-group">
-    {!! Form::label('increment', 'Increment:') !!}
-    <p>{{ $pVNumbers->increment }}</p>
-</div>
-
-<!-- Branch Id Field -->
-<div class="form-group">
-    {!! Form::label('branch_id', 'Branch Id:') !!}
-    <p>{{ $pVNumbers->branch_id }}</p>
-</div>
-
-<!-- Created At Field -->
-<div class="form-group">
-    {!! Form::label('created_at', 'Created At:') !!}
-    <p>{{ $pVNumbers->created_at }}</p>
-</div>
-
-<!-- Updated At Field -->
-<div class="form-group">
-    {!! Form::label('updated_at', 'Updated At:') !!}
-    <p>{{ $pVNumbers->updated_at }}</p>
-</div>
-
+@include('layouts.details', ['items' => [
+    'Format' => $pVNumbers->code,
+    'Last number used' => (string) (int) $pVNumbers->increment,
+    'Bank' => optional($pVNumbers->bank)->name,
+    'Branch' => optional($pVNumbers->branch)->name,
+    'Added on' => optional($pVNumbers->created_at)->format('j M Y, H:i'),
+]])

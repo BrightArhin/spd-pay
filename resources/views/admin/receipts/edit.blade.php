@@ -1,32 +1,17 @@
 @extends('layouts.app')
 
 @section('content')
-    <ol class="breadcrumb">
-          <li class="breadcrumb-item">
-             <a href="{!! route('admin.receipts.index') !!}">Receipt</a>
-          </li>
-          <li class="breadcrumb-item active">Edit</li>
-        </ol>
-    <div class="container-fluid">
-         <div class="animated fadeIn">
-             @include('coreui-templates::common.errors')
-             <div class="row">
-                 <div class="col-lg-12">
-                      <div class="card">
-                          <div class="card-header">
-                              <i class="fa fa-edit fa-lg"></i>
-                              <strong>Edit Receipt</strong>
-                          </div>
-                          <div class="card-body">
-                              {!! Form::model($receipt, ['route' => ['admin.receipts.update', $receipt->id], 'method' => 'patch']) !!}
+    <div class="spd-page spd-form-page">
+        <a href="{{ route('admin.receipts.index') }}" class="spd-back">
+            <i class="material-icons" aria-hidden="true">arrow_back</i> Receipts
+        </a>
+        @include('layouts.page_header', ['title' => 'Edit receipt'])
+        @include('layouts.form_errors')
 
-                              @include('admin.receipts.fields')
-
-                              {!! Form::close() !!}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-         </div>
+        <section class="spd-form-card">
+            {!! Form::model($receipt, ['route' => ['admin.receipts.update', $receipt->id], 'method' => 'patch']) !!}
+                @include('admin.receipts.fields')
+            {!! Form::close() !!}
+        </section>
     </div>
 @endsection

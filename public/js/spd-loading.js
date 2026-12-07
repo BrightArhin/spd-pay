@@ -256,8 +256,15 @@
      * A request started by a button that sends data (POST/PUT/PATCH/DELETE) blocks the page; anything else
      * (searches, paging, dropdowns filling in) only shows the top bar.
      */
+    function typing() {
+        var a = document.activeElement;
+        return !!a && (a.tagName === 'TEXTAREA' || a.isContentEditable
+            || (a.tagName === 'INPUT' && !/^(button|submit|reset|checkbox|radio|file|image|hidden)$/i.test(a.type)));
+    }
+
     function startRequest(method, url) {
-        var el = takeTrigger();
+        // Look-ups fired while someone types (payee or code search) never block the page or steal focus.
+        var el = typing() ? null : takeTrigger();
         var ignored = el && el.closest('[data-no-loader]');
         if (ignored) el = null;
         busy(el);

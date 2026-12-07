@@ -1,48 +1,8 @@
-<!-- Id Field -->
-<div class="form-group">
-    {!! Form::label('id', 'Id:') !!}
-    <p>{{ $chequeRecieval->id }}</p>
-</div>
-
-<!-- Receipient Name Field -->
-<div class="form-group">
-    {!! Form::label('receipient_name', 'Receipient Name:') !!}
-    <p>{{ $chequeRecieval->receipient_name }}</p>
-</div>
-
-<!-- Phone Number Field -->
-<div class="form-group">
-    {!! Form::label('phone_number', 'Phone Number:') !!}
-    <p>{{ $chequeRecieval->phone_number }}</p>
-</div>
-
-<!-- Receipt Number Field -->
-<div class="form-group">
-    {!! Form::label('receipt_number', 'Receipt Number:') !!}
-    <p>{{ $chequeRecieval->receipt_number }}</p>
-</div>
-
-<!-- Transaction Id Field -->
-<div class="form-group">
-    {!! Form::label('transaction_id', 'Transaction Id:') !!}
-    <p>{{ $chequeRecieval->transaction_id }}</p>
-</div>
-
-<!-- Date Received Field -->
-<div class="form-group">
-    {!! Form::label('date_received', 'Date Received:') !!}
-    <p>{{ $chequeRecieval->date_received }}</p>
-</div>
-
-<!-- Created At Field -->
-<div class="form-group">
-    {!! Form::label('created_at', 'Created At:') !!}
-    <p>{{ $chequeRecieval->created_at }}</p>
-</div>
-
-<!-- Updated At Field -->
-<div class="form-group">
-    {!! Form::label('updated_at', 'Updated At:') !!}
-    <p>{{ $chequeRecieval->updated_at }}</p>
-</div>
-
+@include('layouts.details', ['items' => [
+    'Collected by' => $chequeRecieval->recipient_name,
+    'Phone number' => $chequeRecieval->phone_number,
+    'Receipt number' => $chequeRecieval->receipt_number,
+    'Transaction' => $chequeRecieval->transcode,
+    'Date collected' => $chequeRecieval->date_received ? \Illuminate\Support\Carbon::parse($chequeRecieval->date_received)->format('j M Y') : null,
+    'Recorded on' => optional($chequeRecieval->created_at)->format('j M Y, H:i'),
+]])

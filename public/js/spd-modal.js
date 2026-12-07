@@ -122,6 +122,8 @@
         if (event.origin !== window.location.origin || !$modal || event.source !== $frame[0].contentWindow) return;
         var data = event.data || {};
         if (data.spd === 'size') {
+            // The page inside reports its size once its form is ready: no need to wait for every font and image.
+            if (state.url && frameWindow() && frameWindow().location.pathname === state.url.pathname) setLoading(false);
             var max = window.innerHeight - 150;
             $frame.css('height', Math.min(Math.max(data.height, 120), max) + 'px');
             $modal.find('.modal-dialog').toggleClass('spd-modal--wide', !!data.wide);
