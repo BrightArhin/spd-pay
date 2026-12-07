@@ -39,10 +39,12 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     @yield('css')
     <link rel="stylesheet" href="{{asset('css/spd-tokens.css')}}">
+    <link rel="stylesheet" href="{{ asset('plugins/flatpickr/flatpickr.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/spd-app.css') }}?v={{ @filemtime(public_path('css/spd-app.css')) }}">
 
 
 
+<link rel="stylesheet" href="{{ asset('css/spd-loading.css') }}?v={{ @filemtime(public_path('css/spd-loading.css')) }}">
 </head>
 @php $spdEmbed = request()->boolean('modal') || request()->header('Sec-Fetch-Dest') === 'iframe'; @endphp
 <body class="app {{ $spdEmbed ? 'spd-embed' : 'header-fixed sidebar-fixed aside-menu-fixed sidebar-lg-show' }}">
@@ -171,6 +173,7 @@
 </body>
 <!-- jQuery 3.1.1 -->
 <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+<script src="{{ asset('js/spd-loading.js') }}?v={{ @filemtime(public_path('js/spd-loading.js')) }}"></script>
 <script src="{{asset('js/jQuery.print.js')}}"></script>
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.22/pdfmake.min.js"></script>
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js"></script>
@@ -193,6 +196,8 @@
 <script src="{{asset('js/printThis.js')}}"></script>
 <script src="{{ asset('js/spd-table-search.js') }}?v={{ @filemtime(public_path('js/spd-table-search.js')) }}"></script>
 <script src="{{ asset('js/spd-list.js') }}?v={{ @filemtime(public_path('js/spd-list.js')) }}"></script>
+<script src="{{ asset('plugins/flatpickr/flatpickr.min.js') }}"></script>
+<script src="{{ asset('js/spd-datepicker.js') }}?v={{ @filemtime(public_path('js/spd-datepicker.js')) }}"></script>
 @php $spdModalJs = $spdEmbed ? 'js/spd-modal-frame.js' : 'js/spd-modal.js'; @endphp
 <script src="{{ asset($spdModalJs) }}?v={{ @filemtime(public_path($spdModalJs)) }}"></script>
 {{-- Welcome tour: on the dashboard the first time someone signs in, or when they ask for it (?tour=1). --}}

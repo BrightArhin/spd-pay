@@ -8,6 +8,8 @@ use Yajra\DataTables\EloquentDataTable;
 
 class BankDataTable extends DataTable
 {
+    private const CHIPS_SHOWN = 3;
+
     /**
      * Build DataTable class.
      *
@@ -22,8 +24,49 @@ class BankDataTable extends DataTable
             ->editColumn('name', function ($bank) {
                 return '<a class="spd-cell-link" href="' . route('admin.banks.setup', $bank->id) . '">' . e($bank->name) . '</a>';
             })
+            ->addColumn('branch_list', function ($bank) {
+                return $this->chips($bank, $bank->branches->sortBy('name')->pluck('name'), 'branches');
+            })
+            ->addColumn('account_list', function ($bank) {
+                return $this->chips($bank, $bank->accounts->sortBy('account_number')->pluck('account_number'), 'accounts', 'spd-chip--mono');
+            })
+            ->addColumn('contact_list', function ($bank) {
+                return $this->chips($bank, $bank->contacts->sortBy('email')->pluck('email')->unique()->values(), 'contacts');
+            })
+            ->filterColumn('branch_list', function ($query, $keyword) {
+                $query->whereHas('branches', function ($q) use ($keyword) { $q->where('branches.name', 'like', '%' . $keyword . '%'); });
+            })
+            ->filterColumn('account_list', function ($query, $keyword) {
+                $query->whereHas('accounts', function ($q) use ($keyword) { $q->where('account_number', 'like', '%' . $keyword . '%'); });
+            })
+            ->filterColumn('contact_list', function ($query, $keyword) {
+                $query->whereHas('contacts', function ($q) use ($keyword) { $q->where('email', 'like', '%' . $keyword . '%'); });
+            })
             ->addColumn('action', 'admin.banks.datatables_actions')
-            ->rawColumns(['name', 'action']);
+            ->rawColumns(['name', 'branch_list', 'account_list', 'contact_list', 'action']);
+    }
+
+    /**
+     * The first few names as chips, then "+N more" linking to the bank's setup page.
+     * Hidden commas keep exports and prints readable ("Ridge, Accra Main").
+     */
+    private function chips($bank, $items, string $what, string $extra = ''): string
+    {
+        $setup = route('admin.banks.setup', $bank->id);
+        if ($items->isEmpty()) {
+            return '<a class="spd-chips__none" href="' . $setup . '">No ' . $what . ' yet</a>';
+        }
+        $sep = '<span class="spd-chips__sep">, </span>';
+        $html = $items->take(self::CHIPS_SHOWN)->map(function ($text) use ($extra) {
+            return '<span class="spd-chip ' . $extra . '" title="' . e($text) . '">' . e($text) . '</span>';
+        })->implode($sep);
+        $rest = $items->count() - self::CHIPS_SHOWN;
+        if ($rest > 0) {
+            $html .= $sep . '<a class="spd-chip spd-chip--more" href="' . $setup . '" title="'
+                . e($items->slice(self::CHIPS_SHOWN)->implode(', ')) . '">+' . $rest . ' more</a>';
+        }
+
+        return '<div class="spd-chips">' . $html . '</div>';
     }
 
     /**
@@ -34,7 +77,11 @@ class BankDataTable extends DataTable
      */
     public function query(Bank $model)
     {
-        return $model->newQuery()->withCount(['branches', 'accounts', 'contacts']);
+        return $model->newQuery()->with([
+            'branches:branches.id,branches.name',
+            'accounts:id,bank_id,account_number',
+            'contacts:id,bank_id,email',
+        ]);
     }
 
     /**
@@ -71,9 +118,9 @@ class BankDataTable extends DataTable
     {
         return [
             'name',
-            'branches_count' => ['title' => 'Branches', 'searchable' => false, 'className' => 'text-right'],
-            'accounts_count' => ['title' => 'Accounts', 'searchable' => false, 'className' => 'text-right'],
-            'contacts_count' => ['title' => 'Contacts', 'searchable' => false, 'className' => 'text-right'],
+            'branch_list' => ['title' => 'Branches', 'orderable' => false],
+            'account_list' => ['title' => 'Accounts', 'orderable' => false],
+            'contact_list' => ['title' => 'Contacts', 'orderable' => false],
         ];
     }
 

@@ -148,8 +148,13 @@ class BankController extends AppBaseController
     {
         $branch = Branch::findOrFail($request->branch_id);
 
-        $branch_accounts = $branch->accounts()->get();
-        $branch_references = $branch->references()->get();
+        // A branch name (e.g. "Accra Main") is shared by several banks: only offer the chosen bank's accounts.
+        $branch_accounts = $branch->accounts()
+            ->when($request->filled('bank_id'), function ($q) use ($request) { $q->where('bank_id', (int) $request->bank_id); })
+            ->get();
+        $branch_references = $branch->references()
+            ->when($request->filled('bank_id'), function ($q) use ($request) { $q->where('bank_id', (int) $request->bank_id); })
+            ->get();
 
         return response()->json(['success' => ['bank_accounts' => $branch_accounts, 'references' => $branch_references]]);
     }
@@ -158,6 +163,7 @@ class BankController extends AppBaseController
     {
         $reference = References::where('code',$request->reference)
             ->where('branch_id',$request->branch_id)
+            ->when($request->filled('bank_id'), function ($q) use ($request) { $q->where('bank_id', (int) $request->bank_id); })
             ->first();
         $financialYear = FinancialYear::latest('id')->first();
         if (!$reference || !$financialYear) {

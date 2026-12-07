@@ -21,12 +21,7 @@
 
         <section class="spd-advice-bar" aria-label="Advice criteria">
             {!! Form::open(['method' => 'POST', 'route' => 'admin.bank.getBankAdvice', 'class' => 'spd-qbar', 'id' => 'advice_form']) !!}
-            <label class="spd-qbar__group spd-qbar__period" title="Period">
-                <i class="material-icons spd-qbar__icon" aria-hidden="true">date_range</i>
-                {!! Form::date('from', null, ['id' => 'from', 'required', 'aria-label' => 'From date']) !!}
-                <span class="spd-qbar__sep" aria-hidden="true">&ndash;</span>
-                {!! Form::date('to', null, ['id' => 'to', 'required', 'aria-label' => 'To date']) !!}
-            </label>
+            @include('layouts.date_range', ['fromId' => 'from', 'toId' => 'to', 'label' => 'Cheque dates', 'placeholder' => 'Cheque dates'])
             <label class="spd-qbar__group" title="Bank">
                 <i class="material-icons spd-qbar__icon" aria-hidden="true">account_balance</i>
                 {!! Form::select('bank', $banks, '', ['placeholder' => 'Bank', 'id' => 'bank', 'aria-label' => 'Bank']) !!}
@@ -54,7 +49,7 @@
         <div class="spd-advice-empty" id="advice_empty">
             <i class="material-icons" aria-hidden="true">article</i>
             <strong>Your advice letter will appear here</strong>
-            <span>Pick the period, bank account and reference above, then select Generate.</span>
+            <span>Pick the cheque dates, bank account and reference above, then select Generate advice.</span>
         </div>
 
         <section class="spd-advice-preview">
@@ -179,7 +174,7 @@
                 $.ajax({
                     type: "POST",
                     url: '/admin/getBankAccounts',
-                    data: {branch_id},
+                    data: {branch_id, bank_id: $('#bank').val()},
                     success: (response) => {
                         if (response.hasOwnProperty('success')) {
 
@@ -306,8 +301,12 @@
                 const is_online = $('input[name="is_online"]:checked').val()
 
                 from = $('#from').val()
-                to = $('#to').val()
-                if (Date.parse(from) > Date.parse(to)) {
+                to = $('#to').val() || from
+                if (!from) {
+                    $("#errors").text("Choose the cheque dates to include.");
+                    $('#errors').show()
+                    $('.spd-range__input').trigger('click')
+                } else if (Date.parse(from) > Date.parse(to)) {
 
                     $("#errors").text("The EndDate cannot be less than the StartDate");
                     $('#errors').show()
@@ -320,7 +319,7 @@
                     $.ajax({
                         type: "POST",
                         url: '/admin/getReferenceCode',
-                        data: {branch_id,reference},
+                        data: {branch_id, reference, bank_id: bank},
                         success: (response)=>{
                           const {advice_reference,reference} = response.success
                             refcode = advice_reference

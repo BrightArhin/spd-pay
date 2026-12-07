@@ -165,7 +165,7 @@
                 $.ajax({
                     type: "POST",
                     url: '/admin/getBankAccounts',
-                    data: {branch_id},
+                    data: {branch_id, bank_id: $('#bank_id').val()},
                     success: (response) => {
                         if (response.hasOwnProperty('success')) {
 

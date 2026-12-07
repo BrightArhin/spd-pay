@@ -68,15 +68,10 @@
                 <label class="spd-qbar__group spd-qbar__period" title="As at">
                     <i class="material-icons spd-qbar__icon" aria-hidden="true">event</i>
                     <span class="spd-qbar__label">As at</span>
-                    <input type="date" name="date" value="{{ $filters['date'] }}" max="{{ $today->toDateString() }}" aria-label="As at date" data-autosubmit>
+                    <input type="date" name="date" value="{{ $filters['date'] }}" max="{{ $today->toDateString() }}" aria-label="As at date" data-autosubmit data-spd-date>
                 </label>
             @else
-                <label class="spd-qbar__group spd-qbar__period" title="Period">
-                    <i class="material-icons spd-qbar__icon" aria-hidden="true">date_range</i>
-                    <input type="date" name="from" value="{{ $filters['from'] }}" aria-label="From date">
-                    <span class="spd-qbar__sep" aria-hidden="true">&ndash;</span>
-                    <input type="date" name="to" value="{{ $filters['to'] }}" aria-label="To date">
-                </label>
+                @include('layouts.date_range', ['from' => $filters['from'], 'to' => $filters['to'], 'autosubmit' => true])
             @endif
 
             <label class="spd-qbar__group" title="Bank">

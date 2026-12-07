@@ -51,12 +51,7 @@
                     @endforeach
                 </select>
             </label>
-            <label class="spd-qbar__group spd-qbar__period" title="Period">
-                <i class="material-icons spd-qbar__icon" aria-hidden="true">date_range</i>
-                <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" aria-label="From date">
-                <span class="spd-qbar__sep" aria-hidden="true">&ndash;</span>
-                <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" aria-label="To date">
-            </label>
+            @include('layouts.date_range', ['from' => $filters['from'] ?? '', 'to' => $filters['to'] ?? '', 'autosubmit' => true])
             <button type="submit" class="btn btn-primary spd-qbar__go"><i class="material-icons" aria-hidden="true">filter_list</i> Filter</button>
             @if($filtered)
                 <a href="{{ route('audits.index') }}" class="spd-audit__clear">Clear</a>
@@ -140,7 +135,7 @@
                     if (el.name && !el.value) el.disabled = true;
                 });
             });
-            Array.prototype.forEach.call(form.querySelectorAll('select, input[type=date]'), function (el) {
+            Array.prototype.forEach.call(form.querySelectorAll('select, input[type=date], [data-autosubmit]'), function (el) {
                 el.addEventListener('change', function () { form.requestSubmit ? form.requestSubmit() : form.submit(); });
             });
         })();

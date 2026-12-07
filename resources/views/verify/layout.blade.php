@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/spd-tokens.css') }}">
     <link rel="stylesheet" href="{{ asset('css/spd-verify.css') }}?v={{ @filemtime(public_path('css/spd-verify.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/spd-loading.css') }}?v={{ @filemtime(public_path('css/spd-loading.css')) }}">
 </head>
 <body class="vf">
     <header class="vf-top">
@@ -25,5 +26,6 @@
     <footer class="vf-foot">
         Questions about an advice or receipt? Call the SPD Cash Office on 233-302-661236 or email info.spd@cocobod.gh.
     </footer>
+<script src="{{ asset('js/spd-loading.js') }}?v={{ @filemtime(public_path('js/spd-loading.js')) }}"></script>
 </body>
 </html>
