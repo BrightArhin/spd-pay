@@ -120,7 +120,11 @@ class Account_BalanceController extends AppBaseController
             return redirect(route('admin.accountBalances.index'));
         }
 
-        return view('admin.account__balances.edit')->with('accountBalance', $accountBalance);
+        $banks = Bank::get()->pluck('name', 'id');
+        $currentBranch = $accountBalance->branch()->first();
+        $currentAccount = $accountBalance->bank_account()->first();
+
+        return view('admin.account__balances.edit', compact('accountBalance', 'banks', 'currentBranch', 'currentAccount'));
     }
 
     /**
@@ -140,6 +144,12 @@ class Account_BalanceController extends AppBaseController
 
             return redirect(route('admin.accountBalances.index'));
         }
+
+        $request->validate([
+            'trans_type' => 'nullable|in:' . implode(',', array_merge([AccountLedger::INITIAL_DEPOSIT], array_keys(AccountLedger::SIGNS))),
+            'bank_account' => 'nullable|integer|exists:bank_accounts,id',
+            'amount' => 'nullable|numeric|min:0',
+        ]);
 
         $oldAccount = (int) $accountBalance->bank_account;
         // Running balances are derived, never taken from the form. Blank fields keep their value.

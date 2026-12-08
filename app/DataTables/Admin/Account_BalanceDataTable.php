@@ -7,6 +7,7 @@ use App\Models\Admin\Bank;
 use App\Models\Admin\BankAccount;
 use App\Models\Admin\Branch;
 use App\Models\Admin\Transaction;
+use App\Services\AccountLedger;
 use App\Support\BalanceSettings;
 use Carbon\Carbon;
 use Yajra\DataTables\Services\DataTable;
@@ -38,13 +39,8 @@ class Account_BalanceDataTable extends DataTable
                 return $account_balance->created_at ? $account_balance->created_at->isoFormat('DD MMM YYYY') : '';
             })
             ->editColumn('trans_type', function ($account_balance) {
-                $labels = [
-                    'INITIAL DEPOSIT' => ['Opening balance', 'green'], 'FUNDS_TRANSFER' => ['Funds transfer', 'neutral'],
-                    'TRANSFER_CREDIT' => ['Transfer in', 'green'], 'INTEREST' => ['Interest', 'green'],
-                    'RECEIPTS' => ['Receipts', 'green'], 'CHARGES' => ['Charges', 'red'],
-                    'TRANSFER_DEBIT' => ['Payment', 'red'], 'ADVICE_PAYMENTS' => ['Advice payments', 'red'],
-                ];
-                [$label, $tone] = $labels[$account_balance->trans_type] ?? [$account_balance->trans_type, 'neutral'];
+                $label = AccountLedger::label($account_balance->trans_type);
+                $tone = AccountLedger::tone($account_balance->trans_type);
                 if (!BalanceSettings::includes((string) $account_balance->trans_type)) {
                     return '<span class="spd-pill spd-pill--muted">' . e($label) . '</span><span class="spd-not-counted" title="Excluded in Balance settings">not counted</span>';
                 }

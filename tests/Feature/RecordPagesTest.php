@@ -78,6 +78,29 @@ class RecordPagesTest extends TestCase
         }
     }
 
+    public function test_ledger_entry_types_use_the_same_plain_names_everywhere(): void
+    {
+        $admin = User::whereHas('role', function ($q) { $q->where('name', 'Admin'); })->firstOrFail();
+        $bank = $this->row('banks', ['name' => 'Names Test Bank']);
+        $branch = $this->row('branches', ['name' => 'Names Test Branch']);
+        $account = $this->row('bank_accounts', ['bank_id' => $bank, 'branch_id' => $branch, 'account_number' => 'NT-0001']);
+        $entry = $this->row('account_balances', ['trans_type' => 'TRANSFER_DEBIT', 'amount' => 20, 'prev_balance' => 0, 'current_balance' => -20,
+            'bank_account' => $account, 'bank' => $bank, 'branch' => $branch]);
+        $this->actingAs($admin);
+
+        $create = $this->get(route('admin.accountBalances.create'))->assertOk();
+        $create->assertSeeInOrder(['Entry type', 'Opening balance', 'Transfer in', 'Interest', 'Receipts', 'Bank charges', 'Other payment']);
+        $create->assertDontSee('Initial Deposit')->assertDontSee('Funds Transfer')->assertDontSee('Trans Type');
+
+        $edit = $this->get(route('admin.accountBalances.edit', $entry))->assertOk()->assertSee('NT-0001')->assertSee('Names Test Branch');
+        $this->assertMatchesRegularExpression('/value="TRANSFER_DEBIT"[^>]*\sselected\s*>Other payment</', $edit->getContent());
+        $this->get(route('admin.accountBalances.show', $entry))->assertOk()->assertSee('Other payment');
+
+        $this->patch(route('admin.accountBalances.update', $entry), ['trans_type' => 'NOT_A_TYPE'])->assertSessionHasErrors('trans_type');
+        $this->patch(route('admin.accountBalances.update', $entry), ['trans_type' => 'CHARGES', 'bank_account' => $account])->assertRedirect();
+        $this->assertSame('CHARGES', DB::table('account_balances')->where('id', $entry)->value('trans_type'));
+    }
+
     public function test_sign_in_support_pages_use_the_new_design(): void
     {
         $this->get(route('password.request'))->assertOk()->assertSee('Forgot your password?')->assertSee('auth__panel', false);

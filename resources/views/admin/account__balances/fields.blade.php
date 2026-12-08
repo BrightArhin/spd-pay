@@ -1,26 +1,30 @@
-<!-- Trans Type Field -->
+<!-- Entry Type Field -->
 <div class="form-group col-sm-6">
-    {!! Form::label('trans_type', 'Trans Type:') !!}
-    <select name="trans_type" id="trans_type" class="form-control" required >
+    {!! Form::label('trans_type', 'Entry type:') !!}
+    @php($currentType = old('trans_type', isset($accountBalance) ? $accountBalance->trans_type : ''))
+    <select name="trans_type" id="trans_type" class="form-control" required aria-describedby="trans_type_hint">
         <option value="">Select</option>
-        <option value="INITIAL DEPOSIT">Initial Deposit</option>
-        <option value="INTEREST">Interest</option>
-        <option value="FUNDS_TRANSFER">Funds Transfer</option>
-        <option value="CHARGES">Charges</option>
-        <option value="RECEIPTS">Receipts</option>
-        <option value="TRANSFER_DEBIT">Payment</option>
+        @foreach(\App\Services\AccountLedger::MANUAL_TYPES as $type)
+            <option value="{{ $type }}" title="{{ \App\Services\AccountLedger::LABELS[$type][2] }}" @if($currentType === $type) selected @endif>{{ \App\Services\AccountLedger::label($type) }}</option>
+        @endforeach
+        @if($currentType && !in_array($currentType, \App\Services\AccountLedger::MANUAL_TYPES, true) && isset(\App\Services\AccountLedger::LABELS[$currentType]))
+            <option value="{{ $currentType }}" selected>{{ \App\Services\AccountLedger::label($currentType) }}</option>
+        @endif
     </select>
+    <small class="form-text text-muted" id="trans_type_hint">{{ $currentType ? (\App\Services\AccountLedger::LABELS[$currentType][2] ?? '') : '' }}</small>
 </div>
 
 <!-- Bank Account Id Field -->
 <div class="form-group col-sm-6">
     {!! Form::label('bank', 'Bank:') !!}
-    {!! Form::select('bank', $banks, '', ['class' => 'form-control', 'placeholder'=>'Select', "id"=>"bank",'required']) !!}
+    {!! Form::select('bank', $banks, null, ['class' => 'form-control', 'placeholder'=>'Select', "id"=>"bank",'required']) !!}
 </div>
 
 <div class="form-group col-sm-6" id="bank_branch">
     {!! Form::label('branch', 'Bank Branch:') !!}
-    <select name="branch" id="branch" class="form-control" required></select>
+    <select name="branch" id="branch" class="form-control" required>
+        @if(!empty($currentBranch))<option value="{{ $currentBranch->id }}" selected>{{ $currentBranch->name }}</option>@endif
+    </select>
 </div>
 <!--<div style="display:none" id="fund_transfer">
     <div class="form-group col-sm-6">
@@ -47,7 +51,9 @@
 <div class="form-group col-sm-6" id="account">
 
     {!! Form::label('bank_account', 'Bank Account :') !!}
-    <select name="bank_account" id="bank_account" class="form-control" required></select>
+    <select name="bank_account" id="bank_account" class="form-control" required>
+        @if(!empty($currentAccount))<option value="{{ $currentAccount->id }}" selected>{{ $currentAccount->account_number }}</option>@endif
+    </select>
 </div>
 
 
@@ -63,7 +69,7 @@
 
 <div class="form-group col-sm-6">
     {!! Form::label('remark', 'Remark:') !!}
-    {!! Form::textArea('remark', null, ['class' => 'form-control','required','rows'=>5, 'placeholder'=>'Enter a remark' ]) !!}
+    {!! Form::textArea('remark', isset($accountBalance) ? $accountBalance->description : null, ['class' => 'form-control','required','rows'=>5, 'placeholder'=>'Enter a remark' ]) !!}
 </div>
 
 <!-- Submit Field -->
@@ -89,10 +95,14 @@
 
            $('#trans_type').change(function () {
                let trans_type = $('#trans_type').val()
-               $('#account_b_create').trigger('reset')
-               $('#trans_type').val(trans_type)
-               $('#branch').html('')
-               $('#bank_account').html('')
+               $('#trans_type_hint').text($('#trans_type option:selected').attr('title') || '')
+               // Only a new entry starts over; editing keeps the chosen bank account.
+               if ($('#account_b_create').length) {
+                   $('#account_b_create').trigger('reset')
+                   $('#trans_type').val(trans_type)
+                   $('#branch').html('')
+                   $('#bank_account').html('')
+               }
                // $('#s_branch').html('')
                // $('#s_bank_account').html('')
                // $('#d_branch').html('')

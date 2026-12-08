@@ -12,8 +12,8 @@ class BalanceSettings
 {
     /** trans_type => [setting key, label, help text] */
     public const CONFIGURABLE = [
-        'INTEREST' => ['balance.include_interest', 'Interest', 'Interest credited by the bank'],
-        'CHARGES' => ['balance.include_charges', 'Bank charges', 'Fees and charges debited by the bank'],
+        'INTEREST' => ['balance.include_interest', 'Interest', 'Interest paid by the bank'],
+        'CHARGES' => ['balance.include_charges', 'Bank charges', 'Fees and charges taken by the bank'],
         'RECEIPTS' => ['balance.include_receipts', 'Receipts', 'Money received and receipted by SPD'],
     ];
 

@@ -14,11 +14,9 @@
         FINANCE_SIGNED: ['Finance signed', 'green'], ADVICE_SENT: ['Advice sent', 'green'],
         SMS_SENT: ['SMS sent', 'green'], COMPLETED: ['Completed', 'green'], CANCELLED: ['Cancelled', 'red'],
         CHEQUE: ['Cheque', 'neutral'], CASH: ['Cash', 'neutral'],
-        STAFF: ['Staff', 'neutral'], COMPANY: ['Company', 'neutral'], INDIVIDUAL: ['Individual', 'neutral'], ORGANIZATION: ['Organisation', 'neutral'],
-        'INITIAL DEPOSIT': ['Initial deposit', 'green'], INTEREST: ['Interest', 'green'], RECEIPTS: ['Receipts', 'green'],
-        TRANSFER_CREDIT: ['Transfer in', 'green'], FUNDS_TRANSFER: ['Funds transfer', 'neutral'],
-        CHARGES: ['Charges', 'red'], ADVICE_PAYMENTS: ['Advice payments', 'red'], TRANSFER_DEBIT: ['Transfer out', 'red']
+        STAFF: ['Staff', 'neutral'], COMPANY: ['Company', 'neutral'], INDIVIDUAL: ['Individual', 'neutral'], ORGANIZATION: ['Organisation', 'neutral']
     };
+    $.extend(SPD_ENUMS, @json(\App\Services\AccountLedger::pills()));
 
     $.extend(true, $.fn.dataTable.defaults, {
         // Columns size to their content; wide tables scroll inside .spd-table-scroll.

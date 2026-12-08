@@ -8,13 +8,13 @@
 <h4>Adding an entry yourself</h4>
 <ol class="guide-steps">
     <li>Click <b class="ui">New entry</b>.</li>
-    <li>Choose the <b class="ui">Trans Type</b>:
+    <li>Choose the <b class="ui">Entry type</b>:
         <ul>
-            <li><b>Initial Deposit</b>: the opening balance of an account. This sets the balance.</li>
-            <li><b>Interest</b>: interest paid by the bank (adds to the balance).</li>
-            <li><b>Charges</b>: bank fees and charges (takes away from the balance).</li>
-            <li><b>Funds Transfer</b>: money moved into this account (adds).</li>
-            <li><b>Payment</b>: money paid out that isn't on a bank advice (takes away).</li>
+            <li><b>Opening balance</b>: the balance the account starts with. This replaces the balance, so use it only once per account.</li>
+            <li><b>Transfer in</b>: money moved into this account (adds).</li>
+            <li><b>Interest</b>: interest paid by the bank (adds).</li>
+            <li><b>Bank charges</b>: fees and charges taken by the bank (takes away).</li>
+            <li><b>Other payment</b>: money paid out that isn't on a bank advice (takes away).</li>
         </ul>
     </li>
     <li>Choose the <b class="ui">Bank</b>, <b class="ui">Bank Branch</b> and <b class="ui">Bank Account</b>, type the <b class="ui">Amount</b> and a <b class="ui">Remark</b> that explains it, and save.</li>

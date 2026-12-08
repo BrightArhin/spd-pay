@@ -1,5 +1,5 @@
 @include('layouts.details', ['items' => [
-    'Type' => ucwords(strtolower(str_replace('_', ' ', $accountBalance->trans_type))),
+    'Type' => \App\Services\AccountLedger::label($accountBalance->trans_type),
     'Amount' => 'GH¢ ' . number_format((float) $accountBalance->amount, 2),
     'Balance before' => 'GH¢ ' . number_format((float) $accountBalance->prev_balance, 2),
     'Balance after' => 'GH¢ ' . number_format((float) $accountBalance->current_balance, 2),

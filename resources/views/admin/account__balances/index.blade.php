@@ -4,7 +4,7 @@
     <div class="spd-page">
         @include('layouts.page_header', [
             'title' => 'Account balances',
-            'subtitle' => 'Deposits, transfers, receipts and charges against each bank account.',
+            'subtitle' => 'Opening balances, transfers, interest, receipts, charges and payments for each bank account.',
             'action' => ['label' => 'New entry', 'href' => route('admin.accountBalances.create')],
         ])
 

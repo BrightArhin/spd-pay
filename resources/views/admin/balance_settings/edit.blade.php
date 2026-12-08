@@ -32,7 +32,7 @@
                 <p>
                     Entries that aren't counted are still recorded and listed, but leave the balance unchanged.
                     Saving recalculates every account's running balance with the new rules.
-                    Opening balances, funds transfers, payments and advice payments always count.
+                    Opening balances, transfers in, other payments and advice payments always count.
                 </p>
             </div>
 

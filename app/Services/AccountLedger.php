@@ -31,6 +31,40 @@ class AccountLedger
     ];
 
     /**
+     * The names users see for each trans_type: [label, pill tone, what it means].
+     * Stored codes never change; only these labels do.
+     */
+    public const LABELS = [
+        self::INITIAL_DEPOSIT => ['Opening balance', 'green', 'Sets the account balance to this amount'],
+        'FUNDS_TRANSFER' => ['Transfer in', 'green', 'Money moved into this account'],
+        'TRANSFER_CREDIT' => ['Transfer in', 'green', 'Money moved into this account'],
+        'INTEREST' => ['Interest', 'green', 'Interest paid by the bank'],
+        'RECEIPTS' => ['Receipts', 'green', 'Money received and receipted by SPD'],
+        'CHARGES' => ['Bank charges', 'red', 'Fees and charges taken by the bank'],
+        'TRANSFER_DEBIT' => ['Other payment', 'red', 'Money paid out that is not on a bank advice'],
+        'ADVICE_PAYMENTS' => ['Advice payments', 'red', 'Paid out on a bank advice'],
+    ];
+
+    /** Types offered on the New entry form, in display order. */
+    public const MANUAL_TYPES = [self::INITIAL_DEPOSIT, 'FUNDS_TRANSFER', 'INTEREST', 'RECEIPTS', 'CHARGES', 'TRANSFER_DEBIT'];
+
+    public static function label(?string $type): string
+    {
+        return self::LABELS[$type][0] ?? ucwords(strtolower(str_replace('_', ' ', (string) $type)));
+    }
+
+    public static function tone(?string $type): string
+    {
+        return self::LABELS[$type][1] ?? 'neutral';
+    }
+
+    /** trans_type => [label, tone], for the table pills in datatables_js. */
+    public static function pills(): array
+    {
+        return array_map(function ($l) { return [$l[0], $l[1]]; }, self::LABELS);
+    }
+
+    /**
      * Pure replay of ledger entries.
      *
      * @param iterable $entries objects/arrays with trans_type and amount, in chronological order
