@@ -3,7 +3,7 @@
 @section('title', 'Sign in')
 
 @section('form')
-    <form action="{{ url('/login') }}" method="POST" class="auth__form" novalidate>
+    <form action="{{ url('/login') }}" method="POST" class="auth__form" novalidate data-loader="button">
         @csrf
         <a href="{{ url('/') }}" class="auth__back">
             <span aria-hidden="true">&larr;</span> Back to home

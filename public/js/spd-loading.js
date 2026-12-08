@@ -10,6 +10,8 @@
  *  - A form that is already submitting can't be submitted again (no double payments or duplicate records).
  *
  * Opt out with data-no-loader on a button, link or form.
+ * data-loader="button" on a form or button: spin the button only, no full-page cover (sign in, look-ups, searches).
+ * data-loader-text="Sending…" on a form or button: the words shown on the cover.
  */
 (function () {
     'use strict';
@@ -103,6 +105,22 @@
     }
     function formText(method) {
         return method === 'DELETE' ? 'Deleting…' : 'Saving…';
+    }
+
+    /** The nearest data-loader / data-loader-text setting for a button or form (a button's own form counts too). */
+    function setting(el, attr) {
+        while (el && el.nodeType === 1) {
+            var holder = el.closest('[' + attr + ']');
+            if (holder) return holder.getAttribute(attr);
+            el = el.form && el.form !== el ? el.form : null;
+        }
+        return null;
+    }
+    function buttonOnly(form, submitter) {
+        return setting(submitter, 'data-loader') === 'button' || setting(form, 'data-loader') === 'button';
+    }
+    function coverText(form, submitter, fallback) {
+        return setting(submitter, 'data-loader-text') || setting(form, 'data-loader-text') || fallback;
     }
 
     /* ---------- busy buttons ---------- */
@@ -211,7 +229,8 @@
             startBar();
             var newTab = form.target === '_blank' || (submitter && submitter.getAttribute('formtarget') === '_blank');
             var method = methodOf(form, submitter);
-            var unblockForm = method !== 'GET' && !newTab ? block(formText(method), 15000) : function () {};
+            var unblockForm = method !== 'GET' && !newTab && !buttonOnly(form, submitter)
+                ? block(coverText(form, submitter, formText(method)), 15000) : function () {};
             // If the page is still here later (e.g. the reply was a file download), let the form be used again.
             setTimeout(function () { if (document.contains(form)) { form.removeAttribute('data-spd-submitting'); stopBar(); unblockForm(); } }, 15000);
             if (newTab) {
@@ -243,10 +262,11 @@
     HTMLFormElement.prototype.submit = function () {
         if (!this.hasAttribute('data-no-loader') && this.target !== '_blank') {
             this.setAttribute('data-spd-submitting', '');
-            busy(loaderTarget(submitterFor(this, null)), 15000);
+            var submitter = loaderTarget(submitterFor(this, null));
+            busy(submitter, 15000);
             startBar();
-            var method = methodOf(this, null);
-            if (method !== 'GET') block(formText(method), 15000);
+            var method = methodOf(this, submitter);
+            if (method !== 'GET' && !buttonOnly(this, submitter)) block(coverText(this, submitter, formText(method)), 15000);
         }
         return nativeSubmit.apply(this, arguments);
     };
@@ -269,7 +289,8 @@
         if (ignored) el = null;
         busy(el);
         startBar();
-        var unblockReq = el && method !== 'GET' && method !== 'HEAD' ? block('Please wait…') : null;
+        var unblockReq = el && method !== 'GET' && method !== 'HEAD' && !buttonOnly(null, el)
+            ? block(coverText(null, el, 'Please wait…')) : null;
         return function () { release(el); stopBar(); if (unblockReq) unblockReq(); };
     }
 

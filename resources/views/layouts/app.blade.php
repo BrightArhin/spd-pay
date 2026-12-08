@@ -122,7 +122,7 @@
                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                     <i class="fa fa-sign-out"></i> Sign out
                 </a>
-                <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;">
+                <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;" data-loader="button">
                     @csrf
                 </form>
             </div>

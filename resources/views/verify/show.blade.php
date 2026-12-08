@@ -81,7 +81,7 @@
                         <span>{{ $fileCheck['text'] }}</span>
                     </div>
                 @endif
-                <form method="POST" action="{{ route('advice.verify.file', $code) }}" enctype="multipart/form-data" class="vf-form vf-form--file">
+                <form method="POST" action="{{ route('advice.verify.file', $code) }}" enctype="multipart/form-data" class="vf-form vf-form--file" data-loader="button">
                     @csrf
                     <input type="file" name="file" accept="application/pdf" required aria-label="PDF file">
                     @error('file')<p class="vf-error" role="alert">{{ $message }}</p>@enderror

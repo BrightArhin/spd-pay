@@ -9,7 +9,7 @@
         @include('layouts.form_errors')
 
         <section class="spd-form-card">
-            {!! Form::open(['route' => 'admin.receipts.store' , 'id'=>'receipt_form']) !!}
+            {!! Form::open(['route' => 'admin.receipts.store' , 'id'=>'receipt_form', 'data-loader-text' => 'Saving receipt…']) !!}
                 @include('admin.receipts.fields')
             {!! Form::close() !!}
         </section>

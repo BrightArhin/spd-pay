@@ -3,7 +3,7 @@
 @section('title', 'Confirm your password')
 
 @section('form')
-    <form action="{{ route('password.confirm') }}" method="POST" class="auth__form" novalidate>
+    <form action="{{ route('password.confirm') }}" method="POST" class="auth__form" novalidate data-loader="button">
         @csrf
         <h1>Confirm your password</h1>
         <p class="auth__intro">For your security, type your password again before continuing.</p>

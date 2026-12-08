@@ -3,7 +3,7 @@
 @section('title', 'Choose a new password')
 
 @section('form')
-    <form action="{{ url('/password/reset') }}" method="POST" class="auth__form" novalidate>
+    <form action="{{ url('/password/reset') }}" method="POST" class="auth__form" novalidate data-loader="button">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <a href="{{ route('login') }}" class="auth__back"><span aria-hidden="true">&larr;</span> Back to sign in</a>

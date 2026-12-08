@@ -125,7 +125,7 @@
                                         <option value="{{ $id }}">{{ $code }}</option>
                                     @endforeach
                                 </select>
-                                <button type="button" class="btn btn-outline-primary spd-pv__btn" id="generate_pv">
+                                <button type="button" class="btn btn-outline-primary spd-pv__btn" id="generate_pv" data-loader-text="Generating PV number…">
                                     <i class="material-icons" aria-hidden="true">tag</i> Generate PV
                                 </button>
                             </div>

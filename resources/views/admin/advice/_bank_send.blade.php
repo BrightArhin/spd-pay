@@ -88,7 +88,7 @@
                         </div>
                         <div class="modal-footer spd-form-actions">
                             <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-primary" id="adv_send_submit"><i class="material-icons" aria-hidden="true">send</i> <span>Send</span></button>
+                            <button type="submit" class="btn btn-primary" id="adv_send_submit" data-loader-text="Sending to the bank…"><i class="material-icons" aria-hidden="true">send</i> <span>Send</span></button>
                         </div>
                     </form>
                 </div>

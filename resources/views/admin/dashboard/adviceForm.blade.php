@@ -20,7 +20,7 @@
         </header>
 
         <section class="spd-advice-bar" aria-label="Advice criteria">
-            {!! Form::open(['method' => 'POST', 'route' => 'admin.bank.getBankAdvice', 'class' => 'spd-qbar', 'id' => 'advice_form']) !!}
+            {!! Form::open(['method' => 'POST', 'route' => 'admin.bank.getBankAdvice', 'class' => 'spd-qbar', 'id' => 'advice_form', 'data-loader' => 'button']) !!}
             @include('layouts.date_range', ['fromId' => 'from', 'toId' => 'to', 'label' => 'Cheque dates', 'placeholder' => 'Cheque dates'])
             <label class="spd-qbar__group" title="Bank">
                 <i class="material-icons spd-qbar__icon" aria-hidden="true">account_balance</i>
@@ -58,7 +58,7 @@
                     <h2>Advice preview</h2>
                     <p><span id="advice_summary"></span> &middot; Check the letter, then submit it for the Chief Cashier's signature.</p>
                 </div>
-                <button class="btn btn-primary hide_button" id="ok">
+                <button class="btn btn-primary hide_button" id="ok" data-loader-text="Submitting for approval…">
                     <i class="material-icons" aria-hidden="true">send</i> Submit for approval
                 </button>
             </div>
