@@ -152,7 +152,7 @@ body.spd-home { overflow-x: hidden; }
 
 .hero__copy h1 {
     margin: 0;
-    font-size: clamp(2rem, 3.4vw, 3.15rem);
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: -.01em;
@@ -184,6 +184,11 @@ body.spd-home { overflow-x: hidden; }
     color: var(--spd-gold-400);
 }
 .hero__icon svg { width: 20px; height: 20px; }
+.hero__points--short { gap: 12px; margin-top: 28px; }
+.hero__points--short li { align-items: center; }
+.hero__points--short .hero__icon { width: 34px; height: 34px; border-radius: 10px; }
+.hero__points--short .hero__icon svg { width: 17px; height: 17px; }
+.hero__points--short b { font-weight: 600; }
 
 .hero__actions .btn-gold { color: var(--spd-green-950); }
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 34px; }

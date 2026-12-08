@@ -26,31 +26,27 @@
         </div>
 
         <div class="hero__copy">
-            <p class="hero__eyebrow">Payments for the Seed Production Division</p>
-            <h1 id="hero-title">Every payment, from request to bank, <em>accounted for.</em></h1>
-            <p class="hero__lead">
-                SPD PAY moves each payment through approval, signing and the bank in one place,
-                so farmers and suppliers are paid on time and every cedi can be traced.
-            </p>
+            <h1 id="hero-title">Every payment, <em>accounted for.</em></h1>
+            <p class="hero__lead">Approve, sign and pay, all in one place.</p>
 
-            <ul class="hero__points">
+            <ul class="hero__points hero__points--short">
                 <li>
                     <span class="hero__icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
                     </span>
-                    <span><b>Approved and signed online</b>Requests, sign-offs and signatures without the paper chase.</span>
+                    <span><b>Online approvals</b></span>
                 </li>
                 <li>
                     <span class="hero__icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
                     </span>
-                    <span><b>Bank advice the bank can check</b>Each letter carries a QR code, so no one can fake or change it.</span>
+                    <span><b>Verified bank advice</b></span>
                 </li>
                 <li>
                     <span class="hero__icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.9A8 8 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>
                     </span>
-                    <span><b>Payees told by SMS</b>A text the moment their cheque is ready to collect.</span>
+                    <span><b>SMS alerts to payees</b></span>
                 </li>
             </ul>
 
@@ -66,11 +62,11 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>
                 @endauth
-                <a href="{{ route('advice.verify') }}" class="hero__link">Check an advice or receipt</a>
+                <a href="{{ route('advice.verify') }}" class="hero__link">Verify a document</a>
             </div>
         </div>
 
-        <footer class="hero__foot">&copy; {{ date('Y') }} Seed Production Division, COCOBOD · For SPD staff</footer>
+        <footer class="hero__foot">&copy; {{ date('Y') }} Seed Production Division, COCOBOD</footer>
     </section>
 
     <section class="hero__art" aria-label="Illustration">
