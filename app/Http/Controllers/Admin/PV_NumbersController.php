@@ -103,9 +103,9 @@ class PV_NumbersController extends AppBaseController
             return redirect(route('admin.pVNumbers.index'));
         }
 
-        $pVNumbers = $this->pVNumbersRepository->update(['code' => trim($request->code), 'increment' => (int) $request->increment], $id);
+        $pVNumbers = $this->pVNumbersRepository->update(['increment' => (int) $request->increment], $id);
 
-        Flash::success('P V  Numbers updated successfully.');
+        Flash::success('Last PV number for ' . $pVNumbers->code . ' set to ' . $pVNumbers->increment . '.');
 
         return redirect(route('admin.pVNumbers.index'));
     }

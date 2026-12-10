@@ -20,8 +20,9 @@ class UpdatePV_NumbersRequest extends FormRequest
 
     public function rules()
     {
+        // Only the last number is changed here. The format code is set by the Admin on the bank's
+        // page, and the form shows it read-only (the browser does not send it).
         return [
-            'code' => 'required|string|max:50',
             'increment' => 'required|integer|min:0|max:99999999',
         ];
     }

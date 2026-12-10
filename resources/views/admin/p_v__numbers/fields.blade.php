@@ -5,8 +5,13 @@
 </div>
 
 <div class="form-group col-sm-6">
-    {!! Form::label('increment', 'Last Number:') !!}
-    {!! Form::number('increment', null, ['class' => 'form-control']) !!}
+    {!! Form::label('increment', 'Last PV number used:') !!}
+    {!! Form::number('increment', null, ['class' => 'form-control', 'min' => 0, 'step' => 1, 'required']) !!}
+    @isset($pVNumbers)
+        <small class="form-text text-muted">
+            The next PV gets {{ (int) $pVNumbers->increment + 1 }}. Never set it lower than a PV number already issued.
+        </small>
+    @endisset
 </div>
 
 <!-- Submit Field -->
