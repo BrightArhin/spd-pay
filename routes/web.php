@@ -74,7 +74,8 @@ Route::post(
 )->name('io_generator_builder_generate_from_file');
 */
 
-Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin'] ], function () {
+// Banks are kept by the Front Desk Cashier as well as the Admin. A bank in use can't be deleted.
+Route::group(['prefix' => 'admin','middleware'=>['auth', $frontDesk] ], function () {
     Route::resource('banks', App\Http\Controllers\Admin\BankController::class, ["as" => 'admin']);
 });
 
@@ -114,7 +115,8 @@ Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin']], function ()
 
 
 
-Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin']], function () {
+// Bank accounts are kept by the Front Desk Cashier as well as the Admin. An account in use can't be deleted.
+Route::group(['prefix' => 'admin','middleware'=>['auth', $frontDesk]], function () {
     Route::resource('bankAccounts', App\Http\Controllers\Admin\BankAccountController::class, ["as" => 'admin']);
 
 });
@@ -260,7 +262,8 @@ Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin']], function ()
 });
 
 
-Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin']], function () {
+// Bank email contacts (where bank advice is sent) are kept by the Front Desk Cashier as well as the Admin.
+Route::group(['prefix' => 'admin','middleware'=>['auth', $frontDesk]], function () {
     Route::resource('contacts', App\Http\Controllers\Admin\ContactController::class, ["as" => 'admin']);
 });
 
@@ -274,7 +277,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], functio
 
 
 
-Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
+// Reference formats are kept by the Front Desk Cashier as well as the Admin.
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', $frontDesk]], function () {
     Route::resource('references', App\Http\Controllers\Admin\ReferencesController::class, ["as" => 'admin']);
 });
 
@@ -322,7 +326,9 @@ Route::get('eReceipts','App\Http\Controllers\Admin\ReceiptController@getReceipts
 
 
 
-Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], function () {
+// A bank's page: its branches, accounts, contacts, reference formats and PV formats, kept by the
+// Front Desk Cashier as well as the Admin.
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', $frontDesk]], function () {
     $setup = 'App\Http\Controllers\Admin\BankSetupController';
     $kinds = 'accounts|contacts|references|pvs';
     Route::get('banks/{bank}/setup', "$setup@show")->name('admin.banks.setup');

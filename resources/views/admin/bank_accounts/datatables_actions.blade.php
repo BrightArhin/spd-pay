@@ -7,7 +7,7 @@
        <i class="fa fa-edit"></i>
     </a>
     @if(\Illuminate\Support\Facades\Auth::user())
-    @if(\Illuminate\Support\Facades\Auth::user()->role->name == 'Admin')
+    @if(\App\Support\Navigation::keepsBanks(optional(\Illuminate\Support\Facades\Auth::user()->role)->name))
     {!! Form::button('<i class="fa fa-trash"></i>', [
         'type' => 'submit',
         'class' => 'btn btn-ghost-danger',

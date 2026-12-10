@@ -27,6 +27,12 @@ class Navigation
         return in_array($role, self::FINANCE_APPROVERS, true);
     }
 
+    /** The Admin and the Front Desk Cashier keep the banks: branches, accounts, contacts and formats. */
+    public static function keepsBanks(?string $role): bool
+    {
+        return in_array($role, [self::ADMIN, self::FRONT_DESK], true);
+    }
+
     /**
      * Sections visible to the given user, with hrefs, active state and badges resolved.
      */
@@ -118,12 +124,13 @@ class Navigation
                         ['label' => 'Receipt numbering', 'route' => 'admin.receiptIncrements.index', 'roles' => [self::FRONT_DESK, self::PETTY_CASHIER]],
                         ['label' => 'PV numbers', 'route' => 'admin.pVNumbers.index', 'roles' => [self::FRONT_DESK]],
                     ]],
-                    ['label' => 'Banks', 'icon' => 'account_balance', 'roles' => [], 'children' => [
+                    // The Front Desk Cashier keeps the banks; advice settings (sending PINs) stay with the Admin.
+                    ['label' => 'Banks', 'icon' => 'account_balance', 'roles' => [self::FRONT_DESK], 'children' => [
                         ['label' => 'Banks & branches', 'route' => 'admin.banks.index', 'match' => ['admin/banks/*', 'admin/branches*', 'admin/bankBranches*']],
                         ['label' => 'Bank accounts', 'route' => 'admin.bankAccounts.index'],
                         ['label' => 'Bank contacts', 'route' => 'admin.contacts.index'],
                         ['label' => 'Reference formats', 'route' => 'admin.references.index'],
-                        ['label' => 'Advice settings', 'route' => 'admin.adviceSettings.edit'],
+                        ['label' => 'Advice settings', 'route' => 'admin.adviceSettings.edit', 'roles' => []],
                     ]],
                     ['label' => 'Accounting', 'icon' => 'calculate', 'roles' => [], 'children' => [
                         ['label' => 'Account types', 'route' => 'admin.accountTypes.index'],
