@@ -35,8 +35,26 @@ class ChequeRecieval extends Model implements Auditable
         'recipient_name',
         'phone_number',
         'receipt_number',
+        'date_received',
         'file_path'
     ];
+
+    /** The column's old default: the day the table was created, given to every collection by mistake. */
+    public const OLD_DEFAULT_DATE = '2021-07-22';
+
+    /**
+     * Collections saved with the old default get the day they were recorded, which is the day the
+     * cheque was collected. A collection genuinely recorded on 22 July 2021 is left alone.
+     * Returns how many were corrected; safe to run again.
+     */
+    public static function repairDefaultDates(): int
+    {
+        return \Illuminate\Support\Facades\DB::table('cheque_recievals')
+            ->where('date_received', self::OLD_DEFAULT_DATE)
+            ->whereNotNull('created_at')
+            ->whereRaw('DATE(created_at) <> ?', [self::OLD_DEFAULT_DATE])
+            ->update(['date_received' => \Illuminate\Support\Facades\DB::raw('DATE(created_at)')]);
+    }
 
     /**
      * The attributes that should be casted to native types.

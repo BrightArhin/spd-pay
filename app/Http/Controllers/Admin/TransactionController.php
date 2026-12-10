@@ -650,6 +650,7 @@ class TransactionController extends AppBaseController
             'account_sub_id' => 'nullable|integer|exists:account_subs,id',
             'cheque_no' => 'nullable|string|max:30',
             'date' => 'nullable|date',
+            'v_date' => 'nullable|date',
         ]);
         $this->transactionRepository->update($data, $transaction->id);
 

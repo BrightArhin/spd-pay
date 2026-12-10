@@ -56,40 +56,17 @@
                     sideBySide: true
                 })
             </script>
-    @endpush    
+    @endpush
 
-    <div class="form-group col-sm-6" id="amount_field">
-        {!! Form::label('amount', 'Amount:') !!}
-        {!! Form::number('amount', null, ['class' => 'form-control', 'placeholder'=>"0.00", 'required', 'name'=>'amount', 'min'=>'0', "step"=>"0.01", "pattern"=>"^\d+(?:\.\d{1,2})?$"]) !!}
-
-    </div>
-
-
+    {{-- Same names as the script below reads, with the saved choice selected. --}}
     <div class="form-group col-sm-6" id="account_type_field">
         {!! Form::label('account_type_id', 'Account Type:') !!}
-        <select name="account_type_id" id="account_type" class="form-control" required>
-            <option disabled="true" class="form-control" value="{{$transaction->account_type_id}}"
-                    selected="true">{{$transaction->account_type->name}}</option>
-            @foreach($account_types as $id => $name)
-
-                <option value="{{$id}}" name="">{{$name}}</option>
-
-            @endforeach
-        </select>
+        {!! Form::select('account_type_id', $account_types, $transaction->account_type_id, ['class' => 'form-control', 'id' => 'account_type_id', 'placeholder' => 'Select an account type', 'required']) !!}
     </div>
 
-
-    <div class="form-group col-sm-6" id="account_type_field">
+    <div class="form-group col-sm-6" id="account_sub_field">
         {!! Form::label('account_sub_id', 'Type SubCategory:') !!}
-        <select name="account_sub_id" id="account_sub_id" class="form-control" required>
-            <option disabled="true" class="form-control" value="{{$transaction->account_sub_id}}"
-                    selected="true">{{$transaction->sub ? $transaction->account_sub->name:""}}</option>
-            @foreach($account_subs as $id => $name)
-
-                <option value="{{$id}}" name="">{{$name}}</option>
-
-            @endforeach
-        </select>
+        {!! Form::select('account_sub_id', $account_subs, $transaction->account_sub_id, ['class' => 'form-control', 'id' => 'account_sub_id', 'placeholder' => 'Select a sub-category']) !!}
     </div>
 
 
@@ -175,9 +152,10 @@
                     url: '/getAccountSub',
                     data: {account_type},
                     success: (response) => {
-                        $('#account_sub_id').append($('<option>', {
+                        // Only the chosen type's sub-categories, not added onto the old list.
+                        $('#account_sub_id').empty().append($('<option>', {
                             value: "",
-                            text: "Select"
+                            text: "Select a sub-category"
                         }))
                         const {account_subs} = response.success
                         account_subs.forEach(subs => {
@@ -224,6 +202,7 @@
                         cheque_no,
                         amount,
                         date,
+                        v_date: $('#v_date').val(),
                         account_sub_id,
                         narration,
                         account_type_id

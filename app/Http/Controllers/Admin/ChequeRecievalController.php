@@ -128,6 +128,7 @@ ChequeRecievalController extends AppBaseController
                 $chequeRecieval = $this->chequeRecievalRepository->create([
                     'recipient_name'=>$input['recipient_name'],
                     'phone_number'=>$input['phone_number'],
+                    'date_received'=> Carbon::now()->isoFormat('YYYY-MM-DD'),
                     'receipt_number'=>(array_key_exists('receipt_number', $input) && $input['receipt_number'] != null) ?$input['receipt_number'] : "",
                     'transcode'=>$input['transcode'],
                 ]);

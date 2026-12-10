@@ -129,9 +129,10 @@
                     url: '/getAccountSub',
                     data: {account_type},
                     success: (response) => {
-                        $('#account_sub_id').append($('<option>', {
+                        // Only the chosen type's sub-categories, not added onto the old list.
+                        $('#account_sub_id').empty().append($('<option>', {
                             value: "",
-                            text: "Select"
+                            text: "Select a sub-category"
                         }))
                         const {account_subs} = response.success
                         account_subs.forEach(subs => {
@@ -212,6 +213,7 @@
                         payee_id,
                         amount,
                         date,
+                        v_date: $('#v_date').val(),
                         account_sub_id,
                         narration,
                         account_type_id,
