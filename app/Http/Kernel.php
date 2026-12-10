@@ -69,6 +69,7 @@ class Kernel extends HttpKernel
         'isFDC'=>\App\Http\Middleware\isFrontDeskMiddleware::class,
         'json.response'=> \App\Http\Middleware\ForceJsonResponse::class,
         'role' => \App\Http\Middleware\HasRole::class,
-       // 'cors'=> \App\Http\Middleware\Cors::class
+        // The API routes name it; it is also global above, and setting the same headers twice is harmless.
+        'cors'=> \App\Http\Middleware\Cors::class
     ];
 }
