@@ -8,6 +8,10 @@
           @endif
         @include('layouts.page_header', ['title' => 'Chief Cashier sign-off', 'subtitle' => 'Review this bank advice and approve it to send it on to Finance.'])
         <p id="errors" class="errors"></p>
+        @component('admin.dashboard.partials.advice_summary', ['records' => $advice_records, 'branch' => $branch_name, 'advice' => $advice])
+            <button class="btn btn-primary hide_button" id="approve">Approve and sign</button>
+            <span class="spd-pill spd-pill--green" id="approve_done" style="display: none">Signed</span>
+        @endcomponent
         <div class="">
             <div class="spd-letter">
                 @include('admin.dashboard.partials.advice_letterhead', ['reference' => $advice->reference, 'date' => \Illuminate\Support\Carbon::parse($advice->advice_date)->isoFormat('DD-MMMM-YYYY')])
@@ -64,14 +68,6 @@
                 <input name="_token" type="hidden">
             </form>
 
-            <div class="buttons">
-                <div class="row">
-                    <div class="col-sm-1">
-                        <button class="btn btn-primary hide_button" id="approve">Approve</button>
-                    </div>
-                </div>
-            </div>
-
         </div>
 
 
@@ -116,6 +112,7 @@
                             $('#cc_role').html(response.role)
 
                             $('#approve').hide()
+                            $('#approve_done').show()
 
                         }else{
                             console.log(response.error)
@@ -155,6 +152,7 @@
                             $('#cc_name').html(response.name)
                             $('#cc_role').html(response.role)
                             button.hide()
+                            $('#approve_done').show()
                             // Notify the next signer in the background.
                             $.post('/admin/storeCCSign', {advice_id})
                         },

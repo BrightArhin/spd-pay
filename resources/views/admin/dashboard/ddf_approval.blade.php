@@ -8,6 +8,12 @@
           @endif
         @include('layouts.page_header', ['title' => 'Finance sign-off', 'subtitle' => 'Review this bank advice and approve it to release it to the Chief Cashier.'])
         <p id="errors" class="errors"></p>
+        @component('admin.dashboard.partials.advice_summary', ['records' => $advice_records, 'branch' => $branch_name, 'advice' => $advice])
+            @if(\App\Support\Navigation::isFinanceApprover(\Illuminate\Support\Facades\Auth::user()->role->name))
+                <button class="btn btn-primary hide_button" id="approve">Approve and sign</button>
+                <span class="spd-pill spd-pill--green" id="approve_done" style="display: none">Signed</span>
+            @endif
+        @endcomponent
         <div class="">
             <div class="spd-letter">
                 @include('admin.dashboard.partials.advice_letterhead', ['reference' => $advice->reference, 'date' => \Illuminate\Support\Carbon::parse($advice->advice_date)->isoFormat('DD-MMMM-YYYY')])
@@ -63,15 +69,6 @@
             <form action="">
                 <input name="_token" type="hidden">
             </form>
-           @if(\App\Support\Navigation::isFinanceApprover(\Illuminate\Support\Facades\Auth::user()->role->name))
-            <div class="buttons">
-                <div class="row">
-                    <div class="col-sm-1">
-                        <button class="btn btn-primary hide_button" id="approve">Approve</button>
-                    </div>
-                </div>
-            </div>
-           @endif
         </div>
 
 
@@ -133,6 +130,7 @@
                                     $('#dd_name').html(response.name)
                                     $('#dd_role').html(response.role)
                                     $('#approve').hide()
+                                    $('#approve_done').show()
 
                         }
                     }
@@ -153,6 +151,7 @@
                             $('#dd_name').html(response.name)
                             $('#dd_role').html(response.role)
                             button.hide()
+                            $('#approve_done').show()
                             // Notify the next signer in the background.
                             $.post('/admin/storeDDFSign', {advice_id})
                         },

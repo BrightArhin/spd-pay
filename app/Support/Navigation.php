@@ -77,8 +77,6 @@ class Navigation
                      'roles' => [self::CHIEF_CASHIER, self::FRONT_DESK]],
                     ['label' => 'Payees', 'icon' => 'groups', 'route' => 'admin.payees.index',
                      'roles' => [self::FRONT_DESK]],
-                    ['label' => 'PV numbers', 'icon' => 'tag', 'route' => 'admin.pVNumbers.index',
-                     'roles' => [self::FRONT_DESK]],
                 ],
             ],
             [
@@ -100,10 +98,6 @@ class Navigation
                 'items' => [
                     ['label' => 'Receipts', 'icon' => 'receipt', 'route' => 'admin.receipts.index',
                      'roles' => [self::FRONT_DESK, self::PETTY_CASHIER]],
-                    ['label' => 'Receipt codes', 'icon' => 'qr_code_2', 'route' => 'admin.receiptCodes.index',
-                     'roles' => [self::FRONT_DESK, self::PETTY_CASHIER]],
-                    ['label' => 'Receipt numbering', 'icon' => 'pin', 'route' => 'admin.receiptIncrements.index',
-                     'roles' => [self::FRONT_DESK, self::PETTY_CASHIER]],
                 ],
             ],
             [
@@ -118,6 +112,12 @@ class Navigation
             [
                 'title' => 'Setup',
                 'items' => [
+                    // Lists that are set up once and rarely touched, kept out of the daily work above.
+                    ['label' => 'Codes and numbering', 'icon' => 'pin', 'roles' => [self::FRONT_DESK, self::PETTY_CASHIER], 'children' => [
+                        ['label' => 'Receipt codes', 'route' => 'admin.receiptCodes.index', 'roles' => [self::FRONT_DESK, self::PETTY_CASHIER]],
+                        ['label' => 'Receipt numbering', 'route' => 'admin.receiptIncrements.index', 'roles' => [self::FRONT_DESK, self::PETTY_CASHIER]],
+                        ['label' => 'PV numbers', 'route' => 'admin.pVNumbers.index', 'roles' => [self::FRONT_DESK]],
+                    ]],
                     ['label' => 'Banks', 'icon' => 'account_balance', 'roles' => [], 'children' => [
                         ['label' => 'Banks & branches', 'route' => 'admin.banks.index', 'match' => ['admin/banks/*', 'admin/branches*', 'admin/bankBranches*']],
                         ['label' => 'Bank accounts', 'route' => 'admin.bankAccounts.index'],

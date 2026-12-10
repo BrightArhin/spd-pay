@@ -8,6 +8,8 @@
           @endif
         @include('layouts.page_header', ['title' => 'Ready to send', 'subtitle' => 'Fully signed bank advice. Email it to the bank, then alert payees by SMS.'])
         <p id="errors" class="errors"></p>
+        @component('admin.dashboard.partials.advice_summary', ['records' => $advice_records, 'branch' => $branch_name, 'advice' => $advice])
+        @endcomponent
         <div class="">
             <div class="rep spd-letter">
                 <div class="">

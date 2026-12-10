@@ -42,7 +42,7 @@ class Tour
         ],
         Navigation::PETTY_CASHIER => [
             'Receipts' => ['Write receipts', 'Record money SPD receives and print the official receipt. Receipt numbers are given automatically.', 'receipts'],
-            'Receipt codes' => ['Receipt codes', 'The list of what money can be received for. Pick one on every receipt.', 'receipt-setup'],
+            'Codes and numbering' => ['Receipt codes', 'Receipt codes, the list of what money can be received for, are kept here. Pick one on every receipt.', 'receipt-setup'],
         ],
         Navigation::ADMIN => [
             'Banks' => ['Set up banks', 'Add banks and branches, then each branch\'s accounts, email contacts, reference formats and PV formats, all on one page per bank.', 'bank-setup'],

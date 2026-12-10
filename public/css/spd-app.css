@@ -4022,3 +4022,131 @@ body:not(.spd-embed) .spd-form-card > form > div:has(> [type=submit]) {
 .spd-attachment__head .material-icons { font-size: 18px; color: var(--spd-green-700); }
 .spd-attachment__pdf { display: block; width: 100%; height: 640px; border: 0; }
 .spd-attachment__img { display: block; max-width: 100%; max-height: 520px; margin: 14px auto; border-radius: 8px; }
+
+/* ==========================================================================
+   Later UI update (shared with COCOBODPAY): compact dashboard rows, a summary
+   bar on the sign-off pages and quieter list toolbars. The dashboard's green
+   gradient panel and the message boxes keep SPD's own styling above.
+   ========================================================================== */
+
+/* ---- Dashboard: compact task and record rows ---- */
+.dash-tasks { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.dash-tasks--stats { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.app a.dash-task {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px 14px 14px;
+    border: 1px solid var(--spd-line);
+    border-radius: var(--spd-radius);
+    background: var(--spd-surface);
+    color: var(--spd-ink);
+    text-decoration: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.app a.dash-task:hover { border-color: var(--spd-green-200); box-shadow: var(--spd-shadow); color: var(--spd-ink); }
+.app a.dash-task:focus-visible { outline: 3px solid rgba(35, 130, 76, .3); outline-offset: 2px; }
+.dash-task__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--spd-green-50);
+    color: var(--spd-green-700);
+}
+.dash-task__icon .material-icons { font-size: 22px; }
+.dash-task__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.dash-task__text strong,
+.dash-task__text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-task__text strong { font-size: .98rem; font-weight: 700; }
+.dash-task__text span { font-size: .84rem; font-weight: 500; color: var(--spd-ink-3); }
+.dash-task__count {
+    flex: none;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--spd-green-900);
+    font-variant-numeric: tabular-nums;
+}
+.dash-task__clear {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 4px;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--spd-green-700);
+}
+.dash-task__clear .material-icons { font-size: 18px; }
+.app a.dash-task--hot { border-color: var(--spd-gold-400); background: var(--spd-gold-50); }
+.dash-task--hot .dash-task__icon { background: var(--spd-gold-500); color: var(--spd-green-950); }
+.dash-tally__num .material-icons { font-size: 26px; }
+
+@media (max-width: 767.98px) {
+    .dash-tasks, .dash-tasks--stats { grid-template-columns: 1fr; }
+}
+
+/* ---- Advice pages: summary bar above the letter ---- */
+.adv-summary {
+    position: sticky;
+    top: 64px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+    max-width: 900px;
+    margin: 0 auto 18px;
+    padding: 14px 18px 14px 22px;
+    border: 1px solid var(--spd-line);
+    border-radius: var(--spd-radius);
+    background: var(--spd-surface);
+    box-shadow: var(--spd-shadow);
+}
+.adv-summary__facts { display: flex; flex-wrap: wrap; gap: 10px 32px; min-width: 0; margin: 0; }
+.adv-summary__facts dt {
+    margin-bottom: 2px;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--spd-ink-3);
+}
+.adv-summary__facts dd { margin: 0; font-size: .98rem; font-weight: 700; color: var(--spd-ink); font-variant-numeric: tabular-nums; }
+.adv-summary__facts dd small { font-size: .8rem; font-weight: 600; color: var(--spd-ink-3); }
+.adv-summary__total dd { font-size: 1.2rem; color: var(--spd-green-900); }
+.adv-summary__action { display: flex; align-items: center; flex: none; gap: 10px; }
+.app .adv-summary__action .btn { padding: 11px 22px; border-radius: 10px; font-weight: 700; white-space: nowrap; }
+.adv-summary__action .spd-pill { padding: 6px 14px; font-size: .85rem; }
+
+@media (max-width: 767.98px) {
+    .adv-summary { position: static; flex-direction: column; align-items: stretch; padding: 14px 16px; }
+    .adv-summary__facts { gap: 10px 22px; }
+    .app .adv-summary__action .btn { width: 100%; }
+}
+
+/* The summary bar stays in view while a long advice is scrolled. The page body normally clips
+   sideways overflow in a way that stops "sticky" working, so on these pages it clips without
+   becoming a scroll box (browsers that don't know "clip" simply leave the bar at the top). */
+.app-body:has(.adv-summary) { overflow-x: clip; overflow-y: visible; }
+
+/* ---- List toolbars: one clear main action, quieter helpers ---- */
+/* The page title already carries the "New ..." button, so the copy in the table toolbar is hidden. */
+.spd-page:has(.spd-page__action) .dt-buttons .btn.buttons-create { display: none; }
+/* Reset and Reload are occasional helpers: plain text, no box. */
+.app .dt-buttons .btn.buttons-reset,
+.app .dt-buttons .btn.buttons-reload {
+    margin-left: 2px;
+    padding-right: 8px;
+    padding-left: 8px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--spd-ink-3);
+    font-weight: 600;
+}
+.app .dt-buttons .btn.buttons-reset .fa,
+.app .dt-buttons .btn.buttons-reload .fa { color: var(--spd-ink-3); }
+.app .dt-buttons .btn.buttons-reset:hover,
+.app .dt-buttons .btn.buttons-reload:hover { border-color: transparent; background: var(--spd-green-50); color: var(--spd-green-800); }
