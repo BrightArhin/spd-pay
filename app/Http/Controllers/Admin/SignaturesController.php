@@ -109,8 +109,10 @@ class SignaturesController extends AppBaseController
         $signature = UserSignature::findOrFail($id);
         abort_unless(Storage::disk('local')->exists($signature->file_path), 404);
 
-        return response()->file(Storage::disk('local')->path($signature->file_path), [
-            'Cache-Control' => 'private, max-age=86400',
-        ]);
+        $response = response()->file(Storage::disk('local')->path($signature->file_path), ['Cache-Control' => 'max-age=86400']);
+        // response()->file() marks every file "public": a shared cache such as Cloudflare must never keep a signature.
+        $response->setPrivate();
+
+        return $response;
     }
 }

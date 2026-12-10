@@ -14,7 +14,7 @@ class Kernel extends HttpKernel
      * @var array
      */
     protected $middleware = [
-        // \App\Http\Middleware\TrustHosts::class,
+        \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
        // \Fruitcake\Cors\HandleCors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
@@ -68,6 +68,7 @@ class Kernel extends HttpKernel
         'isDDF'=> \App\Http\Middleware\isDDFMiddlware::class,
         'isFDC'=>\App\Http\Middleware\isFrontDeskMiddleware::class,
         'json.response'=> \App\Http\Middleware\ForceJsonResponse::class,
+        'role' => \App\Http\Middleware\HasRole::class,
        // 'cors'=> \App\Http\Middleware\Cors::class
     ];
 }

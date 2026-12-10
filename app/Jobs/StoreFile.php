@@ -43,11 +43,12 @@ class StoreFile implements ShouldQueue
             $fileName = \request()->file->hashName();
             $file = Transaction::findOrFail($transaction->id);
             if ($file->file_path != null) {
-                Storage::delete('/public/storage/uploads/' . $file->file_path);
+                \App\Support\UploadedFiles::delete($file->file_path);
             }
             $file['file_path'] = $fileName;
             $file->save();
-            \request()->file->store('uploads', 'public');
+            // Kept out of the public folder: staff open it at /storage/uploads/<name> when signed in.
+            \request()->file->store(\App\Support\UploadedFiles::DIR, 'local');
         }
         return 'No file was uploaded';
     }

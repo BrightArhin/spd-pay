@@ -11,24 +11,8 @@ use Illuminate\Support\Str;
 
 class ApiAuthController extends Controller
 {
-    public function register(Request $request){
-        $validator = Validator::make($request->all(), [
-            'name'=>'required',
-            'email'=>'required|string|email|unique:users',
-            'password' => 'required|min:6|string'
-        ]);
-
-        if($validator->fails()){
-            return response(['errors'=>$validator->errors()->all()], 422);
-        }
-
-        $request['password'] = Hash::make($request['password']);
-        $request['remember_token']= Str::random(10);
-        $user = User::create($request->toArray());
-        $token = $user->createToken('Laravel Password Grant Client')->accessToken;
-        $response = ['token'=>$token];
-        return response($response, 200);
-    }
+    // No register(): accounts are created by an Admin only. The old one took every field the
+    // caller sent, including role_id, so anyone could have made themselves an Admin.
 
     public function login(Request $request){
         $validator = Validator::make($request->all(), [

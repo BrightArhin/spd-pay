@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'https://advice.cocobod.net'),
 
+    /*
+    | The only host names the site answers to, comma separated (see App\Http\Middleware\TrustHosts).
+    | Example: TRUSTED_HOSTS=spdpay.cocobod.net   Empty = any name is accepted.
+    */
+    'trusted_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_HOSTS', ''))))),
+
     'asset_url' => env('ASSET_URL', null),
 
     /*

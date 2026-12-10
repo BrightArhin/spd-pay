@@ -46,7 +46,8 @@ class GuestPagesTest extends TestCase
 
     public function test_every_sign_in_page_is_guarded(): void
     {
-        foreach (['/login', '/register', '/password/reset', '/password/reset/some-token'] as $page) {
+        // There is no /register page: accounts are created by an Admin (see SecurityHardeningTest).
+        foreach (['/login', '/password/reset', '/password/reset/some-token'] as $page) {
             $this->actingAs($this->user())->get($page)->assertRedirect(url('/home'));
         }
     }

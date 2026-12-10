@@ -135,10 +135,12 @@ use Illuminate\Support\Facades\Route;
 //});
 
 
+// There is deliberately no sign-up here: accounts are only created by an Admin under Access > Users.
+// (An open /api/register let outsiders create their own accounts on COCOBODPAY on 28 November 2026.)
 Route::group(['middleware' => ['cors', 'json.response']], function () {
-    Route::post('/register', 'App\Http\Controllers\Auth\ApiAuthController@register')->name('register.api');
-    Route::post('/login', 'App\Http\Controllers\Auth\ApiAuthController@login')->name('login.api');
-    Route::post('/logout', 'App\Http\Controllers\Auth\ApiAuthController@logout')->name('logout.api');
+    // Five tries a minute, so passwords can't be guessed by a script.
+    Route::post('/login', 'App\Http\Controllers\Auth\ApiAuthController@login')->name('login.api')->middleware('throttle:5,1');
+    Route::post('/logout', 'App\Http\Controllers\Auth\ApiAuthController@logout')->name('logout.api')->middleware('auth:api');
 
 });
 

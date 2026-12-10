@@ -37,9 +37,23 @@ Route::get('/', function () {
     return view('landing');
 });
 
-Auth::routes();
+// No sign-up page: accounts are only created by an Admin under Access > Users. An open sign-up
+// is how an outsider got in to COCOBODPAY on 28 November 2026.
+Auth::routes(['register'=>false]);
 
-Route::get('/home', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('home');
+/*
+| Who may use what. Signing in is not enough on its own: every working page and every address
+| that saves something also names the roles that do that job (Admin always passes). An account
+| with the default "User" role can only look at the dashboard, advice register, reports and guide.
+*/
+$payments  = 'role:Chief Cashier,Front Desk Cashier,Cash Book Cashier';   // record and look up payments, payees
+$cashiers  = 'role:Chief Cashier,Front Desk Cashier';                     // cheques, SMS alerts
+$receipts  = 'role:Front Desk Cashier,Petty Cashier';                     // receipts and their setup
+$frontDesk = 'role:Front Desk Cashier';
+$finance   = 'role:Chief Cashier,Deputy Director Finance,Accounts Manager'; // the finance sign-off queue
+$staff     = \App\Http\Middleware\HasRole::STAFF;                         // any working role
+
+Route::get('/home', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('home')->middleware('auth');
 Route::get('/guide', [App\Http\Controllers\GuideController::class, 'index'])->name('guide')->middleware('auth');
 Route::post('/tour/seen', [App\Http\Controllers\TourController::class, 'seen'])->name('tour.seen')->middleware('auth');
 
@@ -65,22 +79,22 @@ Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin'] ], function (
 });
 
 
-Route::group(['prefix' => 'admin', 'middleware'=>['auth'] ], function () {
+Route::group(['prefix' => 'admin', 'middleware'=>['auth', $payments] ], function () {
     Route::get('payees/similar', 'App\Http\Controllers\Admin\PayeeController@similar')->name('admin.payees.similar');
     Route::resource('payees', App\Http\Controllers\Admin\PayeeController::class, ["as" => 'admin']);
 });
 
 
-Route::group(['prefix' => 'admin','middleware'=>['auth']], function () {
+Route::group(['prefix' => 'admin','middleware'=>['auth', $payments]], function () {
     Route::resource('transactions', App\Http\Controllers\Admin\TransactionController::class, ["as" => 'admin']);
         Route::post('transactions/cancel', 'App\Http\Controllers\Admin\TransactionController@cancel')->middleware('isFDC');
 });
 
-Route::post('findPayee', 'App\Http\Controllers\Admin\TransactionController@findPayee')->name('findPayee')->middleware('auth');
-Route::post('findRef', 'App\Http\Controllers\Admin\TransactionController@findRef')->name('findRef')->middleware('auth');
-Route::post('storePayee','App\Http\Controllers\Admin\PayeeController@storePayee' )->name('storePayee')->middleware('auth');
-Route::post('storeTransaction','\App\Http\Controllers\Admin\TransactionController@storeTransaction')->name('storeTransaction')->middleware('auth');
-Route::post('getTransaction', '\App\Http\Controllers\Admin\ChequeRecievalController@getTransaction')->name('getTransaction')->middleware('auth');
+Route::post('findPayee', 'App\Http\Controllers\Admin\TransactionController@findPayee')->name('findPayee')->middleware(['auth', $payments]);
+Route::post('findRef', 'App\Http\Controllers\Admin\TransactionController@findRef')->name('findRef')->middleware(['auth', $payments]);
+Route::post('storePayee','App\Http\Controllers\Admin\PayeeController@storePayee' )->name('storePayee')->middleware(['auth', $payments]);
+Route::post('storeTransaction','\App\Http\Controllers\Admin\TransactionController@storeTransaction')->name('storeTransaction')->middleware(['auth', $payments]);
+Route::post('getTransaction', '\App\Http\Controllers\Admin\ChequeRecievalController@getTransaction')->name('getTransaction')->middleware(['auth', $cashiers]);
 
 
 Route::group(['prefix' => 'admin', 'middleware'=>['auth','isAdmin']], function () {
@@ -106,9 +120,9 @@ Route::group(['prefix' => 'admin','middleware'=>['auth','isAdmin']], function ()
 });
 
 
-Route::post('getLatestChequeNo', 'App\Http\Controllers\Admin\BankAccountController@getLatestChequeNo')->middleware(['auth']);
+Route::post('getLatestChequeNo', 'App\Http\Controllers\Admin\BankAccountController@getLatestChequeNo')->middleware(['auth', $staff]);
 
-Route::group(['prefix' => 'admin','middleware'=>['auth']], function () {
+Route::group(['prefix' => 'admin','middleware'=>['auth', $cashiers]], function () {
     Route::resource('chequeRecievals', App\Http\Controllers\Admin\ChequeRecievalController::class, ["as" => 'admin']);
 
 });
@@ -140,9 +154,9 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth','isFDC']], function () 
     Route::post('fd_edit_transaction', 'App\Http\Controllers\Admin\TransactionController@fd_edit_transaction');
 });
 
-Route::post('getAccountSub', 'App\Http\Controllers\Admin\TransactionController@getAccountSub')->name('admin.transaction.getAccountSub')->middleware('auth');
+Route::post('getAccountSub', 'App\Http\Controllers\Admin\TransactionController@getAccountSub')->name('admin.transaction.getAccountSub')->middleware(['auth', $payments]);
 
-Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
+Route::group(['prefix' => 'admin', 'middleware'=>['auth', $staff]], function () {
     Route::post('getBankBranches', 'App\Http\Controllers\Admin\BankController@getBankBranches')->name('admin.bank.getBankBranches');
     Route::post('getBankAccounts', 'App\Http\Controllers\Admin\BankController@getBankAccounts')->name('admin.bank.getBankAccounts');
     Route::post('getReferenceCode','App\Http\Controllers\Admin\BankController@getReferenceCode')->name('admin.bank.getReferenceCode');
@@ -159,8 +173,8 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth','isDDF']], function () 
 
 
     // Chief Cashier also views the finance queue (read-only); signing stays behind isDDF above.
-    Route::get('admin/getDDFApprovals', 'App\Http\Controllers\Admin\AdviceAprrovalController@ddf_index')->name('admin.approve.getDDFApprovals')->middleware('auth');
-    Route::get('admin/genAdviceForApproval/{id}','App\Http\Controllers\Admin\AdviceAprrovalController@genDDFAdvice')->name('admin.genAdviceForApproval.show')->middleware('auth');
+    Route::get('admin/getDDFApprovals', 'App\Http\Controllers\Admin\AdviceAprrovalController@ddf_index')->name('admin.approve.getDDFApprovals')->middleware(['auth', $finance]);
+    Route::get('admin/genAdviceForApproval/{id}','App\Http\Controllers\Admin\AdviceAprrovalController@genDDFAdvice')->name('admin.genAdviceForApproval.show')->middleware(['auth', $finance]);
 
 
 
@@ -177,18 +191,19 @@ Route::group(['prefix' => 'admin', 'middleware'=>['auth','isCC', ]], function ()
 Route::post('checkCCSign','App\Http\Controllers\Admin\AdviceAprrovalController@checkCCSign')->name('admin.checkCCSign')->middleware('auth');
 Route::get('checkDDFSign','App\Http\Controllers\Admin\AdviceAprrovalController@checkDDFSign')->name('admin.checkDDFSign')->middleware('auth');
 
-Route::post('getCashierSign','App\Http\Controllers\Admin\AdviceAprrovalController@getCashierSign')->name('admin.getCashierSign')->middleware('auth');
+Route::post('getCashierSign','App\Http\Controllers\Admin\AdviceAprrovalController@getCashierSign')->name('admin.getCashierSign')->middleware(['auth', $staff]);
 
-Route::post('getSMSAdvice','App\Http\Controllers\Admin\AdviceAprrovalController@getSMSAdvice')->name('admin.getSMSAdvice')->middleware('auth');
+Route::post('getSMSAdvice','App\Http\Controllers\Admin\AdviceAprrovalController@getSMSAdvice')->name('admin.getSMSAdvice')->middleware(['auth', $cashiers]);
 
-Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
+Route::group(['prefix' => 'admin', 'middleware'=>['auth', $cashiers]], function () {
     Route::post('genPayeeList', 'App\Http\Controllers\Admin\DashboardController@genPayeeList')->name('admin.sms.genPayeeList');
 });
-Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
+Route::group(['prefix' => 'admin', 'middleware'=>['auth', $cashiers]], function () {
     Route::get('getSMSForm', 'App\Http\Controllers\Admin\DashboardController@getSMSForm')->name('admin.sms.getSMSForm');
 });
 
-Route::group(['prefix' => 'admin', 'middleware'=>['auth']], function () {
+// Text messages go out on COCOBOD's own SMS account, so only the cashiers who alert payees may send.
+Route::group(['prefix' => 'admin', 'middleware'=>['auth', $cashiers]], function () {
     Route::post('sendSMS', 'App\Http\Controllers\Admin\BulkSmsController@sendSMS')->name('admin.sms.sendSMS');
 });
 
@@ -264,7 +279,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], functio
 });
 
 
-Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', $frontDesk]], function () {
     Route::resource('pVNumbers', App\Http\Controllers\Admin\PV_NumbersController::class, ["as" => 'admin']);
 });
 
@@ -277,32 +292,33 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], functio
 Route::get('audits', 'App\Http\Controllers\Admin\AuditController@index')->name('audits.index')->middleware(['auth','isAdmin']);
 
 
-Route::group(['prefix' => 'admin'], function () {
-    Route::resource('accountBalances', App\Http\Controllers\Admin\Account_BalanceController::class, ["as" => 'admin'])->middleware(['auth']);
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', $payments]], function () {
+    Route::resource('accountBalances', App\Http\Controllers\Admin\Account_BalanceController::class, ["as" => 'admin']);
 });
 
-Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', $receipts]], function () {
     Route::resource('receiptCodes', App\Http\Controllers\Admin\ReceiptCodesController::class, ["as" => 'admin']);
 });
 
 
-Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', $receipts]], function () {
     Route::get('receipts/{receipt}/print', 'App\Http\Controllers\Admin\ReceiptController@printReceipt')->name('admin.receipts.print');
     Route::post('receipts/{receipt}/printed', 'App\Http\Controllers\Admin\ReceiptController@markPrinted')->name('admin.receipts.printed');
     Route::resource('receipts', App\Http\Controllers\Admin\ReceiptController::class, ["as" => 'admin']);
 });
 
-Route::post('findCode', 'App\Http\Controllers\Admin\ReceiptController@findCode')->name('findCode')->middleware('auth');
+Route::post('findCode', 'App\Http\Controllers\Admin\ReceiptController@findCode')->name('findCode')->middleware(['auth', $receipts]);
 
-Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
+Route::group(['prefix' => 'admin', 'middleware' => ['auth', $receipts]], function () {
     Route::resource('receiptIncrements', App\Http\Controllers\Admin\ReceiptIncrementController::class, ["as" => 'admin']);
 });
 
 
-Route::get('eTransactions','App\Http\Controllers\Admin\TransactionController@getEstateTransactions');
+// Estate payments and receipts. These used to answer anyone on the internet, signed in or not.
+Route::get('eTransactions','App\Http\Controllers\Admin\TransactionController@getEstateTransactions')->middleware(['auth', $staff]);
 
 
-Route::get('eReceipts','App\Http\Controllers\Admin\ReceiptController@getReceipts');
+Route::get('eReceipts','App\Http\Controllers\Admin\ReceiptController@getReceipts')->middleware(['auth', $staff]);
 
 
 
@@ -330,4 +346,6 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'isAdmin']], functio
 Route::group(['middleware' => ['auth']], function () {
     Route::get('admin/user-signatures/{signature}/image', 'App\Http\Controllers\Admin\SignaturesController@image')->name('admin.userSignatures.image');
     Route::get('my-signature', 'App\Http\Controllers\Admin\SignaturesController@mine')->name('mySignature.show');
+    // Uploaded files keep their old address but are no longer public: see App\Support\UploadedFiles.
+    Route::get('storage/uploads/{file}', 'App\Http\Controllers\UploadedFileController@show')->name('uploads.show');
 });

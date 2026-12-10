@@ -212,6 +212,10 @@ class AdviceDocument
         if ($signatureId && ($signature = UserSignature::find($signatureId)) && Storage::disk('local')->exists($signature->file_path)) {
             $image = self::dataUri(Storage::disk('local')->path($signature->file_path));
         }
+        // Signed before signatures were kept per user: the picture is the old upload the advice names.
+        if (!$image && $signed && ($file = AdviceSigner::uploadedFile($advice->{$slot . '_signature'}))) {
+            $image = ($path = \App\Support\UploadedFiles::path($file)) ? self::dataUri($path) : null;
+        }
         $title = $slot === AdviceSigner::FINANCE
             ? AdviceSettings::financeTitle()
             : (trim(strip_tags((string) $advice->cc_role)) ?: 'CHIEF CASHIER');

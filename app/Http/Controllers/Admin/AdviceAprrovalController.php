@@ -188,7 +188,7 @@ class AdviceAprrovalController extends AppBaseController
 
     public function getCashierSign(Request $request){
         $advice = Advice::find($request->advice_id);
-        return response()->json(['sign'=>$advice->cc_signature]);
+        return response()->json(['sign' => $advice ? AdviceSigner::safeSignature($advice->cc_signature) : '']);
     }
 
     /**
