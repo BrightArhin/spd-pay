@@ -3,6 +3,7 @@
 <head>
 {{--    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">--}}
     <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>SPDPAY</title>
     <meta content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no' name='viewport'>   
  <!-- Bootstrap 4.1.1 -->
@@ -173,6 +174,8 @@
 </body>
 <!-- jQuery 3.1.1 -->
 <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+{{-- Keeps the page's CSRF token current, so saves are not refused after a long time on a page. --}}
+<script src="{{ asset('js/spd-csrf.js') }}?v={{ @filemtime(public_path('js/spd-csrf.js')) }}" data-token-url="{{ route('csrf.token') }}" data-login-url="{{ route('login') }}"></script>
 <script src="{{ asset('js/spd-loading.js') }}?v={{ @filemtime(public_path('js/spd-loading.js')) }}"></script>
 <script src="{{asset('js/jQuery.print.js')}}"></script>
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.22/pdfmake.min.js"></script>

@@ -41,6 +41,9 @@ Route::get('/', function () {
 // is how an outsider got in to COCOBODPAY on 28 November 2026.
 Auth::routes(['register'=>false]);
 
+// The current CSRF token, so long-open pages keep saving (public/js/spd-csrf.js).
+Route::get('csrf-token', App\Http\Controllers\CsrfTokenController::class)->name('csrf.token')->middleware('auth');
+
 /*
 | Who may use what. Signing in is not enough on its own: every working page and every address
 | that saves something also names the roles that do that job (Admin always passes). An account
